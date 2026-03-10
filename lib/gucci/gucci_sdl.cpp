@@ -135,7 +135,7 @@ char *GciInitGraphics( const char *caption, int graphics_flags, int screenWidth,
   }
 
   Uint32 windowFlags = SDL_WINDOW_OPENGL;
-  if (runFullScreen) windowFlags |= SDL_WINDOW_FULLSCREEN;
+  if (runFullScreen) windowFlags |= SDL_WINDOW_FULLSCREEN_DESKTOP;
 
   if ( debugging ) printf ( "SDL is now opening a %dx%d window in %d depth ...", screenWidth, screenHeight, screenDepth );
 

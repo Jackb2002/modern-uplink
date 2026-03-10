@@ -12,6 +12,8 @@
 
 #include <GL/glu.h>
 
+#include <SDL2/SDL.h>
+
 #include "tosser.h"
 #include "eclipse.h"
 #include "vanbakel.h"
@@ -94,14 +96,24 @@ void opengl_initialise (int argc, char **argv)
 		UplinkAbort ( errorMessageInitLib );
 	}
 
-	GciScreenMode *mode = GciGetClosestScreenMode ( screenWidth, screenHeight );
-	if ( mode->w != screenWidth || mode->h != screenHeight ) {
-		app->GetOptions ()->SetOptionValue ( "graphics_screenwidth", mode->w );
-		app->GetOptions ()->SetOptionValue ( "graphics_screenheight", mode->h );
-		screenWidth = mode->w;
-		screenHeight = mode->h;
+	if ( runFullScreen ) {
+		SDL_DisplayMode dm;
+		if ( SDL_GetDesktopDisplayMode ( 0, &dm ) == 0 ) {
+			screenWidth = dm.w;
+			screenHeight = dm.h;
+			app->GetOptions ()->SetOptionValue ( "graphics_screenwidth", screenWidth );
+			app->GetOptions ()->SetOptionValue ( "graphics_screenheight", screenHeight );
+		}
+	} else {
+		GciScreenMode *mode = GciGetClosestScreenMode ( screenWidth, screenHeight );
+		if ( mode->w != screenWidth || mode->h != screenHeight ) {
+			app->GetOptions ()->SetOptionValue ( "graphics_screenwidth", mode->w );
+			app->GetOptions ()->SetOptionValue ( "graphics_screenheight", mode->h );
+			screenWidth = mode->w;
+			screenHeight = mode->h;
+		}
+		delete mode;
 	}
-	delete mode;
 
 	char *errorMessageInit = GciInitGraphics( "uplink",
 			 graphics_flags, 
@@ -345,7 +357,7 @@ void display(void)
 
 		glTranslatef ( 0.375f, 0.375f, 0.0f );
 
-		// Added by François for testing new display
+		// Added by Franï¿½ois for testing new display
 		EclClearRectangle ( 0, 0, app->GetOptions ()->GetOptionValue ( "graphics_screenwidth" ), 
 								  app->GetOptions ()->GetOptionValue ( "graphics_screenheight" ) );
         
