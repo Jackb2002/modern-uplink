@@ -542,10 +542,12 @@ void ScriptLibrary::Script31 ()
 
 		EclRegisterButton ( 230, 200, 64, 78, " ", " ", "start_localhost" );
 		
-#ifdef WIN32		
+#ifdef WIN32
 		button_assignbitmap ( "start_localhost", "start/localhost_win32.tif" );
+#elif defined(__APPLE__)
+		button_assignbitmap ( "start_localhost", "start/localhost_mac.tif" );
 #else
-		button_assignbitmap ( "start_localhost", "start/localhost_linux.tif" );	
+		button_assignbitmap ( "start_localhost", "start/localhost_linux.tif" );
 #endif
 
 		EclRegisterButton ( 330, 220, 32, 32, " ", " ", "start_key" );
@@ -828,8 +830,10 @@ void ScriptLibrary::Script34 ()
 
 		EclRegisterButton ( 230, 200, 64, 78, " ", " ", "start_localhost" );
 
-#ifdef WIN32		
+#ifdef WIN32
 		button_assignbitmap ( "start_localhost", "start/localhost_win32.tif" );
+#elif defined(__APPLE__)
+		button_assignbitmap ( "start_localhost", "start/localhost_mac.tif" );
 #else
 		button_assignbitmap ( "start_localhost", "start/localhost_linux.tif" );
 #endif

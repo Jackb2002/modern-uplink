@@ -280,7 +280,7 @@ world/vlocation.cpp \
 world/world.cpp
 
 DEMO_CPPFLAGS=-DDEMOGAME=1
-FULL_CPPFLAGS=-DFULLGAME=1
+FULL_CPPFLAGS=-DFULLGAME=1 -DWAREZRELEASE
 
 OBJDIR_BASE=.macos-objs
 DEMO_OBJDIR=$(OBJDIR_BASE)/demo
@@ -290,22 +290,24 @@ ALL_OBJECTS=$(SOURCES:%.cpp=%.o)
 DEMO_OBJECTS=$(ALL_OBJECTS:%.o=$(DEMO_OBJDIR)/%.o)
 FULL_OBJECTS=$(ALL_OBJECTS:%.o=$(FULL_OBJDIR)/%.o)
 
-all: uplink.full
+all: lib/uplink.full
 
-uplink.full: $(FULL_OBJECTS)
+lib/uplink.full: $(FULL_OBJECTS)
+	@mkdir -p lib
 	@echo -n "Linking... "
 	@$(LINK) $(LIBS_INCLUDES) $+ $(LIBS) -o $@
-	@$(CXX) $(FULL_CPPFLAGS) $(CPPFLAGS) $(CXXFLAGS) version.cpp -o version.full
+	@$(CXX) $(FULL_CPPFLAGS) $(CPPFLAGS) $(CXXFLAGS) version.cpp -o lib/version.full
 	@echo done.
 
-uplink.demo: $(DEMO_OBJECTS)
+lib/uplink.demo: $(DEMO_OBJECTS)
+	@mkdir -p lib
 	@echo -n "Linking... "
 	@$(LINK) $(LIBS_INCLUDES) $+ $(LIBS) -o $@
-	@$(CXX) $(DEMO_CPPFLAGS) $(CPPFLAGS) $(CXXFLAGS) version.cpp -o version.demo
+	@$(CXX) $(DEMO_CPPFLAGS) $(CPPFLAGS) $(CXXFLAGS) version.cpp -o lib/version.demo
 	@echo done.
 
 clean:
-	rm -rf $(FULL_OBJDIR) $(DEMO_OBJDIR) uplink.demo uplink.full version.demo version.full
+	rm -rf $(FULL_OBJDIR) $(DEMO_OBJDIR) lib/uplink.demo lib/uplink.full lib/version.demo lib/version.full
 
 data:
 	@mkdir -p lib

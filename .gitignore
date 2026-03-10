@@ -41,3 +41,5 @@ contrib/SDL2_mixer/
 
 # Claude internal
 .claude/
+*.dat
+*.full

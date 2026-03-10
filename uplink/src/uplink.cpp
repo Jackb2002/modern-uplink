@@ -393,7 +393,7 @@ void RunUplink ( int argc, char **argv )
 			
 		// Initialise each of the modules
 
-#ifdef WIN32
+#if defined(WIN32) || defined(__APPLE__)
 		Init_App      ( argv[0] );
 #else
 		Init_App      ( br_find_exe(NULL) );
@@ -1032,9 +1032,10 @@ bool Load_Data ()
 	if ( !TestRsLoadArchive ( "sounds.dat" ) ) return false;
 	if ( !TestRsLoadArchive ( "music.dat" ) ) return false;
 	if ( !TestRsLoadArchive ( "fonts.dat" ) ) return false;
-    if ( !TestRsLoadArchive ( "patch.dat" ) ) return false;
-    if ( !TestRsLoadArchive ( "patch2.dat" ) ) return false;
-    if ( !TestRsLoadArchive ( "patch3.dat" ) ) return false;
+    // Patch archives are optional - Steam and self-built releases have data pre-patched
+    RsLoadArchive ( "patch.dat" );
+    RsLoadArchive ( "patch2.dat" );
+    RsLoadArchive ( "patch3.dat" );
 
 #ifdef _DEBUG
 	//DArray<char *> *fnames = RsListArchive("","");
