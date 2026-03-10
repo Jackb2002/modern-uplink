@@ -1,6 +1,7 @@
 # Makefile.macos — macOS build for Uplink (Intel and Apple Silicon)
 
 BREW_PREFIX = $(shell brew --prefix)
+STEAM_DAT = $(HOME)/Library/Application Support/Steam/steamapps/common/Uplink/Uplink.app/Contents/Resources
 
 DATA_DIR = ../../Installer/data
 DATA_DOWNLOAD_DIR = ../../Installer/data_download
@@ -305,6 +306,10 @@ uplink.demo: $(DEMO_OBJECTS)
 
 clean:
 	rm -rf $(FULL_OBJDIR) $(DEMO_OBJDIR) uplink.demo uplink.full version.demo version.full
+
+data:
+	@mkdir -p lib
+	rsync -uv "$(STEAM_DAT)/"*.dat lib/
 
 .macos-objs/demo/%.o: %.cpp
 	@echo Compiling $<
