@@ -28,5 +28,14 @@ public:
     Unpack *UnpackRead;
 };
 
+#define ARI_DEC_NORMALIZE(code,low,range,read)                           \
+{                                                                        \
+  while ((low^(low+range))<RAR_TOP || range<RAR_BOT && ((range=-low&(RAR_BOT-1)),1)) \
+  {                                                                      \
+    code=(code << 8) | read->GetChar();                                  \
+    range <<= 8;                                                         \
+    low <<= 8;                                                           \
+  }                                                                      \
+}
 
 #endif
