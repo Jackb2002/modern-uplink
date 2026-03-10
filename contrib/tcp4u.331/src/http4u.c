@@ -61,7 +61,7 @@ struct S_HttpStatus
  *******************************/
 static unsigned int s_uHttp4uTimeout    = DFLT_TIMEOUT;
 static unsigned int s_uHttp4uBufferSize = DFLT_BUFFERSIZE;
-static DO_NOT_LOG = HFILE_ERROR;
+static int DO_NOT_LOG = HFILE_ERROR;
 
 /*=====================================================================
  *                        PRIVATE FUNCTION SOURCES

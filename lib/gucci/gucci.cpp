@@ -21,9 +21,10 @@
 #include <FTGLBitmapFont.h>
 //#include <FTGLPixmapFont.h>
 #  else
-#include <ftgl/FTFace.h>
 #include <ftgl/FTGLBitmapFont.h>
 //#include <ftgl/FTGLPixmapFont.h>
+// FTFace was removed in FTGL 2.1.3; use compat stub
+#include <ftgl/FTFace.h>
 #  endif
 
 static std::map<int, FTGLBitmapFont *> fonts;

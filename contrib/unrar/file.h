@@ -3,7 +3,7 @@
 
 #include <stdio.h>
 
-#ifdef TARGET_OS_WINDOWS
+#if defined(TARGET_OS_WINDOWS) && TARGET_OS_WINDOWS
 #include <windows.h>
 #endif
 
