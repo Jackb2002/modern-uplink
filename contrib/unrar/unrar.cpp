@@ -48,7 +48,7 @@ UncompressedArchive::UncompressedArchive(char const *_filename, char const *_pas
 
 	ErrHandler.SetSignalHandlers(true);
 	RARInitData();
-#ifdef TARGET_OS_WINDOWS
+#if defined(_WIN_32) || (defined(TARGET_OS_WINDOWS) && TARGET_OS_WINDOWS)
 	SetErrorMode(SEM_FAILCRITICALERRORS|SEM_NOOPENFILEERRORBOX);
 #endif
 	CommandData command;
