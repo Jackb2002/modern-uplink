@@ -50,8 +50,9 @@
   -->
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">
     <ClCompile>
+      <MultiProcessorCompilation>true</MultiProcessorCompilation>
       <WarningLevel>Level3</WarningLevel>
-      <PreprocessorDefinitions>WIN32;_DEBUG;_WINDOWS;USE_SDL;USE_FTGL;FULLGAME;_CRT_SECURE_NO_WARNINGS;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <PreprocessorDefinitions>WIN32;_DEBUG;_WINDOWS;USE_SDL;USE_FTGL;FTGL_LIBRARY_STATIC;FULLGAME;_CRT_SECURE_NO_WARNINGS;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <ConformanceMode>false</ConformanceMode>
       <UsePrecompiledHeader>NotUsing</UsePrecompiledHeader>
       <AdditionalIncludeDirectories>
@@ -80,6 +81,8 @@
         SDL2.lib;SDL2main.lib;SDL2_mixer.lib;
         opengl32.lib;glu32.lib;
         FTGL.lib;FreeType.lib;
+        libtiff.lib;
+        legacy_stdio_definitions.lib;
         winmm.lib;dbghelp.lib;ws2_32.lib;
         tcp4w32.lib;
         %(AdditionalDependencies)
@@ -89,20 +92,29 @@
         $(SolutionDir)..\..\contrib\SDL2\lib\x86;
         $(SolutionDir)..\..\contrib\SDL2_mixer\lib\x86;
         $(SolutionDir)..\..\contrib\tcp4u.331\tcp4w32;
+        $(SolutionDir)..\..\contrib\tiff-3.7.2\libtiff;
         %(AdditionalLibraryDirectories)
       </AdditionalLibraryDirectories>
     </Link>
     <ResourceCompile>
       <PreprocessorDefinitions>WIN32;_DEBUG;%(PreprocessorDefinitions)</PreprocessorDefinitions>
     </ResourceCompile>
+    <PostBuildEvent>
+      <Command>
+        xcopy /y /d "$(SolutionDir)..\..\contrib\SDL2\lib\x86\SDL2.dll" "$(OutDir)"
+        xcopy /y /d "$(SolutionDir)..\..\contrib\SDL2_mixer\lib\x86\SDL2_mixer.dll" "$(OutDir)"
+        xcopy /y /d "$(SolutionDir)..\..\contrib\tcp4u.331\tcp4w32\tcp4w32.dll" "$(OutDir)"
+      </Command>
+    </PostBuildEvent>
   </ItemDefinitionGroup>
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">
     <ClCompile>
+      <MultiProcessorCompilation>true</MultiProcessorCompilation>
       <WarningLevel>Level3</WarningLevel>
       <Optimization>MaxSpeed</Optimization>
       <FunctionLevelLinking>true</FunctionLevelLinking>
       <IntrinsicFunctions>true</IntrinsicFunctions>
-      <PreprocessorDefinitions>WIN32;NDEBUG;_WINDOWS;USE_SDL;USE_FTGL;FULLGAME;_CRT_SECURE_NO_WARNINGS;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <PreprocessorDefinitions>WIN32;NDEBUG;_WINDOWS;USE_SDL;USE_FTGL;FTGL_LIBRARY_STATIC;FULLGAME;_CRT_SECURE_NO_WARNINGS;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <ConformanceMode>false</ConformanceMode>
       <UsePrecompiledHeader>NotUsing</UsePrecompiledHeader>
       <AdditionalIncludeDirectories>
@@ -132,6 +144,8 @@
         SDL2.lib;SDL2main.lib;SDL2_mixer.lib;
         opengl32.lib;glu32.lib;
         FTGL.lib;FreeType.lib;
+        libtiff.lib;
+        legacy_stdio_definitions.lib;
         winmm.lib;dbghelp.lib;ws2_32.lib;
         tcp4w32.lib;
         %(AdditionalDependencies)
@@ -141,6 +155,7 @@
         $(SolutionDir)..\..\contrib\SDL2\lib\x86;
         $(SolutionDir)..\..\contrib\SDL2_mixer\lib\x86;
         $(SolutionDir)..\..\contrib\tcp4u.331\tcp4w32;
+        $(SolutionDir)..\..\contrib\tiff-3.7.2\libtiff;
         %(AdditionalLibraryDirectories)
       </AdditionalLibraryDirectories>
     </Link>
@@ -151,6 +166,7 @@
   <ItemGroup>
     <ClCompile Include="ExceptionHandler.cpp" />
     <ClCompile Include="GetWinVer.cpp" />
+    <ClCompile Include="legacy_iob_compat.cpp" />
     <ClCompile Include="MiniVersion.cpp" />
     <ClCompile Include="stdafx.cpp" />
     <ClCompile Include="uplink.cpp" />
