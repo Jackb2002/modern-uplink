@@ -1,0 +1,15 @@
+# Build artifacts
+*.o
+*.a
+*.dSYM/
+
+# macOS build output
+uplink/src/.macos-objs/
+uplink/src/uplink.full
+uplink/src/uplink.demo
+uplink/src/version.full
+uplink/src/version.demo
+
+# Linux build output
+uplink/src/.linux-objs/
+uplink/src/uplink.bin.x86
