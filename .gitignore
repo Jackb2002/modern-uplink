@@ -1,6 +1,11 @@
 # Build artifacts
 *.o
 *.a
+*.obj
+*.pdb
+*.ilk
+*.idb
+*.aps
 *.dSYM/
 
 # macOS build output
@@ -13,3 +18,26 @@ uplink/src/version.demo
 # Linux build output
 uplink/src/.linux-objs/
 uplink/src/uplink.bin.x86
+
+# Windows/MSVC build output
+Debug/
+Release/
+lib/bin/
+uplink/bin/
+uplink/obj/
+
+# VS per-user and IDE files
+.vs/
+*.user
+*.suo
+
+# VS migration artifacts
+uplink/src/Backup/
+uplink/src/UpgradeLog.htm
+
+# SDL2 dev packages (download separately, see CLAUDE.md)
+contrib/SDL2/
+contrib/SDL2_mixer/
+
+# Claude internal
+.claude/

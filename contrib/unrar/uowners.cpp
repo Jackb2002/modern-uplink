@@ -1,4 +1,5 @@
 
+#ifndef _WIN32
 
 void ExtractUnixOwner(Archive &Arc,char *FileName)
 {
@@ -66,3 +67,5 @@ void ExtractUnixOwnerNew(Archive &Arc,char *FileName)
     ErrHandler.SetErrorCode(CRC_ERROR);
   }
 }
+
+#endif // !_WIN32

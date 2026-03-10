@@ -12,7 +12,8 @@
 
 #if defined(__WIN32__) || defined(_WIN32)
   #define _WIN_32
-  #define for if (0) ; else for
+  // Note: '#define for if(0);else for' was a VC6 scoping workaround; removed
+  // for modern MSVC which has standard for-loop scoping.
 #endif
 
 #ifdef _WIN32_WCE
