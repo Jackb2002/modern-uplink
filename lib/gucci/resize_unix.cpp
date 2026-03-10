@@ -1,5 +1,6 @@
 
 #ifndef WIN32
+#ifndef __APPLE__
 
 #include <X11/Xlib.h>
 #include <X11/Xutil.h>
@@ -197,4 +198,16 @@ void GciRestoreScreenSize()
     GciRestoreGlut();
 }
 
-#endif
+#endif // !__APPLE__
+
+#ifdef __APPLE__
+// Screen mode switching not implemented on macOS — SDL2 handles the window
+void GciSetCursor() {}
+void GciResizeGlut( int w, int h ) {}
+void GciRestoreGlut() {}
+void GciStoreScreenSize() {}
+bool GciSetScreenSize( int, int, int, int ) { return true; }
+void GciRestoreScreenSize() {}
+#endif // __APPLE__
+
+#endif // !WIN32

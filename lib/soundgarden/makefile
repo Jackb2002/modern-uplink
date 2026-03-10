@@ -6,5 +6,5 @@ libsoundgarden.a : $(OBJECTS)
 include ../standard.mk
 include ../includes.mk
 
-CXXFLAGS += $(shell $(INSTALLDIR)/bin/sdl-config --cflags)
+CXXFLAGS += $(shell pkg-config --cflags sdl2 SDL2_mixer)
 CXXFLAGS += -DUSE_SDL
