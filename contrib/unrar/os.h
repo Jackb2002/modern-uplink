@@ -3,8 +3,10 @@
 
 #include "raros.h"
 
+#ifndef __cplusplus
 #define false 0
 #define true  1
+#endif
 
 #ifdef __EMX__
   #define INCL_BASE
@@ -86,7 +88,7 @@
 #include <ctype.h>
 #ifndef _WIN_CE
   #include <fcntl.h>
-  #include <dos.h>
+  // dos.h removed: not present in modern Windows SDK and not used by unrar
   #include <io.h>
   #include <time.h>
   #include <signal.h>

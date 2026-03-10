@@ -19,13 +19,13 @@
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'" Label="Configuration">
     <ConfigurationType>Application</ConfigurationType>
     <UseDebugLibraries>true</UseDebugLibraries>
-    <PlatformToolset>v144</PlatformToolset>
+    <PlatformToolset>v145</PlatformToolset>
     <CharacterSet>MultiByte</CharacterSet>
   </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|Win32'" Label="Configuration">
     <ConfigurationType>Application</ConfigurationType>
     <UseDebugLibraries>false</UseDebugLibraries>
-    <PlatformToolset>v144</PlatformToolset>
+    <PlatformToolset>v145</PlatformToolset>
     <CharacterSet>MultiByte</CharacterSet>
   </PropertyGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.props" />
@@ -79,6 +79,7 @@
       <AdditionalDependencies>
         SDL2.lib;SDL2main.lib;SDL2_mixer.lib;
         opengl32.lib;glu32.lib;
+        FTGL.lib;FreeType.lib;
         winmm.lib;dbghelp.lib;ws2_32.lib;
         tcp4w32.lib;
         %(AdditionalDependencies)
@@ -130,6 +131,7 @@
       <AdditionalDependencies>
         SDL2.lib;SDL2main.lib;SDL2_mixer.lib;
         opengl32.lib;glu32.lib;
+        FTGL.lib;FreeType.lib;
         winmm.lib;dbghelp.lib;ws2_32.lib;
         tcp4w32.lib;
         %(AdditionalDependencies)
