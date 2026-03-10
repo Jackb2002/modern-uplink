@@ -84,7 +84,7 @@ char *GciInitGraphicsLibrary ( int graphics_flags )
 #endif
     char message[] = "Could not initialize SDL: %s.";
     char *errorMessage = NULL;
-    char *sdlErrorMessage = SDL_GetError ();
+    const char *sdlErrorMessage = SDL_GetError ();
 	size_t sizeErrorMessage = sizeof ( message ) + strlen ( sdlErrorMessage ) + 1;
     errorMessage = new char [ sizeErrorMessage ];
 #ifdef WIN32
@@ -146,7 +146,7 @@ char *GciInitGraphics( const char *caption, int graphics_flags, int screenWidth,
   if (sdlWindow == NULL) {
     char message[] = "Could not create SDL window: %s.";
     char *errorMessage = NULL;
-    char *sdlErrorMessage = SDL_GetError ();
+    const char *sdlErrorMessage = SDL_GetError ();
 	size_t sizeErrorMessage = sizeof ( message ) + strlen ( sdlErrorMessage ) + 1;
     errorMessage = new char [ sizeErrorMessage ];
 #ifdef WIN32
@@ -162,7 +162,7 @@ char *GciInitGraphics( const char *caption, int graphics_flags, int screenWidth,
   if (sdlGLCtx == NULL) {
     char message[] = "Could not create OpenGL context: %s.";
     char *errorMessage = NULL;
-    char *sdlErrorMessage = SDL_GetError ();
+    const char *sdlErrorMessage = SDL_GetError ();
 	size_t sizeErrorMessage = sizeof ( message ) + strlen ( sdlErrorMessage ) + 1;
     errorMessage = new char [ sizeErrorMessage ];
 #ifdef WIN32

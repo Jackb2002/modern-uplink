@@ -471,9 +471,12 @@ void PrintStackTrace()
 
     
 #ifdef WIN32
-	__asm { 
+	__asm {
 		mov [framePtr], ebp
 	}
+#elif defined(__aarch64__)
+	// Frame pointer is x29 on ARM64
+	asm ("mov %0, x29" : "=r"(framePtr));
 #else
 	asm (
 	    "movl %%ebp, %0;"
