@@ -174,10 +174,17 @@ char *GciInitGraphics( const char *caption, int graphics_flags, int screenWidth,
 	return errorMessage;
   }
 
-  screenW = screenWidth;
-  screenH = screenHeight;
+  // Get the actual drawable size (may differ from window size on macOS due to
+  // menu bar clamping; GLUT handled this automatically, SDL2 does not).
+  int drawableW, drawableH;
+  SDL_GL_GetDrawableSize(sdlWindow, &drawableW, &drawableH);
+  glViewport(0, 0, drawableW, drawableH);
+
+  screenW = drawableW;
+  screenH = drawableH;
 
   if ( debugging ) printf ( "done\n ");
+  if ( debugging ) printf ( "SDL set actual video mode with window size %dx%d and drawable size %dx%d.\n", screenWidth, screenHeight, drawableW, drawableH );
   if ( debugging ) printf ( "SDL is now changing the window caption and diverse settings ...");
 
   // SDL2: caption already set via SDL_CreateWindow; key repeat is on by default
