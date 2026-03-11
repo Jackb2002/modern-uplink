@@ -105,6 +105,18 @@ void opengl_initialise (int argc, char **argv)
 			app->GetOptions ()->SetOptionValue ( "graphics_screenheight", screenHeight );
 		}
 	} else {
+#ifdef __APPLE__
+		// On macOS, cap the window to the usable display area (excludes menu bar/dock).
+		// For windowed mode, any size is valid — skip SDL display-mode snapping which
+		// would pick a physical Retina pixel mode (e.g. 1470x956) instead of what we asked for.
+		SDL_Rect usable;
+		if ( SDL_GetDisplayUsableBounds ( 0, &usable ) == 0 ) {
+			if ( screenWidth  > usable.w ) screenWidth  = usable.w;
+			if ( screenHeight > usable.h ) screenHeight = usable.h;
+		}
+		app->GetOptions ()->SetOptionValue ( "graphics_screenwidth",  screenWidth  );
+		app->GetOptions ()->SetOptionValue ( "graphics_screenheight", screenHeight );
+#else
 		GciScreenMode *mode = GciGetClosestScreenMode ( screenWidth, screenHeight );
 		if ( mode->w != screenWidth || mode->h != screenHeight ) {
 			app->GetOptions ()->SetOptionValue ( "graphics_screenwidth", mode->w );
@@ -113,6 +125,7 @@ void opengl_initialise (int argc, char **argv)
 			screenHeight = mode->h;
 		}
 		delete mode;
+#endif
 	}
 
 	char *errorMessageInit = GciInitGraphics( "uplink",
