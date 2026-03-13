@@ -512,7 +512,8 @@ void specialkeyboard (int key, int x, int y)
 		case GCI_KEY_F1:							// Cheat menu
 
 #ifdef CHEATMODES_ENABLED
-            game->GetInterface ()->GetLocalInterface ()->RunScreen ( SCREEN_CHEATS );
+            if ( game->IsRunning () )
+                game->GetInterface ()->GetLocalInterface ()->RunScreen ( SCREEN_CHEATS );
 #else
 	#ifndef DEMOGAME
 		#ifndef WAREZRELEASE								// Prevent cheats from working in the warez release
