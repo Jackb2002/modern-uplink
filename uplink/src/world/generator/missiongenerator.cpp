@@ -93,50 +93,57 @@ void MissionGenerator::Initialise()
     });
 
     RegisterMissionType ( MISSION_STEALFILE, {
-        Generate_StealFile, IsMissionComplete_StealFile, PROB_MISSION_STEALFILE,
+        Generate_StealFile, IsMissionComplete_StealFile, g_WorldConfig.probMissionStealFile,
         { "targetIP", "dataTitle (or \"ALL\")", "dumpIP (ALL only)", "\"numfiles totalsize\" (ALL only)", "dataType (ALL only)" }
     });
 
     RegisterMissionType ( MISSION_DESTROYFILE, {
-        Generate_DestroyFile, IsMissionComplete_DestroyFile, PROB_MISSION_DESTROYFILE,
+        Generate_DestroyFile, IsMissionComplete_DestroyFile, g_WorldConfig.probMissionDestroyFile,
         { "targetIP", "dataTitle (or \"ALL\")", "dataType (ALL only)", nullptr, nullptr }
     });
 
     RegisterMissionType ( MISSION_FINDDATA, {
-        Generate_FindData, IsMissionComplete_FindFinancial, PROB_MISSION_FINDDATA,
+        Generate_FindData, IsMissionComplete_FindFinancial, g_WorldConfig.probMissionFindData,
         { "\"bankIP accountNum\"", "field (\"Balance\"|\"Loan\"|\"TraceTransfer\")", "personResponsible (TraceTransfer only)", nullptr, nullptr }
     });
 
     RegisterMissionType ( MISSION_CHANGEDATA, {
-        Generate_ChangeData, IsMissionComplete_ChangeData, PROB_MISSION_CHANGEDATA,
+        Generate_ChangeData, IsMissionComplete_ChangeData, g_WorldConfig.probMissionChangeData,
         { "targetIP", "targetPersonName", "fieldName", "requiredString1", "requiredString2" }
     });
 
 #ifndef DEMOGAME
 
     RegisterMissionType ( MISSION_FRAMEUSER, {
-        Generate_FrameUser, IsMissionComplete_FrameUser, PROB_MISSION_FRAMEUSER,
+        Generate_FrameUser, IsMissionComplete_FrameUser, g_WorldConfig.probMissionFrameUser,
         { "targetPersonName", "framedFor", "targetIP", nullptr, nullptr }
     });
 
     RegisterMissionType ( MISSION_TRACEUSER, {
-        Generate_TraceUser, IsMissionComplete_TraceUser, PROB_MISSION_TRACEUSER,
+        Generate_TraceUser, IsMissionComplete_TraceUser, g_WorldConfig.probMissionTraceUser,
         { "hackerPersonName", "targetAccount (optional)", nullptr, nullptr, nullptr }
     });
 
     RegisterMissionType ( MISSION_CHANGEACCOUNT, {
-        Generate_ChangeAccount_Random, IsMissionComplete_ChangeAccount, PROB_MISSION_CHANGEACCOUNT,
+        Generate_ChangeAccount_Random, IsMissionComplete_ChangeAccount, g_WorldConfig.probMissionChangeAccount,
         { "\"sourceIP sourceAccNo\"", "\"targetIP targetAccNo\"", "amount", "sourceBalance", "targetBalance" }
     });
 
     RegisterMissionType ( MISSION_REMOVECOMPUTER, {
-        Generate_RemoveComputer_Random, IsMissionComplete_RemoveComputer, PROB_MISSION_REMOVECOMPUTER,
+        Generate_RemoveComputer_Random, IsMissionComplete_RemoveComputer, g_WorldConfig.probMissionRemoveComputer,
         { "targetIP", nullptr, nullptr, nullptr, nullptr }
     });
 
     RegisterMissionType ( MISSION_REMOVEUSER, {
-        Generate_RemoveUser, IsMissionComplete_RemoveUser, PROB_MISSION_REMOVEUSER,
+        Generate_RemoveUser, IsMissionComplete_RemoveUser, g_WorldConfig.probMissionRemoveUser,
         { "targetPersonName", nullptr, nullptr, nullptr, nullptr }
+    });
+
+    // REMOVECOMPANY (9) has no generator or completion checker yet, but its
+    // slot must be filled so the DArray in Probability stays contiguous.
+    RegisterMissionType ( MISSION_REMOVECOMPANY, {
+        nullptr, nullptr, g_WorldConfig.probMissionRemoveCompany,
+        { nullptr, nullptr, nullptr, nullptr, nullptr }
     });
 
 #endif

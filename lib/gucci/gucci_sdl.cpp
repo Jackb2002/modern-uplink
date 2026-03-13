@@ -339,6 +339,20 @@ void GciMainLoop()
 	if (isSpecial) {
 	  if (gciSpecialHandlerP)
 	    (*gciSpecialHandlerP)(sdlKeyToGucci(sym), x, y);
+	} else {
+	  // Control characters not delivered by SDL_TEXTINPUT — map to ASCII
+	  char ch = 0;
+	  switch (sym) {
+	    case SDLK_BACKSPACE: ch = '\b';  break;
+	    case SDLK_DELETE:    ch = 127;   break;
+	    case SDLK_RETURN:    ch = '\r';  break;
+	    case SDLK_KP_ENTER:  ch = '\r';  break;
+	    case SDLK_ESCAPE:    ch = 27;    break;
+	    case SDLK_TAB:       ch = '\t';  break;
+	    default: break;
+	  }
+	  if (ch && gciKeyboardHandlerP)
+	    (*gciKeyboardHandlerP)(ch, x, y);
 	}
 	// printable input is handled by SDL_TEXTINPUT below
       }

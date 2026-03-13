@@ -254,6 +254,23 @@ struct WorldConfig
     int percentAgentsWithConvictions    = PERCENTAGE_AGENTSWITHCONVICTIONS;
     int probGenerateTraceHackerMission  = PROB_GENERATETRACEHACKERMISSION;
     int revelationReleaseUncontrolled   = REVELATION_RELEASEUNCONTROLLED;
+
+    // -----------------------------------------------------------------------
+    // Mission type probabilities per uplink rating [NUM_UPLINKRATINGS]
+    // Each row must sum to 100 for every rating level used.
+    // -----------------------------------------------------------------------
+
+    int probMissionStealFile    [NUM_UPLINKRATINGS] = { 30, 40, 30, 15,  5, 30, 15, 10,  0,  0,  0,  5,  5,  5,  5,  5,  5 };
+    int probMissionDestroyFile  [NUM_UPLINKRATINGS] = { 30, 40, 30, 15, 40, 10, 15,  5,  0,  0,  0,  5,  5,  5,  5,  5,  5 };
+    int probMissionChangeData   [NUM_UPLINKRATINGS] = { 25, 15, 25, 60, 40, 30, 20, 15, 15,  5,  0,  5,  5,  5,  5,  5,  5 };
+    int probMissionFindData     [NUM_UPLINKRATINGS] = { 15,  5, 15, 10, 15, 30, 15, 15,  5,  0,  0,  5,  5,  5,  5,  5,  5 };
+    int probMissionRemoveComputer[NUM_UPLINKRATINGS]= {  0,  0,  0,  0,  0,  0, 35, 25, 20,  5, 10, 20, 20, 20, 20, 20, 20 };
+    int probMissionChangeAccount[NUM_UPLINKRATINGS] = {  0,  0,  0,  0,  0,  0,  0, 30, 20, 25, 30, 20, 20, 20, 20, 20, 20 };
+    int probMissionRemoveUser   [NUM_UPLINKRATINGS] = {  0,  0,  0,  0,  0,  0,  0,  0, 40, 25, 30, 20, 20, 20, 20, 20, 20 };
+    int probMissionFrameUser    [NUM_UPLINKRATINGS] = {  0,  0,  0,  0,  0,  0,  0,  0,  0, 40, 30, 20, 20, 20, 20, 20, 20 };
+    int probMissionRemoveCompany[NUM_UPLINKRATINGS] = {  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0 };
+    int probMissionSpecial      [NUM_UPLINKRATINGS] = {  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0 };
+    int probMissionTraceUser    [NUM_UPLINKRATINGS] = {  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0 };
 };
 
 extern WorldConfig g_WorldConfig;
