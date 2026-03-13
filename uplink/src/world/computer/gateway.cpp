@@ -10,6 +10,7 @@
 
 #include "game/game.h"
 #include "game/data/data.h"
+#include "game/data/worldconfig.h"
 
 #include "world/world.h"
 #include "world/message.h"
@@ -63,7 +64,7 @@ void Gateway::Nuke ()
 	//
 
 	databank.Format ();
-	databank.SetSize ( PLAYER_START_MEMORYSIZE );
+	databank.SetSize ( g_WorldConfig.playerStartMemorySize );
 
 	GiveStartingSoftware ();
 
@@ -521,12 +522,12 @@ void Gateway::GiveStartingHardware ()
 	// Modem
 
 	char modemname [64];
-	UplinkSnprintf ( modemname, sizeof ( modemname ), "Modem (%d Ghz)", PLAYER_START_MODEMSPEED );
-	SetModemType  ( modemname, PLAYER_START_MODEMSPEED );
+	UplinkSnprintf ( modemname, sizeof ( modemname ), "Modem (%d Ghz)", g_WorldConfig.playerStartModemSpeed );
+	SetModemType  ( modemname, g_WorldConfig.playerStartModemSpeed );
 
 	// Memory
 
-	SetMemorySize ( PLAYER_START_MEMORYSIZE );
+	SetMemorySize ( g_WorldConfig.playerStartMemorySize );
 
 }
 

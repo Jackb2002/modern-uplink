@@ -16,6 +16,7 @@
 
 #include "game/game.h"
 #include "game/data/data.h"
+#include "game/data/worldconfig.h"
 
 #include "interface/taskmanager/proxydisable.h"
 
@@ -119,7 +120,7 @@ void ProxyDisable::GoClick ( Button *button )
 	Computer *comp = vl->GetComputer ();
 	UplinkAssert (comp);
 
-	thistask->ticksrequired = TICKSREQUIRED_ANALYSEPROXY * comp->security.NumSystems ();
+	thistask->ticksrequired = g_WorldConfig.ticksAnalyseProxy * comp->security.NumSystems ();
 	thistask->ticksdone = 0;
 
 	// Update the display
@@ -222,7 +223,7 @@ void ProxyDisable::Tick ( int n )
 
 //				EclRegisterCaptionChange ( sprogress, "Disabling..." );
 				
-				ticksrequired = TICKSREQUIRED_DISABLEPROXY * comp->security.NumSystems ();
+				ticksrequired = g_WorldConfig.ticksDisableProxy * comp->security.NumSystems ();
 				ticksdone = 0;
 
                 // They start tracing us

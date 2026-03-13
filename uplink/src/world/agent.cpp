@@ -20,6 +20,7 @@
 
 #include "game/game.h"
 #include "game/data/data.h"
+#include "game/data/worldconfig.h"
 
 #include "app/app.h"
 #include "app/globals.h"
@@ -668,7 +669,7 @@ void Agent::AttemptMission_TraceUser ()
 			// If the log was deleted/overwritten we may be able to recover it
 
 			if ( al->TYPE == LOG_TYPE_DELETED &&
-				 rating.uplinkrating >= MINREQUIREDRATING_UNDELETELOGLEVEL1 ) {
+				 rating.uplinkrating >= g_WorldConfig.minRatingUndeleteLog1 ) {
 
 				if ( comp->logbank.internallogs.ValidIndex (il) ) {
 
@@ -687,7 +688,7 @@ void Agent::AttemptMission_TraceUser ()
 			else if ( al->TYPE != LOG_TYPE_DELETED &&
 					  comp->logbank.internallogs.ValidIndex (il) &&
 					  comp->logbank.LogModified (il) &&
-					  rating.uplinkrating >= MINREQUIREDRATING_UNDELETELOGLEVEL3 ) {
+					  rating.uplinkrating >= g_WorldConfig.minRatingUndeleteLog3 ) {
 
 				// Log was overwritten or modified
 
@@ -899,7 +900,7 @@ void Agent::EstablishConnection ( char *ip )
 				Date logdate;
 				logdate.SetDate ( &(comp->logbank.logs.GetData (il)->date) );
 
-				if ( rating.uplinkrating >= MINREQUIREDRATING_DELETELOGLEVEL3 ) {
+				if ( rating.uplinkrating >= g_WorldConfig.minRatingDeleteLog3 ) {
 
 					// Copy an existing log over the top
 					delete comp->logbank.logs.GetData (il);
@@ -939,7 +940,7 @@ void Agent::EstablishConnection ( char *ip )
 					}
 
 				}
-				else if ( rating.uplinkrating >= MINREQUIREDRATING_DELETELOGLEVEL2 ) {
+				else if ( rating.uplinkrating >= g_WorldConfig.minRatingDeleteLog2 ) {
 
 					delete comp->logbank.logs.GetData (il);
 
@@ -950,7 +951,7 @@ void Agent::EstablishConnection ( char *ip )
 					comp->logbank.logs.PutData ( al, il );
 
 				}
-				else if ( rating.uplinkrating >= MINREQUIREDRATING_DELETELOGLEVEL1 ) {
+				else if ( rating.uplinkrating >= g_WorldConfig.minRatingDeleteLog1 ) {
 
 					delete comp->logbank.logs.GetData (il);
 

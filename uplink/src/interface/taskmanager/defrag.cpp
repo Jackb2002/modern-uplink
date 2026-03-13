@@ -16,6 +16,7 @@
 
 #include "game/game.h"
 #include "game/data/data.h"
+#include "game/data/worldconfig.h"
 
 #include "interface/taskmanager/defrag.h"
 #include "interface/interface.h"
@@ -115,7 +116,7 @@ void Defrag::GoClick ( Button *button )
 	thistask->progress = 1;
 
 	int totalmemory = game->GetWorld ()->GetPlayer ()->gateway.databank.GetSize ();
-	thistask->ticksrequired = TICKSREQUIRED_DEFRAG * totalmemory;
+	thistask->ticksrequired = g_WorldConfig.ticksDefrag * totalmemory;
 	thistask->ticksdone = 0;
 	thistask->currentMemorySlot = -1;
 	thistask->firstFreeMemorySlot = -1;

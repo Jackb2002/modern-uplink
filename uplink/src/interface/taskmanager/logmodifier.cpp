@@ -20,6 +20,7 @@
 
 #include "game/game.h"
 #include "game/data/data.h"
+#include "game/data/worldconfig.h"
 
 #include "interface/interface.h"
 #include "interface/taskmanager/taskmanager.h"
@@ -109,7 +110,7 @@ void LogModifier::CommitClick ( Button *button )
 	// Set the status up for modifying the log
 
 	thistask->status = LOGMODIFIER_STATUS_MODIFYING;
-	thistask->numticksrequired = TICKSREQUIRED_LOGMODIFIER;
+	thistask->numticksrequired = g_WorldConfig.ticksLogModifier;
 	thistask->progress = 0;
 	
 }
@@ -289,7 +290,7 @@ void LogModifier::SetTarget ( UplinkObject *uo, char *uos, int uoi )
 					if ( version >= 2.0 ) {
 
 						status = LOGMODIFIER_STATUS_CREATING;
-						numticksrequired = TICKSREQUIRED_LOGMODIFIER;
+						numticksrequired = g_WorldConfig.ticksLogModifier;
 						progress = 0;
 
 					}

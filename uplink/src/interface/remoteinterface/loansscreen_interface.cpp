@@ -9,6 +9,7 @@
 
 #include "game/game.h"
 #include "game/data/data.h"
+#include "game/data/worldconfig.h"
 
 #include "world/world.h"
 #include "world/player.h"
@@ -80,9 +81,9 @@ void LoansScreenInterface::IncreaseLoanClick ( Button *button )
 			// Update the interest rate 
 
 			char rate [16];
-			if		( newloan <= SMALLLOAN_MAX ) {			UplinkSnprintf ( rate, sizeof ( rate ), "(%d%% apr)", int (100.0 * SMALLLOAN_INTEREST) );
-			} else if ( newloan <= MEDIUMLOAN_MAX ) {		UplinkSnprintf ( rate, sizeof ( rate ), "(%d%% apr)", int (100.0 * MEDIUMLOAN_INTEREST) );
-			} else if ( newloan <= LARGELOAN_MAX ) {		UplinkSnprintf ( rate, sizeof ( rate ), "(%d%% apr)", int (100.0 * LARGELOAN_INTEREST) );
+			if		( newloan <= g_WorldConfig.smallLoanMax ) {			UplinkSnprintf ( rate, sizeof ( rate ), "(%d%% apr)", int (100.0 * g_WorldConfig.smallLoanInterest) );
+			} else if ( newloan <= g_WorldConfig.mediumLoanMax ) {		UplinkSnprintf ( rate, sizeof ( rate ), "(%d%% apr)", int (100.0 * g_WorldConfig.mediumLoanInterest) );
+			} else if ( newloan <= g_WorldConfig.largeLoanMax ) {		UplinkSnprintf ( rate, sizeof ( rate ), "(%d%% apr)", int (100.0 * g_WorldConfig.largeLoanInterest) );
 			} else {										UplinkSnprintf ( rate, sizeof ( rate ), "(%d%% apr)", int (100.0 * MAXLOAN_INTEREST) );
 			}
 
@@ -124,9 +125,9 @@ void LoansScreenInterface::DecreaseLoanClick ( Button *button )
 		// Update the interest rate 
 
 		char rate [16];
-		if		( newloan <= SMALLLOAN_MAX ) {			UplinkSnprintf ( rate, sizeof ( rate ), "(%d%% apr)", int (100.0 * SMALLLOAN_INTEREST) );
-		} else if ( newloan <= MEDIUMLOAN_MAX ) {		UplinkSnprintf ( rate, sizeof ( rate ), "(%d%% apr)", int (100.0 * MEDIUMLOAN_INTEREST) );
-		} else if ( newloan <= LARGELOAN_MAX ) {		UplinkSnprintf ( rate, sizeof ( rate ), "(%d%% apr)", int (100.0 * LARGELOAN_INTEREST) );
+		if		( newloan <= g_WorldConfig.smallLoanMax ) {			UplinkSnprintf ( rate, sizeof ( rate ), "(%d%% apr)", int (100.0 * g_WorldConfig.smallLoanInterest) );
+		} else if ( newloan <= g_WorldConfig.mediumLoanMax ) {		UplinkSnprintf ( rate, sizeof ( rate ), "(%d%% apr)", int (100.0 * g_WorldConfig.mediumLoanInterest) );
+		} else if ( newloan <= g_WorldConfig.largeLoanMax ) {		UplinkSnprintf ( rate, sizeof ( rate ), "(%d%% apr)", int (100.0 * g_WorldConfig.largeLoanInterest) );
 		} else {										UplinkSnprintf ( rate, sizeof ( rate ), "(%d%% apr)", int (100.0 * MAXLOAN_INTEREST) );
 		}
 
@@ -261,9 +262,9 @@ void LoansScreenInterface::Create ( ComputerScreen *newcs )
 			// Update the interest rate 
 
 			char rate [16];
-			if		( account->loan <= SMALLLOAN_MAX ) {		UplinkSnprintf ( rate, sizeof ( rate ), "(%d%% apr)", int (100.0 * SMALLLOAN_INTEREST) );
-			} else if ( account->loan <= MEDIUMLOAN_MAX ) {		UplinkSnprintf ( rate, sizeof ( rate ), "(%d%% apr)", int (100.0 * MEDIUMLOAN_INTEREST) );
-			} else if ( account->loan <= LARGELOAN_MAX ) {		UplinkSnprintf ( rate, sizeof ( rate ), "(%d%% apr)", int (100.0 * LARGELOAN_INTEREST) );
+			if		( account->loan <= g_WorldConfig.smallLoanMax ) {		UplinkSnprintf ( rate, sizeof ( rate ), "(%d%% apr)", int (100.0 * g_WorldConfig.smallLoanInterest) );
+			} else if ( account->loan <= g_WorldConfig.mediumLoanMax ) {		UplinkSnprintf ( rate, sizeof ( rate ), "(%d%% apr)", int (100.0 * g_WorldConfig.mediumLoanInterest) );
+			} else if ( account->loan <= g_WorldConfig.largeLoanMax ) {		UplinkSnprintf ( rate, sizeof ( rate ), "(%d%% apr)", int (100.0 * g_WorldConfig.largeLoanInterest) );
 			} else {											UplinkSnprintf ( rate, sizeof ( rate ), "(%d%% apr)", int (100.0 * MAXLOAN_INTEREST) );
 			}
 

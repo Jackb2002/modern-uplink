@@ -18,6 +18,7 @@
 
 #include "game/game.h"
 #include "game/data/data.h"
+#include "game/data/worldconfig.h"
 
 #include "world/world.h"
 #include "world/player.h"
@@ -164,7 +165,7 @@ void LanProbe::SetTarget ( UplinkObject *uo, char *uos, int uoi )
 			MoveTo ( button->x - 20, button->y + lio->height + 5, 300 );
 
 			progress = 0;
-			numticksrequired = TICKSREQUIRED_SCANLANSYSTEM;
+			numticksrequired = g_WorldConfig.ticksScanLanSystem;
 			
 		}
 
@@ -255,7 +256,7 @@ void LanProbe::Tick ( int n )
 				EclRegisterCaptionChange ( sprogress, "Scanning links...", 0 );
 				status = LANPROBE_SCANNINGLINKS;
 				progress = 0;
-				numticksrequired = TICKSREQUIRED_SCANLANLINKS;
+				numticksrequired = g_WorldConfig.ticksScanLanLinks;
 
 			}
 	
@@ -286,7 +287,7 @@ void LanProbe::Tick ( int n )
             if ( LanMonitor::IsAccessable( systemIndex ) ) {
 
 			    // Every link with a port number <= this has been scanned
-			    int portDone = (int) ( LAN_LINKPORTRANGE * ( (float) progress / (float) TICKSREQUIRED_SCANLANLINKS ) );
+			    int portDone = (int) ( LAN_LINKPORTRANGE * ( (float) progress / (float) g_WorldConfig.ticksScanLanLinks ) );
 
 			    for ( int i = 0; i < comp->links.Size(); ++i ) {
 				    if ( comp->links.ValidIndex( i ) ) {
@@ -343,7 +344,7 @@ void LanProbe::Tick ( int n )
 
 			}
 
-			if ( progress >= TICKSREQUIRED_SCANLANLINKS ) {
+			if ( progress >= g_WorldConfig.ticksScanLanLinks ) {
 				EclRegisterCaptionChange ( sprogress, "Finished", 0 );
 				status = LANPROBE_FINISHED;
 			}

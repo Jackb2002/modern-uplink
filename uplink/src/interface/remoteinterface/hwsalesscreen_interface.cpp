@@ -20,6 +20,7 @@
 
 #include "game/game.h"
 #include "game/data/data.h"
+#include "game/data/worldconfig.h"
 
 #include "world/computer/computerscreen/genericscreen.h"
 
@@ -353,11 +354,11 @@ void HWSalesScreenInterface::AcceptClick ( Button *button )
 
 		Date duedate;
 		duedate.SetDate ( &(game->GetWorld ()->date) );			
-		duedate.AdvanceMinute ( TIME_TOINSTALLHARDWARE );
+		duedate.AdvanceMinute ( g_WorldConfig.timeToInstallHardware );
 		
 		Date warningdate;
 		warningdate.SetDate ( &duedate );
-		warningdate.AdvanceMinute ( TIME_TOINSTALLHARDWARE_WARNING * -1 );
+		warningdate.AdvanceMinute ( g_WorldConfig.timeToInstallHardwareWarning * -1 );
 
 		InstallHardwareEvent *event = new InstallHardwareEvent ();
 		event->SetRunDate ( &duedate );

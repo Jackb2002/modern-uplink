@@ -19,6 +19,7 @@
 
 #include "game/game.h"
 #include "game/data/data.h"
+#include "game/data/worldconfig.h"
 
 #include "interface/interface.h"
 #include "interface/taskmanager/taskmanager.h"
@@ -109,7 +110,7 @@ void FileCopier::SetTarget ( UplinkObject *uo, char *uos, int uoi )
 				Data *data = source->GetData (sourceindex);
 				UplinkAssert (data);
 
-				numticksrequired = (int)(TICKSREQUIRED_COPY * ((float) data->size / (float) game->GetWorld ()->GetPlayer ()->gateway.GetBandwidth ()));
+				numticksrequired = (int)(g_WorldConfig.ticksCopy * ((float) data->size / (float) game->GetWorld ()->GetPlayer ()->gateway.GetBandwidth ()));
 				progress = 0;
 
                 remotefile = strstr ( uos, "fileserverscreen" ) ? true : false;

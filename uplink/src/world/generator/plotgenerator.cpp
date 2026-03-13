@@ -7,6 +7,7 @@
 
 #include "game/game.h"
 #include "game/data/data.h"
+#include "game/data/worldconfig.h"
 
 #include "world/world.h"
 #include "world/agent.h"
@@ -169,7 +170,7 @@ void PlotGenerator::Initialise_ARC ()
 	CypherScreen *cs = new CypherScreen ();
 	cs->SetMainTitle ( "ARC" );
 	cs->SetSubTitle ( "Enter elliptic-curve encryption cypher" );
-	cs->SetDifficulty ( HACKDIFFICULTY_ARCCENTRALMAINFRAME );
+	cs->SetDifficulty ( g_WorldConfig.hackArcCentralMainframe );
 	cs->SetNextPage ( 0 );
 	cm->AddComputerScreen ( cs, 7 );
 
@@ -310,7 +311,7 @@ void PlotGenerator::Initialise_ARUNMOR ()
 	CypherScreen *cs = new CypherScreen ();
 	cs->SetMainTitle ( "Arunmor" );
 	cs->SetSubTitle ( "Enter elliptic-curve encryption cypher" );
-	cs->SetDifficulty ( HACKDIFFICULTY_ARUNMORCENTRALMAINFRAME );
+	cs->SetDifficulty ( g_WorldConfig.hackArunmorCentralMainframe );
 	cs->SetNextPage ( 0 );
 	cm->AddComputerScreen ( cs, 7 );
 
@@ -710,7 +711,7 @@ bool PlotGenerator::PlayerContactsARUNMOR ( Message *msg )
 
 			version_faith = attached->version;
 
-			game->GetWorld ()->GetPlayer ()->ChangeBalance ( PAYMENT_SPECIALMISSION_BACKFIRE, "Arunmor [Faith project]" );
+			game->GetWorld ()->GetPlayer ()->ChangeBalance ( g_WorldConfig.paySpecialBackfire, "Arunmor [Faith project]" );
 			game->GetWorld ()->GetPlayer ()->rating.ChangeUplinkScore ( 10 );
 			game->GetWorld ()->GetPlayer ()->rating.ChangeNeuromancerScore ( 10 );
 
@@ -1820,7 +1821,7 @@ void PlotGenerator::Run_Act2Scene3 ()
             "before you go ahead.\n\n"
             "Whatever ARC have offered you, we can do better.  We have a vested interest "
             "in stopping ARC, so we would like to offer you a counter-proposal.  Send us "
-            "a copy of whatever ARC sent you, and we'll reward you with " << PAYMENT_SPECIALMISSION_BACKFIRE << "c.  You can "
+            "a copy of whatever ARC sent you, and we'll reward you with " << g_WorldConfig.paySpecialBackfire << "c.  You can "
             "work for us full time.\n\n"
             "Simply reply to this email with the ARC data attached.\n\n"
             "Before you answer, think about the moral implications of what you are about "
@@ -2662,7 +2663,7 @@ void PlotGenerator::Run_Act5Scene2 ()
 
         Date rundate2;
         rundate2.SetDate ( &game->GetWorld ()->date );
-        rundate2.AdvanceMinute ( TIME_ARCBUSTED_WITHPLAYER );
+        rundate2.AdvanceMinute ( g_WorldConfig.timeArcBustedWithPlayer );
 
         RunPlotSceneEvent *rns2 = new RunPlotSceneEvent ();
         rns2->SetActAndScene ( 5, 6 );
@@ -2717,7 +2718,7 @@ void PlotGenerator::Run_Act5Scene2 ()
 
         Date rundate2;
         rundate2.SetDate ( &game->GetWorld ()->date );
-        rundate2.AdvanceMinute ( TIME_ARCBUSTED_WITHOUTPLAYER );
+        rundate2.AdvanceMinute ( g_WorldConfig.timeArcBustedWithoutPlayer );
 
         RunPlotSceneEvent *rns2 = new RunPlotSceneEvent ();
         rns2->SetActAndScene ( 5, 6 );
@@ -3088,14 +3089,14 @@ Mission *PlotGenerator::GenerateMission_Tracer ()
                    "will ensure nobody else can see it.\n\n"
                    "Cover your tracks and get out.  Reply to this email when you are done.\n\n"
 				   "Codename: Tracer\n\n"
-                   "Payment will be " << PAYMENT_SPECIALMISSION_TRACER << "\n\n"
+                   "Payment will be " << g_WorldConfig.paySpecialTracer << "\n\n"
                 << "Our FileServer: " << ourcomp->ip << "\n"
                 << "Target system: " << comp->name << "\n"
                 << "Target IP: " << comp->ip
                 << '\x0';
 
     std::ostrstream details;
-	details << "Payment for this job is " << PAYMENT_SPECIALMISSION_TRACER << " credits.\n"
+	details << "Payment for this job is " << g_WorldConfig.paySpecialTracer << " credits.\n"
 			<< "This job has been assigned an Uplink difficulty of " << 10 << ".\n"
 			<< "This mission cannot be auto-accepted."
 			<< '\x0';
@@ -3105,7 +3106,7 @@ Mission *PlotGenerator::GenerateMission_Tracer ()
 	m->SetTYPE ( MISSION_SPECIAL );
 	m->SetEmployer ( "Arunmor" );
 	m->SetContact ( "internal@Arunmor.net" );
-	m->SetPayment ( PAYMENT_SPECIALMISSION_TRACER, (int) ( PAYMENT_SPECIALMISSION_TRACER * 1.1 ) );
+	m->SetPayment ( g_WorldConfig.paySpecialTracer, (int) ( g_WorldConfig.paySpecialTracer * 1.1 ) );
 	m->SetDifficulty ( 10 );
     m->SetMinRating ( 10 );
     m->SetAcceptRating ( 99 );
@@ -3202,7 +3203,7 @@ Mission *PlotGenerator::GenerateMission_TakeMeToYourLeader ()
                 << '\x0';
 
     std::ostrstream details;
-	details << "Payment for this job is " << PAYMENT_SPECIALMISSION_TAKEMETOYOURLEADER << " credits.\n"
+	details << "Payment for this job is " << g_WorldConfig.paySpecialTakeMeToYourLeader << " credits.\n"
 			<< "This job has been assigned an Uplink difficulty of " << 10 << ".\n"
 			<< "This mission cannot be auto-accepted."
 			<< '\x0';
@@ -3211,7 +3212,7 @@ Mission *PlotGenerator::GenerateMission_TakeMeToYourLeader ()
 	m->SetTYPE ( MISSION_SPECIAL );
 	m->SetEmployer ( "Arunmor" );
 	m->SetContact ( "internal@Arunmor.net" );
-	m->SetPayment ( PAYMENT_SPECIALMISSION_TAKEMETOYOURLEADER, (int) ( PAYMENT_SPECIALMISSION_TAKEMETOYOURLEADER * 1.1 ) );
+	m->SetPayment ( g_WorldConfig.paySpecialTakeMeToYourLeader, (int) ( g_WorldConfig.paySpecialTakeMeToYourLeader * 1.1 ) );
 	m->SetDifficulty ( 10 );
     m->SetMinRating ( 10 );
     m->SetAcceptRating ( 99 );
@@ -3320,7 +3321,7 @@ Mission *PlotGenerator::GenerateMission_ARCInfiltration ()
                    "You may also have noticed that the CEO of ARC was recently arrested and questioned by Federal Agents "
                    "in connection with Revelation. We believe ARC are planning to launch Revelation early due to this.  "
                    "This makes the success of this mission Super critical.\n\n"
-                   "You will be paid " << PAYMENT_SPECIALMISSION_ARCINFILTRATION << "c for this mission.\n\n"
+                   "You will be paid " << g_WorldConfig.paySpecialArcInfiltration << "c for this mission.\n\n"
 				   "Codename: ARCInfiltration\n\n";
 
 	fulldetails << "Target computer : " << target->name << "\n"
@@ -3335,7 +3336,7 @@ Mission *PlotGenerator::GenerateMission_ARCInfiltration ()
 				<< '\x0';
 
     std::ostrstream details;
-	details << "Payment for this job is " << PAYMENT_SPECIALMISSION_ARCINFILTRATION << " credits.\n"
+	details << "Payment for this job is " << g_WorldConfig.paySpecialArcInfiltration << " credits.\n"
 			<< "This job has been assigned an Uplink difficulty of " << 10 << ".\n"
 			<< "This mission cannot be auto-accepted."
 			<< '\x0';
@@ -3349,7 +3350,7 @@ Mission *PlotGenerator::GenerateMission_ARCInfiltration ()
 	mission->SetDifficulty   ( 10 );
     mission->SetMinRating    ( 10 );
     mission->SetAcceptRating ( 99 );
-    mission->SetPayment      ( PAYMENT_SPECIALMISSION_ARCINFILTRATION, (int) ( PAYMENT_SPECIALMISSION_ARCINFILTRATION * 1.1 ) );
+    mission->SetPayment      ( g_WorldConfig.paySpecialArcInfiltration, (int) ( g_WorldConfig.paySpecialArcInfiltration * 1.1 ) );
 	mission->SetDescription  ( description );
     mission->SetDetails      ( details.str () );
 	mission->SetFullDetails  ( fulldetails.str () );
@@ -3446,7 +3447,7 @@ Mission *PlotGenerator::GenerateMission_CounterAttack ()
     m->SetTYPE ( MISSION_SPECIAL );
     m->SetEmployer ( "Arunmor" );
     m->SetContact ( "internal@Arunmor.net" );
-    m->SetPayment ( PAYMENT_SPECIALMISSION_COUNTERATTACK );
+    m->SetPayment ( g_WorldConfig.paySpecialCounterattack );
     m->SetDifficulty ( 20 );
     m->SetDescription ( SpecialMissionDescription (SPECIALMISSION_COUNTERATTACK) );
     m->SetFullDetails ( details.str () );
@@ -3480,7 +3481,7 @@ Mission *PlotGenerator::GenerateMission_MaidenFlight ()
 				   "DO NOT ATTEMPT TO RUN REVELATION ON YOUR COMPUTER.\n\n"
 				   "Once complete, contact us at internal@ARC.net and we'll arrange your debrief and payment.\n"
 				   "You will be paid a further "
-                << PAYMENT_SPECIALMISSION_MAIDENFLIGHT
+                << g_WorldConfig.paySpecialMaidenFlight
                 << "c for successful completion of this mission.\n\n"
 				   "Codename: MaidenFlight\n\n"
 				   "[END]"
@@ -3491,7 +3492,7 @@ Mission *PlotGenerator::GenerateMission_MaidenFlight ()
 	m->SetTYPE ( MISSION_SPECIAL );
 	m->SetEmployer ( "ARC" );
 	m->SetContact ( "internal@ARC.net" );
-	m->SetPayment ( PAYMENT_SPECIALMISSION_MAIDENFLIGHT, PAYMENT_SPECIALMISSION_MAIDENFLIGHT );
+	m->SetPayment ( g_WorldConfig.paySpecialMaidenFlight, g_WorldConfig.paySpecialMaidenFlight );
 	m->SetDifficulty ( 6 );
 
 	m->SetDescription ( SpecialMissionDescription (SPECIALMISSION_MAIDENFLIGHT)  );
@@ -3586,7 +3587,7 @@ Mission *PlotGenerator::GenerateMission_Darwin ()
                    "We have determined that over 80Gqs of their research is stored on this system.\n\n"
                    "Once you have stolen the research, copy it onto the File Server that we have set up for you, detailed below.\n\n"
                    "We are confident we will be able to use their artificial life code to make Revelation spread like wildfire."
-                   "You will be paid " << PAYMENT_SPECIALMISSION_DARWIN << "c for this mission.\n\n"
+                   "You will be paid " << g_WorldConfig.paySpecialDarwin << "c for this mission.\n\n"
 				   "Codename: Darwin\n\n";
 
 	fulldetails << "Target computer : " << target->name << "\n"
@@ -3608,7 +3609,7 @@ Mission *PlotGenerator::GenerateMission_Darwin ()
 	mission->SetEmployer     ( "ARC" );
 	mission->SetContact      ( "internal@ARC.net" );
 	mission->SetDifficulty   ( 10 );
-    mission->SetPayment      ( PAYMENT_SPECIALMISSION_DARWIN );
+    mission->SetPayment      ( g_WorldConfig.paySpecialDarwin );
 	mission->SetDescription  ( description );
 	mission->SetFullDetails  ( fulldetails.str () );
 	mission->GiveLink ( target->ip );
@@ -3683,7 +3684,7 @@ Mission *PlotGenerator::GenerateMission_SaveItForTheJury ()
 	m->SetTYPE		   ( MISSION_SPECIAL );
 	m->SetEmployer     ( "ARC" );
 	m->SetContact      ( "internal@ARC.net" );
-	m->SetPayment      ( PAYMENT_SPECIALMISSION_SAVEITFORTHEJURY );
+	m->SetPayment      ( g_WorldConfig.paySpecialSaveItForTheJury );
 	m->SetDifficulty   ( 10 );
 	m->SetDescription  ( description );
 	m->SetFullDetails  ( fulldetails.str () );
@@ -3742,7 +3743,7 @@ Mission *PlotGenerator::GenerateMission_ShinyHammer ()
                "all the files you find.  Then take down the entire system.\n\n"
 			   "Codename: ShinyHammer\n\n"
                "You will encounter severe resistance.  We are prepared to pay you "
-            << PAYMENT_SPECIALMISSION_SHINYHAMMER
+            << g_WorldConfig.paySpecialShinyHammer
             << " credits for completion of this mission.  If you succeed, we believe we will be able to "
                "take advantage of their momentary confusion and launch Revelation successfully.\n\n"
                "Be patient...the time is near."
@@ -3752,7 +3753,7 @@ Mission *PlotGenerator::GenerateMission_ShinyHammer ()
     m->SetTYPE ( MISSION_SPECIAL );
     m->SetEmployer ( "ARC" );
     m->SetContact ( "internal@ARC.net" );
-    m->SetPayment ( PAYMENT_SPECIALMISSION_SHINYHAMMER );
+    m->SetPayment ( g_WorldConfig.paySpecialShinyHammer );
     m->SetDifficulty ( 15 );
     m->SetDescription ( SpecialMissionDescription (SPECIALMISSION_SHINYHAMMER) );
     m->SetFullDetails ( details.str () );
@@ -3793,7 +3794,7 @@ Mission *PlotGenerator::GenerateMission_GrandTour ()
     m->SetTYPE ( MISSION_SPECIAL );
     m->SetEmployer ( "ARC" );
     m->SetContact ( "internal@ARC.net" );
-    m->SetPayment ( PAYMENT_SPECIALMISSION_GRANDTOUR );
+    m->SetPayment ( g_WorldConfig.paySpecialGrandTour );
     m->SetDifficulty ( 20 );
     m->SetDescription ( SpecialMissionDescription (SPECIALMISSION_GRANDTOUR) );
     m->SetFullDetails ( details.str() );
@@ -4591,7 +4592,7 @@ void PlotGenerator::Infected ( char *ip )
 
     infected.PutDataAtEnd ( ipcopy );
 
-    if ( infected.Size () >= REVELATION_RELEASEUNCONTROLLED ) {
+    if ( infected.Size () >= g_WorldConfig.revelationReleaseUncontrolled ) {
 
         // Its game over!
         Revelation_ReleaseUncontrolled ();

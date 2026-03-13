@@ -19,6 +19,7 @@
 
 #include "game/game.h"
 #include "game/data/data.h"
+#include "game/data/worldconfig.h"
 
 #include "interface/interface.h"
 #include "interface/taskmanager/taskmanager.h"
@@ -100,7 +101,7 @@ void Decrypter::SetTarget ( UplinkObject *uo, char *uos, int uoi )
 				Data *data = source->GetData (sourceindex);
 				UplinkAssert (data);
 
-				numticksrequired = data->size * TICKSREQUIRED_DECRYPT;
+				numticksrequired = data->size * g_WorldConfig.ticksDecrypt;
 				progress = 0;
 
                 remotefile = strstr ( uos, "fileserverscreen" ) ? true : false;

@@ -17,6 +17,7 @@
 
 #include "game/game.h"
 #include "game/data/data.h"
+#include "game/data/worldconfig.h"
 
 #include "world/world.h"
 #include "world/player.h"
@@ -232,7 +233,7 @@ void ChangeGatewayScreenInterface::BuyConfirmClick ( Button *button )
 
 	Date rundate;
 	rundate.SetDate ( &(game->GetWorld ()->date) );
-	rundate.AdvanceMinute ( TIME_TOCHANGEGATEWAY );
+	rundate.AdvanceMinute ( g_WorldConfig.timeToChangeGateway );
 	rundate.AdvanceMinute ( NumberGenerator::RandomNumber (60) );
 
 	ChangeGatewayEvent *cge = new ChangeGatewayEvent ();
@@ -371,7 +372,7 @@ int ChangeGatewayScreenInterface::GetGatewayPrice ( int index )
 		newgateway = game->GetWorld ()->gatewaydefs.GetData ( index );
 
 	if ( newgateway )
-		return newgateway->cost - (int)(oldgateway->cost * GATEWAY_PARTEXCHANGEVALUE );
+		return newgateway->cost - (int)(oldgateway->cost * g_WorldConfig.gatewayPartExchangeValue );
 	else
 		return 0;
 

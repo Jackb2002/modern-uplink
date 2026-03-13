@@ -11,6 +11,7 @@
 
 #include "game/game.h"
 #include "game/data/data.h"
+#include "game/data/worldconfig.h"
 
 #include "app/app.h"
 #include "app/serialise.h"
@@ -529,7 +530,7 @@ void ConsoleScreenInterface::RunCommand_DELETEALL ( char *dir )
                     if ( al ) {
                         char caption [256];
                         UplinkSnprintf ( caption, sizeof ( caption ), "Deleting log %s...", al->GetDescription() );
-					    queue.PutDataAtStart ( new ConsoleCommand ( CMDTYPE_TEXT, caption, TIMEREQUIRED_DELETEONELOG ) );
+					    queue.PutDataAtStart ( new ConsoleCommand ( CMDTYPE_TEXT, caption, g_WorldConfig.timeRequiredDeleteOneLog ) );
                     }
 
 				}
@@ -554,7 +555,7 @@ void ConsoleScreenInterface::RunCommand_DELETEALL ( char *dir )
                 if ( file ) {
                     char caption [256];
                     UplinkSnprintf ( caption, sizeof ( caption ), "Deleting %s...", file->title );
-                    queue.PutDataAtStart( new ConsoleCommand ( CMDTYPE_TEXT, caption, TIMEREQUIRED_DELETEONEGIGAQUAD * file->size ) );
+                    queue.PutDataAtStart( new ConsoleCommand ( CMDTYPE_TEXT, caption, g_WorldConfig.timeRequiredDeleteOneGigaquad * file->size ) );
                 }
             }
 

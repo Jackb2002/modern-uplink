@@ -19,6 +19,7 @@
 
 #include "game/game.h"
 #include "game/data/data.h"
+#include "game/data/worldconfig.h"
 
 #include "interface/interface.h"
 #include "interface/taskmanager/taskmanager.h"
@@ -101,7 +102,7 @@ void FileDeleter::SetTarget ( UplinkObject *uo, char *uos, int uoi )
 				Data *data = source->GetData (sourceindex);
 				UplinkAssert (data);
 				
-				numticksrequired = TICKSREQUIRED_DELETE * data->size;
+				numticksrequired = g_WorldConfig.ticksDelete * data->size;
 				progress = 0;
 
                 remotefile = strstr ( uos, "fileserverscreen" ) ? true : false;

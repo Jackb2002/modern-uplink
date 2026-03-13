@@ -12,6 +12,7 @@
 
 #include "game/game.h"
 #include "game/data/data.h"
+#include "game/data/worldconfig.h"
 
 #include "world/world.h"
 #include "world/generator/worldgenerator.h"
@@ -103,9 +104,9 @@ Computer  *LanGenerator::LoadLAN ( char *filename )
 
 	game->GetWorld()->CreateVLocation( ip, x, y );
 //	game->GetWorld()->CreateCompany( companyName );
-	int size      = (int) NumberGenerator::RandomNormalNumber ( COMPANYSIZE_AVERAGE,      COMPANYSIZE_RANGE );
-	int growth    = (int) NumberGenerator::RandomNormalNumber ( COMPANYGROWTH_AVERAGE,    COMPANYGROWTH_RANGE );
-	int alignment = (int) NumberGenerator::RandomNormalNumber ( COMPANYALIGNMENT_AVERAGE, COMPANYALIGNMENT_RANGE );
+	int size      = (int) NumberGenerator::RandomNormalNumber ( g_WorldConfig.companySizeAverage,      g_WorldConfig.companySizeRange );
+	int growth    = (int) NumberGenerator::RandomNormalNumber ( g_WorldConfig.companyGrowthAverage,    g_WorldConfig.companyGrowthRange );
+	int alignment = (int) NumberGenerator::RandomNormalNumber ( g_WorldConfig.companyAlignmentAverage, g_WorldConfig.companyAlignmentRange );
     Company *company = WorldGenerator::GenerateCompany ( companyName, size, COMPANYTYPE_COMMERCIAL, growth, alignment );
 
     Person *ceo = WorldGenerator::GetRandomPerson ();
@@ -117,7 +118,7 @@ Computer  *LanGenerator::LoadLAN ( char *filename )
 
 	LanComputer *comp = new LanComputer ();
 	comp->SetTYPE ( COMPUTER_TYPE_LAN );
-	comp->SetTraceSpeed ( TRACESPEED_LAN );
+	comp->SetTraceSpeed ( g_WorldConfig.traceLan );
 	comp->SetTraceAction ( COMPUTER_TRACEACTION_DISCONNECT |
 						   COMPUTER_TRACEACTION_LEGAL );
 	comp->security.AddSystem ( SECURITY_TYPE_PROXY, 5 );
@@ -368,7 +369,7 @@ Computer  *LanGenerator::GenerateLAN ( char *companyname, int difficulty )
 	comp->SetTYPE ( COMPUTER_TYPE_LAN );
 	comp->SetName ( computername );
 	comp->SetCompanyName ( companyname );
-	comp->SetTraceSpeed ( TRACESPEED_LAN );
+	comp->SetTraceSpeed ( g_WorldConfig.traceLan );
 	comp->SetTraceAction ( COMPUTER_TRACEACTION_DISCONNECT |
 						   COMPUTER_TRACEACTION_LEGAL );
 	comp->security.AddSystem ( SECURITY_TYPE_PROXY, 5 );
@@ -1398,7 +1399,7 @@ int LanGenerator::GenerateTerminal ( LanComputer *comp, LanCluster *cluster, int
 	PasswordScreen *ps = new PasswordScreen ();
 	ps->SetMainTitle ( "LAN Terminal" );
 	ps->SetSubTitle ( "Password verification required" );
-    ps->SetDifficulty ( HACKDIFFICULTY_LANTERMINAL );
+    ps->SetDifficulty ( g_WorldConfig.hackLanTerminal );
 
 	if		( security == 1 )	ps->SetPassword ( NameGenerator::GenerateEasyPassword() );
 	else if ( security == 2 )	ps->SetPassword ( NameGenerator::GeneratePassword() );
@@ -1496,7 +1497,7 @@ int LanGenerator::GenerateAuthentication ( LanComputer *comp, LanCluster *cluste
 	PasswordScreen *ps = new PasswordScreen ();
 	ps->SetMainTitle ( "Authentication Server" );
 	ps->SetSubTitle ( "Password verification required" );
-	ps->SetDifficulty ( HACKDIFFICULTY_LANAUTHENTICATIONSERVER );
+	ps->SetDifficulty ( g_WorldConfig.hackLanAuthServer );
 
 	if		( security == 1 )	ps->SetPassword ( NameGenerator::GenerateEasyPassword() );
 	else if ( security == 2 )	ps->SetPassword ( NameGenerator::GeneratePassword() );
@@ -1508,7 +1509,7 @@ int LanGenerator::GenerateAuthentication ( LanComputer *comp, LanCluster *cluste
 	CypherScreen *cs = new CypherScreen ();
 	cs->SetMainTitle ( "Authentication Server" );
 	cs->SetSubTitle ( "Enter elliptic-curve encryption cypher" );
-	cs->SetDifficulty ( HACKDIFFICULTY_GLOBALCRIMINALDATABASE );
+	cs->SetDifficulty ( g_WorldConfig.hackGlobalCriminalDatabase );
 	int csIndex = comp->AddComputerScreen ( cs );
 
 	// High Security Screen
@@ -1573,7 +1574,7 @@ int LanGenerator::GenerateMainServer ( LanComputer *comp, LanCluster *cluster, i
 	PasswordScreen *ps = new PasswordScreen ();
 	ps->SetMainTitle ( "Main Server" );
 	ps->SetSubTitle ( "Password verification required" );
-    ps->SetDifficulty ( HACKDIFFICULTY_LANMAINSERVER );
+    ps->SetDifficulty ( g_WorldConfig.hackLanMainServer );
 
 	if		( security == 1 )	ps->SetPassword ( NameGenerator::GenerateEasyPassword() );
 	else if ( security == 2 )	ps->SetPassword ( NameGenerator::GeneratePassword() );
@@ -1673,7 +1674,7 @@ int LanGenerator::GenerateLogServer ( LanComputer *comp, LanCluster *cluster, in
 	PasswordScreen *ps = new PasswordScreen ();
 	ps->SetMainTitle ( "Log Server" );
 	ps->SetSubTitle ( "Password verification required" );
-    ps->SetDifficulty ( HACKDIFFICULTY_LANLOGSERVER );
+    ps->SetDifficulty ( g_WorldConfig.hackLanLogServer );
 
 	if		( security == 1 )	ps->SetPassword ( NameGenerator::GenerateEasyPassword() );
 	else if ( security == 2 )	ps->SetPassword ( NameGenerator::GeneratePassword() );
@@ -1780,7 +1781,7 @@ int LanGenerator::GenerateModem ( LanComputer *comp, LanCluster *cluster, int x,
 	PasswordScreen *ps = new PasswordScreen ();
 	ps->SetMainTitle ( "Modem" );
 	ps->SetSubTitle ( "Password verification required" );
-    ps->SetDifficulty ( HACKDIFFICULTY_LANMODEM );
+    ps->SetDifficulty ( g_WorldConfig.hackLanModem );
 
 	if		( security == 1 )	ps->SetPassword ( NameGenerator::GenerateEasyPassword() );
 	else if ( security == 2 )	ps->SetPassword ( NameGenerator::GeneratePassword() );

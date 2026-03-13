@@ -21,6 +21,7 @@
 
 #include "game/game.h"
 #include "game/data/data.h"
+#include "game/data/worldconfig.h"
 
 #include "interface/interface.h"
 #include "interface/taskmanager/taskmanager.h"
@@ -156,7 +157,7 @@ void PasswordBreaker::SetTarget ( UplinkObject *uo, char *uos, int uoi )
 			int security;
 			sscanf ( recSecurity, "%d", &security );
 
-			difficulty = (int) ( HACKDIFFICULTY_SECURITYMODIFIER [security] * uid->difficulty );
+			difficulty = (int) ( g_WorldConfig.hackSecurityModifier [security] * uid->difficulty );
 
 			length = (int) strlen ( passwd );
 			
@@ -216,7 +217,7 @@ void PasswordBreaker::SetTarget ( UplinkObject *uo, char *uos, int uoi )
     EclDirtyButton ( fillname );
 
     if ( difficulty == -1 )     numticksrequired = -1;
-    else                	    numticksrequired = NumberGenerator::ApplyVariance ( difficulty, (int) ( HACKDIFFICULTY_VARIANCE * 100 ) );
+    else                	    numticksrequired = NumberGenerator::ApplyVariance ( difficulty, (int) ( g_WorldConfig.hackVariance * 100 ) );
 
 	progress = 0;
 
@@ -269,11 +270,11 @@ void PasswordBreaker::Tick ( int n )
 						SgPlaySound ( RsArchiveFileOpen ( "sounds/done.wav" ), "sounds/done.wav" );
 
 						// Work out when the next one will be discovered
-						//int timetonextletter = NumberGenerator::ApplyVariance ( difficulty, HACKDIFFICULTY_VARIANCE * 100 );
+						//int timetonextletter = NumberGenerator::ApplyVariance ( difficulty, g_WorldConfig.hackVariance * 100 );
 						//nextletter.SetDate ( &(game->GetWorld ()->date) );
 						//nextletter.AdvanceSecond ( timetonextletter );
 
-						numticksrequired = NumberGenerator::ApplyVariance ( difficulty, (int) ( HACKDIFFICULTY_VARIANCE * 100 ) );
+						numticksrequired = NumberGenerator::ApplyVariance ( difficulty, (int) ( g_WorldConfig.hackVariance * 100 ) );
 						progress = 0;
 
 					}

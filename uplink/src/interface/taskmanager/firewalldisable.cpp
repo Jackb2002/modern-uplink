@@ -16,6 +16,7 @@
 
 #include "game/game.h"
 #include "game/data/data.h"
+#include "game/data/worldconfig.h"
 
 #include "interface/taskmanager/firewalldisable.h"
 
@@ -119,7 +120,7 @@ void FirewallDisable::GoClick ( Button *button )
 	Computer *comp = vl->GetComputer ();
 	UplinkAssert (comp);
 
-	thistask->ticksrequired = TICKSREQUIRED_ANALYSEFIREWALL * comp->security.NumSystems ();
+	thistask->ticksrequired = g_WorldConfig.ticksAnalyseFirewall * comp->security.NumSystems ();
 	thistask->ticksdone = 0;
 
 	// Update the display
@@ -221,7 +222,7 @@ void FirewallDisable::Tick ( int n )
 
 //				EclRegisterCaptionChange ( sprogress, "Disabling..." );
 				
-				ticksrequired = TICKSREQUIRED_DISABLEFIREWALL * comp->security.NumSystems ();
+				ticksrequired = g_WorldConfig.ticksDisableFirewall * comp->security.NumSystems ();
 				ticksdone = 0;
 				
 	            if ( comp->security.IsRunning_Monitor () )

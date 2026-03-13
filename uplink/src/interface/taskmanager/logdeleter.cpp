@@ -19,6 +19,7 @@
 
 #include "game/game.h"
 #include "game/data/data.h"
+#include "game/data/worldconfig.h"
 
 #include "interface/interface.h"
 #include "interface/taskmanager/taskmanager.h"
@@ -125,7 +126,7 @@ void LogDeleter::SetTarget ( UplinkObject *uo, char *uos, int uoi )
 			source = (LogBank *) uo;
 			sourceindex = uoi;
 
-			numticksrequired = TICKSREQUIRED_LOGDELETER;
+			numticksrequired = g_WorldConfig.ticksLogDeleter;
 			progress = 0;
 
 			Button *button = EclGetButton ( uos );

@@ -21,6 +21,7 @@
 #include "game/game.h"
 #include "game/scriptlibrary.h"
 #include "game/data/data.h"
+#include "game/data/worldconfig.h"
 
 #include "options/options.h"
 
@@ -750,7 +751,7 @@ void ScriptLibrary::Script33 ()
     Computer *bank = game->GetWorld ()->GetComputer ( NameGenerator::GenerateInternationalBankName("Uplink") );
 	UplinkAssert (bank);
 	int accno = game->GetWorld ()->GetPlayer ()->CreateNewAccount ( bank->ip, name, password, 
-																	0, PLAYER_START_BALANCE );
+																	0, g_WorldConfig.playerStartBalance );
 	game->GetWorld ()->GetPlayer ()->GiveLink ( bank->ip );
 
 	// Store the new player's account on Uplink's computer
@@ -1450,7 +1451,7 @@ void ScriptLibrary::Script50 ()
 
 		*/
 
-	game->GetWorld ()->GetPlayer ()->ChangeBalance ( COST_UPLINK_NEWGATEWAY * -1, "Uplink Corporation : New gateway" );
+	game->GetWorld ()->GetPlayer ()->ChangeBalance ( g_WorldConfig.costNewGateway * -1, "Uplink Corporation : New gateway" );
 
     // Recreate some of the missing interface
 
@@ -1695,7 +1696,7 @@ void ScriptLibrary::Script71 ()
                "the data.  Certainly there are only a handful of agents capable, and you are indeed one.\n\n"
                "We have set up a file Server at the address below, and supplied you with a login.  If the rumour is "
                "true, we will be willing to pay you "
-            << PAYMENT_SPECIALMISSION_MOLE << " for all of the data files and the Agent List program.  "
+            << g_WorldConfig.paySpecialMole << " for all of the data files and the Agent List program.  "
                "Payment will be up to the amount specified - if we "
                "dont receive all of the data we will reduce payment accordingly.\n\n"
                "If we have made a mistake and you are not the person with whom we should be talking, then we apologise.  "

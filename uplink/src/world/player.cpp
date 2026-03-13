@@ -9,6 +9,7 @@
 
 #include "game/game.h"
 #include "game/data/data.h"
+#include "game/data/worldconfig.h"
 
 #include "interface/interface.h"
 #include "interface/remoteinterface/remoteinterface.h"
@@ -285,13 +286,13 @@ int Player::TimeToTrace ( char *tracerIP, char *routerIP )
     int playeraccesslevel = game->GetWorld ()->GetPlayer ()->HasAccount ( routerIP );
 
     if ( playeraccesslevel == -1 && tracer->GetComputer ()->traceaction > COMPUTER_TRACEACTION_FINE ) {
-        timetonexttrace = (int) ( timetonexttrace * TRACESPEED_MODIFIER_NOACCOUNT );
+        timetonexttrace = (int) ( timetonexttrace * g_WorldConfig.traceModNoAccount );
     }
     else if ( playeraccesslevel == 1 ) {
-        timetonexttrace = (int) ( timetonexttrace * TRACESPEED_MODIFIER_ADMINACCESS );
+        timetonexttrace = (int) ( timetonexttrace * g_WorldConfig.traceModAdminAccess );
     }
     else if ( playeraccesslevel != -1 ) {
-        timetonexttrace = (int) ( timetonexttrace * TRACESPEED_MODIFIER_HASACCOUNT );
+        timetonexttrace = (int) ( timetonexttrace * g_WorldConfig.traceModHasAccount );
     }
 
     if ( playeraccesslevel != -1 && tracer->GetComputer ()->TYPE == COMPUTER_TYPE_CENTRALMAINFRAME ) {
@@ -299,7 +300,7 @@ int Player::TimeToTrace ( char *tracerIP, char *routerIP )
     }
 
     if ( playeraccesslevel == 1 && tracer->GetComputer ()->TYPE == COMPUTER_TYPE_PUBLICBANKSERVER ) {
-        timetonexttrace = (int) ( timetonexttrace * TRACESPEED_MODIFIER_PUBLICBANKSERVERADMIN );
+        timetonexttrace = (int) ( timetonexttrace * g_WorldConfig.traceModBankAdmin );
     }
 
     if ( timetonexttrace < 2 ) timetonexttrace = 2;
@@ -344,7 +345,7 @@ void Player::Update ()
                 UplinkAssert (thisip);
 
                 int timetonexttrace = TimeToTrace ( GetRemoteHost ()->ip, thisip );
-                timetonexttrace = NumberGenerator::ApplyVariance ( timetonexttrace, (int) ( TRACESPEED_VARIANCE * 100 ) );
+                timetonexttrace = NumberGenerator::ApplyVariance ( timetonexttrace, (int) ( g_WorldConfig.traceVariance * 100 ) );
 
 				GetConnection ()->nexttrace.SetDate ( &(game->GetWorld ()->date) );
 				GetConnection ()->nexttrace.AdvanceSecond ( timetonexttrace );

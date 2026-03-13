@@ -20,6 +20,7 @@
 
 #include "game/game.h"
 #include "game/data/data.h"
+#include "game/data/worldconfig.h"
 
 #include "interface/interface.h"
 #include "interface/remoteinterface/remoteinterface.h"
@@ -252,7 +253,7 @@ void DictionaryHacker::SetTarget ( UplinkObject *uo, char *uos, int uoi )
 			delete [] username;
 		username = NULL;
 
-		numticksrequired = TICKSREQUIRED_DICTIONARYHACKER;
+		numticksrequired = g_WorldConfig.ticksDictionaryHacker;
 		progress = 0;
 
 		if ( comp->security.IsRunning_Monitor () ) 	
@@ -299,7 +300,7 @@ void DictionaryHacker::SetTarget ( UplinkObject *uo, char *uos, int uoi )
 			password = new char [passwordsize];
 			UplinkStrncpy ( password, passwd, passwordsize );
 
-			numticksrequired = TICKSREQUIRED_DICTIONARYHACKER;
+			numticksrequired = g_WorldConfig.ticksDictionaryHacker;
 			progress = 0;
 
 			status = DICTIONARYHACKER_INPROGRESS;

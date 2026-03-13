@@ -16,6 +16,7 @@
 
 #include "game/game.h"
 #include "game/data/data.h"
+#include "game/data/worldconfig.h"
 
 #include "world/world.h"
 #include "world/player.h"
@@ -164,7 +165,7 @@ void LanForce::SetTarget ( UplinkObject *uo, char *uos, int uoi )
 			    MoveTo ( button->x - 20, button->y + lio->height + 5, 300 );
 
 			    progress = 0;
-			    numticksrequired = TICKSREQUIRED_FORCELANLOCK;
+			    numticksrequired = g_WorldConfig.ticksForceLanLock;
 
             }
             else {

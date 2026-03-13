@@ -21,6 +21,7 @@
 #include "game/game.h"
 #include "game/scriptlibrary.h"
 #include "game/data/data.h"
+#include "game/data/worldconfig.h"
 
 #include "world/world.h"
 #include "world/person.h"
@@ -252,14 +253,14 @@ Mission *MissionGenerator::Generate_StealSingleFile ( Company *employer, Compute
 
 	if ( strcmp ( employer->name, target->companyname ) == 0 ) return NULL;
 
-	int difficulty = (int) NumberGenerator::RandomNormalNumber ( MINDIFFICULTY_MISSION_STEALFILE, DIFFICULTY_MISSION_VARIANCE );
-	if ( difficulty < MINDIFFICULTY_MISSION_STEALFILE ) difficulty = MINDIFFICULTY_MISSION_STEALFILE;
+	int difficulty = (int) NumberGenerator::RandomNormalNumber ( g_WorldConfig.minDiffStealFile, g_WorldConfig.missionDifficultyVariance );
+	if ( difficulty < g_WorldConfig.minDiffStealFile ) difficulty = g_WorldConfig.minDiffStealFile;
 
 	// Set up the basic variables of the mission
 
-	int payment			= (int) NumberGenerator::RandomNormalNumber ( (float) ( difficulty * PAYMENT_MISSION_STEALFILE ),
-	                                                                  (float) ( difficulty * PAYMENT_MISSION_STEALFILE
-	                                                                                       * PAYMENT_MISSION_VARIANCE ) );
+	int payment			= (int) NumberGenerator::RandomNormalNumber ( (float) ( difficulty * g_WorldConfig.payStealFile ),
+	                                                                  (float) ( difficulty * g_WorldConfig.payStealFile
+	                                                                                       * g_WorldConfig.missionPaymentVariance ) );
 	int minrating		= difficulty;
 
 	int acceptrating	= minrating + NumberGenerator::RandomNumber ( 2 );
@@ -383,17 +384,17 @@ Mission *MissionGenerator::Generate_StealAllFiles ( Company *employer, Computer 
 	UplinkAssert (employer);
 	UplinkAssert (target);
 
-	int difficulty = (int) NumberGenerator::RandomNormalNumber ( MINDIFFICULTY_MISSION_STEALALLFILES, DIFFICULTY_MISSION_VARIANCE );
-	if ( difficulty < MINDIFFICULTY_MISSION_STEALALLFILES ) difficulty = MINDIFFICULTY_MISSION_STEALALLFILES;
+	int difficulty = (int) NumberGenerator::RandomNormalNumber ( g_WorldConfig.minDiffStealAllFiles, g_WorldConfig.missionDifficultyVariance );
+	if ( difficulty < g_WorldConfig.minDiffStealAllFiles ) difficulty = g_WorldConfig.minDiffStealAllFiles;
 
     if ( target->TYPE == COMPUTER_TYPE_CENTRALMAINFRAME )   difficulty += 1;
     if ( target->TYPE == COMPUTER_TYPE_LAN )                difficulty += 2;
 
 	// Set up the basic variables of the mission
 
-	int payment			= (int) NumberGenerator::RandomNormalNumber ( (float) ( difficulty * PAYMENT_MISSION_STEALALLFILES ),
-	                                                                  (float) ( difficulty * PAYMENT_MISSION_STEALALLFILES
-	                                                                                       * PAYMENT_MISSION_VARIANCE ) );
+	int payment			= (int) NumberGenerator::RandomNormalNumber ( (float) ( difficulty * g_WorldConfig.payStealAllFiles ),
+	                                                                  (float) ( difficulty * g_WorldConfig.payStealAllFiles
+	                                                                                       * g_WorldConfig.missionPaymentVariance ) );
 
 	int minrating		= difficulty;
 
@@ -676,17 +677,17 @@ Mission *MissionGenerator::Generate_DestroySingleFile ( Company *employer, Compu
 	UplinkAssert (employer);
 	UplinkAssert (target);
 
-	int difficulty = (int) NumberGenerator::RandomNormalNumber ( MINDIFFICULTY_MISSION_DESTROYFILE, DIFFICULTY_MISSION_VARIANCE );
-	if ( difficulty < MINDIFFICULTY_MISSION_DESTROYFILE ) difficulty = MINDIFFICULTY_MISSION_DESTROYFILE;
+	int difficulty = (int) NumberGenerator::RandomNormalNumber ( g_WorldConfig.minDiffDestroyFile, g_WorldConfig.missionDifficultyVariance );
+	if ( difficulty < g_WorldConfig.minDiffDestroyFile ) difficulty = g_WorldConfig.minDiffDestroyFile;
 
     if ( target->TYPE == COMPUTER_TYPE_CENTRALMAINFRAME ) ++difficulty;
 
 
 	// Set up the basic variables of the mission
 
-	int payment			= (int) NumberGenerator::RandomNormalNumber ( (float) ( difficulty * PAYMENT_MISSION_DESTROYFILE ),
-	                                                                  (float) ( difficulty * PAYMENT_MISSION_DESTROYFILE
-	                                                                                       * PAYMENT_MISSION_VARIANCE ) );
+	int payment			= (int) NumberGenerator::RandomNormalNumber ( (float) ( difficulty * g_WorldConfig.payDestroyFile ),
+	                                                                  (float) ( difficulty * g_WorldConfig.payDestroyFile
+	                                                                                       * g_WorldConfig.missionPaymentVariance ) );
 
 	int minrating		= difficulty;
 	int acceptrating	= minrating + NumberGenerator::RandomNumber ( 2 );
@@ -803,17 +804,17 @@ Mission *MissionGenerator::Generate_DestroyAllFiles ( Company *employer, Compute
 	UplinkAssert (employer);
 	UplinkAssert (target);
 
-	int difficulty = (int) NumberGenerator::RandomNormalNumber ( MINDIFFICULTY_MISSION_DESTROYALLFILES, DIFFICULTY_MISSION_VARIANCE );
-	if ( difficulty < MINDIFFICULTY_MISSION_DESTROYALLFILES ) difficulty = MINDIFFICULTY_MISSION_DESTROYALLFILES;
+	int difficulty = (int) NumberGenerator::RandomNormalNumber ( g_WorldConfig.minDiffDestroyAllFiles, g_WorldConfig.missionDifficultyVariance );
+	if ( difficulty < g_WorldConfig.minDiffDestroyAllFiles ) difficulty = g_WorldConfig.minDiffDestroyAllFiles;
 
     if ( target->TYPE == COMPUTER_TYPE_CENTRALMAINFRAME )   difficulty += 1;
     if ( target->TYPE == COMPUTER_TYPE_LAN )                difficulty += 2;
 
 	// Set up the basic variables of the mission
 
-	int payment			= (int) NumberGenerator::RandomNormalNumber ( (float) ( difficulty * PAYMENT_MISSION_DESTROYALLFILES ),
-	                                                                  (float) ( difficulty * PAYMENT_MISSION_DESTROYALLFILES
-	                                                                                       * PAYMENT_MISSION_VARIANCE ) );
+	int payment			= (int) NumberGenerator::RandomNormalNumber ( (float) ( difficulty * g_WorldConfig.payDestroyAllFiles ),
+	                                                                  (float) ( difficulty * g_WorldConfig.payDestroyAllFiles
+	                                                                                       * g_WorldConfig.missionPaymentVariance ) );
 
 	int minrating		= difficulty;
 
@@ -1030,16 +1031,16 @@ Mission *MissionGenerator::Generate_FindData_FinancialRecord ( Company *employer
 	UplinkAssert ( target );
 	UplinkAssert ( target->GetOBJECTID () == OID_BANKCOMPUTER );
 
-	int difficulty = (int) NumberGenerator::RandomNormalNumber ( MINDIFFICULTY_MISSION_FINDDATA_FINANCIAL, DIFFICULTY_MISSION_VARIANCE );
-	if ( difficulty < MINDIFFICULTY_MISSION_FINDDATA_FINANCIAL ) difficulty = MINDIFFICULTY_MISSION_FINDDATA_FINANCIAL;
+	int difficulty = (int) NumberGenerator::RandomNormalNumber ( g_WorldConfig.minDiffFindDataFinancial, g_WorldConfig.missionDifficultyVariance );
+	if ( difficulty < g_WorldConfig.minDiffFindDataFinancial ) difficulty = g_WorldConfig.minDiffFindDataFinancial;
 
 	//
 	// Set up the basic variables of the mission
 	//
 
-	int payment			= (int) NumberGenerator::RandomNormalNumber ( (float) ( difficulty * PAYMENT_MISSION_FINDDATA_FINANCIAL ),
-	                                                                  (float) ( difficulty * PAYMENT_MISSION_FINDDATA_FINANCIAL
-	                                                                                       * PAYMENT_MISSION_VARIANCE ) );
+	int payment			= (int) NumberGenerator::RandomNormalNumber ( (float) ( difficulty * g_WorldConfig.payFindDataFinancial ),
+	                                                                  (float) ( difficulty * g_WorldConfig.payFindDataFinancial
+	                                                                                       * g_WorldConfig.missionPaymentVariance ) );
 
 	int minrating		= difficulty;
 	int acceptrating	= minrating + NumberGenerator::RandomNumber ( 2 );
@@ -1251,8 +1252,8 @@ Mission *MissionGenerator::Generate_ChangeData_AcademicRecord ( Company *employe
 
 	UplinkAssert ( employer );
 
-	int difficulty = (int) NumberGenerator::RandomNormalNumber ( MINDIFFICULTY_MISSION_CHANGEDATA_ACADEMIC, DIFFICULTY_MISSION_VARIANCE );
-	if ( difficulty < MINDIFFICULTY_MISSION_CHANGEDATA_ACADEMIC ) difficulty = MINDIFFICULTY_MISSION_CHANGEDATA_ACADEMIC;
+	int difficulty = (int) NumberGenerator::RandomNormalNumber ( g_WorldConfig.minDiffChangeDataAcademic, g_WorldConfig.missionDifficultyVariance );
+	if ( difficulty < g_WorldConfig.minDiffChangeDataAcademic ) difficulty = g_WorldConfig.minDiffChangeDataAcademic;
 
 	Computer *target = game->GetWorld ()->GetComputer ( "International Academic Database" );
 	UplinkAssert (target);
@@ -1261,9 +1262,9 @@ Mission *MissionGenerator::Generate_ChangeData_AcademicRecord ( Company *employe
 	// Set up the basic variables of the mission
 	//
 
-	int payment			= (int) NumberGenerator::RandomNormalNumber ( (float) ( difficulty * PAYMENT_MISSION_CHANGEDATA_ACADEMIC ),
-	                                                                  (float) ( difficulty * PAYMENT_MISSION_CHANGEDATA_ACADEMIC
-	                                                                                       * PAYMENT_MISSION_VARIANCE ) );
+	int payment			= (int) NumberGenerator::RandomNormalNumber ( (float) ( difficulty * g_WorldConfig.payChangeDataAcademic ),
+	                                                                  (float) ( difficulty * g_WorldConfig.payChangeDataAcademic
+	                                                                                       * g_WorldConfig.missionPaymentVariance ) );
 
 	int minrating		= difficulty;
 	int acceptrating	= minrating + NumberGenerator::RandomNumber ( 2 );
@@ -1523,8 +1524,8 @@ Mission *MissionGenerator::Generate_ChangeData_SocialSecurity ( Company *employe
 
 	UplinkAssert ( employer );
 
-	int difficulty = (int) NumberGenerator::RandomNormalNumber ( MINDIFFICULTY_MISSION_CHANGEDATA_SOCIAL, DIFFICULTY_MISSION_VARIANCE );
-	if ( difficulty < MINDIFFICULTY_MISSION_CHANGEDATA_SOCIAL ) difficulty = MINDIFFICULTY_MISSION_CHANGEDATA_SOCIAL;
+	int difficulty = (int) NumberGenerator::RandomNormalNumber ( g_WorldConfig.minDiffChangeDataSocial, g_WorldConfig.missionDifficultyVariance );
+	if ( difficulty < g_WorldConfig.minDiffChangeDataSocial ) difficulty = g_WorldConfig.minDiffChangeDataSocial;
 
 	Computer *target = game->GetWorld ()->GetComputer ( "International Social Security Database" );
 	UplinkAssert (target);
@@ -1533,9 +1534,9 @@ Mission *MissionGenerator::Generate_ChangeData_SocialSecurity ( Company *employe
 	// Set up the basic variables of the mission
 	//
 
-	int payment			= (int) NumberGenerator::RandomNormalNumber ( (float) ( difficulty * PAYMENT_MISSION_CHANGEDATA_SOCIAL ),
-	                                                                  (float) ( difficulty * PAYMENT_MISSION_CHANGEDATA_SOCIAL
-	                                                                                       * PAYMENT_MISSION_VARIANCE ) );
+	int payment			= (int) NumberGenerator::RandomNormalNumber ( (float) ( difficulty * g_WorldConfig.payChangeDataSocial ),
+	                                                                  (float) ( difficulty * g_WorldConfig.payChangeDataSocial
+	                                                                                       * g_WorldConfig.missionPaymentVariance ) );
 
 	int minrating		= difficulty;
 	int acceptrating	= minrating + NumberGenerator::RandomNumber ( 2 );
@@ -1690,8 +1691,8 @@ Mission *MissionGenerator::Generate_ChangeData_CriminalRecord ( Company *employe
 
 	UplinkAssert ( employer );
 
-	int difficulty = (int) NumberGenerator::RandomNormalNumber ( MINDIFFICULTY_MISSION_CHANGEDATA_CRIMINAL, DIFFICULTY_MISSION_VARIANCE );
-	if ( difficulty < MINDIFFICULTY_MISSION_CHANGEDATA_CRIMINAL ) difficulty = MINDIFFICULTY_MISSION_CHANGEDATA_CRIMINAL;
+	int difficulty = (int) NumberGenerator::RandomNormalNumber ( g_WorldConfig.minDiffChangeDataCriminal, g_WorldConfig.missionDifficultyVariance );
+	if ( difficulty < g_WorldConfig.minDiffChangeDataCriminal ) difficulty = g_WorldConfig.minDiffChangeDataCriminal;
 
 	Computer *target = game->GetWorld ()->GetComputer ( "Global Criminal Database" );
 	UplinkAssert (target);
@@ -1700,9 +1701,9 @@ Mission *MissionGenerator::Generate_ChangeData_CriminalRecord ( Company *employe
 	// Set up the basic variables of the mission
 	//
 
-	int payment			= (int) NumberGenerator::RandomNormalNumber ( (float) ( difficulty * PAYMENT_MISSION_CHANGEDATA_CRIMINAL ),
-	                                                                  (float) ( difficulty * PAYMENT_MISSION_CHANGEDATA_CRIMINAL
-	                                                                                       * PAYMENT_MISSION_VARIANCE ) );
+	int payment			= (int) NumberGenerator::RandomNormalNumber ( (float) ( difficulty * g_WorldConfig.payChangeDataCriminal ),
+	                                                                  (float) ( difficulty * g_WorldConfig.payChangeDataCriminal
+	                                                                                       * g_WorldConfig.missionPaymentVariance ) );
 
 	int minrating		= difficulty;
 	int acceptrating	= minrating + NumberGenerator::RandomNumber ( 2 );
@@ -1934,12 +1935,12 @@ Mission *MissionGenerator::Generate_TraceUser_MoneyTransfer ( Company *employer,
 	// Set up the basic variables of the mission
 	//
 
-	int difficulty = (int) NumberGenerator::RandomNormalNumber ( MINDIFFICULTY_MISSION_TRACEUSER_BANKFRAUD, DIFFICULTY_MISSION_VARIANCE );
-	if ( difficulty < MINDIFFICULTY_MISSION_TRACEUSER_BANKFRAUD ) difficulty = MINDIFFICULTY_MISSION_TRACEUSER_BANKFRAUD;
+	int difficulty = (int) NumberGenerator::RandomNormalNumber ( g_WorldConfig.minDiffTraceUserBankFraud, g_WorldConfig.missionDifficultyVariance );
+	if ( difficulty < g_WorldConfig.minDiffTraceUserBankFraud ) difficulty = g_WorldConfig.minDiffTraceUserBankFraud;
 
-	int payment			= (int) NumberGenerator::RandomNormalNumber ( (float) ( difficulty * PAYMENT_MISSION_TRACEUSER ),
-	                                                                  (float) ( difficulty * PAYMENT_MISSION_TRACEUSER
-	                                                                                       * PAYMENT_MISSION_VARIANCE ) );
+	int payment			= (int) NumberGenerator::RandomNormalNumber ( (float) ( difficulty * g_WorldConfig.payTraceUser ),
+	                                                                  (float) ( difficulty * g_WorldConfig.payTraceUser
+	                                                                                       * g_WorldConfig.missionPaymentVariance ) );
 
 	int minrating		= difficulty;
 	int acceptrating	= minrating + NumberGenerator::RandomNumber ( 3 );
@@ -2134,9 +2135,9 @@ Mission *MissionGenerator::Generate_FrameUser ( Company *employer, Person *perso
 	UplinkAssert (employer);
 	UplinkAssert (person);
 
-	int difficulty = (int) NumberGenerator::RandomNormalNumber ( MINDIFFICULTY_MISSION_FRAMEUSER, DIFFICULTY_MISSION_VARIANCE );
-	if ( difficulty < MINDIFFICULTY_MISSION_FRAMEUSER )
-		difficulty = MINDIFFICULTY_MISSION_FRAMEUSER;
+	int difficulty = (int) NumberGenerator::RandomNormalNumber ( g_WorldConfig.minDiffFrameUser, g_WorldConfig.missionDifficultyVariance );
+	if ( difficulty < g_WorldConfig.minDiffFrameUser )
+		difficulty = g_WorldConfig.minDiffFrameUser;
 	else if ( difficulty > 10 )
 		difficulty = 10;
 
@@ -2145,9 +2146,9 @@ Mission *MissionGenerator::Generate_FrameUser ( Company *employer, Person *perso
 	// Set up the basic variables of the mission
 	//
 
-	int payment			= (int) NumberGenerator::RandomNormalNumber ( (float) ( difficulty * PAYMENT_MISSION_FRAMEUSER ),
-	                                                                  (float) ( difficulty * PAYMENT_MISSION_FRAMEUSER
-	                                                                                       * PAYMENT_MISSION_VARIANCE ) );
+	int payment			= (int) NumberGenerator::RandomNormalNumber ( (float) ( difficulty * g_WorldConfig.payFrameUser ),
+	                                                                  (float) ( difficulty * g_WorldConfig.payFrameUser
+	                                                                                       * g_WorldConfig.missionPaymentVariance ) );
 
 	int minrating		= difficulty;
 	int acceptrating	= minrating + NumberGenerator::RandomNumber ( 3 );
@@ -2338,12 +2339,12 @@ Mission *MissionGenerator::Generate_TraceHacker	( Computer *hacked, Person *hack
 	UplinkAssert (hacked);
 	UplinkAssert (hacker);
 
-	int difficulty = (int) NumberGenerator::RandomNormalNumber ( MINDIFFICULTY_MISSION_TRACEUSER, DIFFICULTY_MISSION_VARIANCE );
-	if ( difficulty < MINDIFFICULTY_MISSION_TRACEUSER ) difficulty = MINDIFFICULTY_MISSION_TRACEUSER;
+	int difficulty = (int) NumberGenerator::RandomNormalNumber ( g_WorldConfig.minDiffTraceUser, g_WorldConfig.missionDifficultyVariance );
+	if ( difficulty < g_WorldConfig.minDiffTraceUser ) difficulty = g_WorldConfig.minDiffTraceUser;
 
-	int payment			= (int) NumberGenerator::RandomNormalNumber ( (float) ( difficulty * PAYMENT_MISSION_TRACEUSER ),
-	                                                                  (float) ( difficulty * PAYMENT_MISSION_TRACEUSER
-	                                                                                       * PAYMENT_MISSION_VARIANCE ) );
+	int payment			= (int) NumberGenerator::RandomNormalNumber ( (float) ( difficulty * g_WorldConfig.payTraceUser ),
+	                                                                  (float) ( difficulty * g_WorldConfig.payTraceUser
+	                                                                                       * g_WorldConfig.missionPaymentVariance ) );
 
 	int minrating = difficulty;
 	int acceptrating	= minrating + NumberGenerator::RandomNumber ( 3 );
@@ -2466,8 +2467,8 @@ Mission *MissionGenerator::Generate_TraceHacker	( Computer *hacked, Person *hack
 Mission *MissionGenerator::Generate_ChangeAccount ( Company *employer, Computer *source, Computer *target )
 {
 
-	int difficulty = (int) NumberGenerator::RandomNormalNumber ( MINDIFFICULTY_MISSION_CHANGEACCOUNT, DIFFICULTY_MISSION_VARIANCE );
-	if ( difficulty < MINDIFFICULTY_MISSION_CHANGEACCOUNT ) difficulty = MINDIFFICULTY_MISSION_CHANGEACCOUNT;
+	int difficulty = (int) NumberGenerator::RandomNormalNumber ( g_WorldConfig.minDiffChangeAccount, g_WorldConfig.missionDifficultyVariance );
+	if ( difficulty < g_WorldConfig.minDiffChangeAccount ) difficulty = g_WorldConfig.minDiffChangeAccount;
 
 	//
 	// The employer wants you to transfer money between the two bank computers;
@@ -2484,9 +2485,9 @@ Mission *MissionGenerator::Generate_ChangeAccount ( Company *employer, Computer 
 	// Set up the basic variables of the mission
 	//
 
-	int payment			= (int) NumberGenerator::RandomNormalNumber ( (float) ( difficulty * PAYMENT_MISSION_CHANGEACCOUNT ),
-	                                                                  (float) ( difficulty * PAYMENT_MISSION_CHANGEACCOUNT
-	                                                                                       * PAYMENT_MISSION_VARIANCE ) );
+	int payment			= (int) NumberGenerator::RandomNormalNumber ( (float) ( difficulty * g_WorldConfig.payChangeAccount ),
+	                                                                  (float) ( difficulty * g_WorldConfig.payChangeAccount
+	                                                                                       * g_WorldConfig.missionPaymentVariance ) );
 
 	int minrating		= difficulty;
 	int acceptrating	= minrating + NumberGenerator::RandomNumber ( 3 );
@@ -2616,8 +2617,8 @@ Mission *MissionGenerator::Generate_ChangeAccount ( Company *employer, Computer 
 Mission *MissionGenerator::Generate_RemoveComputer ( Company *employer, Computer *target )
 {
 
-	int difficulty = (int) NumberGenerator::RandomNormalNumber ( MINDIFFICULTY_MISSION_REMOVECOMPUTER, DIFFICULTY_MISSION_VARIANCE );
-	if ( difficulty < MINDIFFICULTY_MISSION_REMOVECOMPUTER ) difficulty = MINDIFFICULTY_MISSION_REMOVECOMPUTER;
+	int difficulty = (int) NumberGenerator::RandomNormalNumber ( g_WorldConfig.minDiffRemoveComputer, g_WorldConfig.missionDifficultyVariance );
+	if ( difficulty < g_WorldConfig.minDiffRemoveComputer ) difficulty = g_WorldConfig.minDiffRemoveComputer;
 
 	UplinkAssert ( employer );
 	UplinkAssert ( target );
@@ -2626,9 +2627,9 @@ Mission *MissionGenerator::Generate_RemoveComputer ( Company *employer, Computer
 	// Set up the basic variables of the mission
 	//
 
-	int payment			= (int) NumberGenerator::RandomNormalNumber ( (float) ( difficulty * PAYMENT_MISSION_REMOVECOMPUTER ),
-	                                                                  (float) ( difficulty * PAYMENT_MISSION_REMOVECOMPUTER
-	                                                                                       * PAYMENT_MISSION_VARIANCE ) );
+	int payment			= (int) NumberGenerator::RandomNormalNumber ( (float) ( difficulty * g_WorldConfig.payRemoveComputer ),
+	                                                                  (float) ( difficulty * g_WorldConfig.payRemoveComputer
+	                                                                                       * g_WorldConfig.missionPaymentVariance ) );
 
 	int minrating		= difficulty;
 	int acceptrating	= minrating + NumberGenerator::RandomNumber ( 3 );
@@ -2725,8 +2726,8 @@ Mission *MissionGenerator::Generate_RemoveCompany ( Company *employer )
 Mission *MissionGenerator::Generate_RemoveUser ( Company *employer )
 {
 
-	int difficulty = (int) NumberGenerator::RandomNormalNumber ( MINDIFFICULTY_MISSION_REMOVEUSER, DIFFICULTY_MISSION_VARIANCE );
-	if ( difficulty < MINDIFFICULTY_MISSION_REMOVEUSER ) difficulty = MINDIFFICULTY_MISSION_REMOVEUSER;
+	int difficulty = (int) NumberGenerator::RandomNormalNumber ( g_WorldConfig.minDiffRemoveUser, g_WorldConfig.missionDifficultyVariance );
+	if ( difficulty < g_WorldConfig.minDiffRemoveUser ) difficulty = g_WorldConfig.minDiffRemoveUser;
 
 
 	UplinkAssert ( employer );
@@ -2735,9 +2736,9 @@ Mission *MissionGenerator::Generate_RemoveUser ( Company *employer )
 	// Set up the basic variables of the mission
 	//
 
-	int payment			= (int) NumberGenerator::RandomNormalNumber ( (float) ( difficulty * PAYMENT_MISSION_REMOVEUSER ),
-	                                                                  (float) ( difficulty * PAYMENT_MISSION_REMOVEUSER
-	                                                                                       * PAYMENT_MISSION_VARIANCE ) );
+	int payment			= (int) NumberGenerator::RandomNormalNumber ( (float) ( difficulty * g_WorldConfig.payRemoveUser ),
+	                                                                  (float) ( difficulty * g_WorldConfig.payRemoveUser
+	                                                                                       * g_WorldConfig.missionPaymentVariance ) );
 
 	int minrating		= difficulty;
 	int acceptrating	= minrating + NumberGenerator::RandomNumber ( 3 );
@@ -3890,8 +3891,8 @@ bool MissionGenerator::IsMissionComplete_Special ( Mission *mission, Person *per
         else if ( foundsize > 0 ) {
 
             int foundpercent = (int) ( 100 * ((float) foundsize / (float) 50) );
-            int payment = (int) ( PAYMENT_SPECIALMISSION_MOLE * 0.75 * ((float) foundpercent / (float) 100) );
-            if ( foundprogram ) payment += (int) ( PAYMENT_SPECIALMISSION_MOLE * 0.25 );
+            int payment = (int) ( g_WorldConfig.paySpecialMole * 0.75 * ((float) foundpercent / (float) 100) );
+            if ( foundprogram ) payment += (int) ( g_WorldConfig.paySpecialMole * 0.25 );
             payment = 100 * (int) (payment / 100);
 
             std::ostrstream body;
@@ -3911,12 +3912,12 @@ bool MissionGenerator::IsMissionComplete_Special ( Mission *mission, Person *per
                 body << "Unfortunately you didnt upload the List program used to access the data. This will make "
                         "recovery of the source data more difficult.\n";
 
-            if ( payment == PAYMENT_SPECIALMISSION_MOLE )
+            if ( payment == g_WorldConfig.paySpecialMole )
                 body << "We will therefore be paying you the full " << payment << " credits.\n\n";
 
             else
                 body << "Based on this, we will only be paying you " << payment << " credits for the mission, "
-                        "out of an available " << PAYMENT_SPECIALMISSION_MOLE << ".\n\n";
+                        "out of an available " << g_WorldConfig.paySpecialMole << ".\n\n";
 
             body << "Once again, congratulations on an incredible hack.\n\nEND";
             body << '\x0';

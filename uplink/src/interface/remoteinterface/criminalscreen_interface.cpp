@@ -10,6 +10,7 @@
 
 #include "game/game.h"
 #include "game/data/data.h"
+#include "game/data/worldconfig.h"
 
 #include "world/world.h"
 #include "world/computer/computer.h"
@@ -205,7 +206,7 @@ void CriminalScreenInterface::ArrestClick ( Button *button )
 
 			Date rundate;
 			rundate.SetDate ( &(game->GetWorld ()->date) );
-			rundate.AdvanceMinute ( TIME_LEGALACTION );
+			rundate.AdvanceMinute ( g_WorldConfig.timeLegalAction );
 
 			ArrestEvent *ae = new ArrestEvent ();
 			ae->SetName ( name );
@@ -213,11 +214,11 @@ void CriminalScreenInterface::ArrestClick ( Button *button )
 			ae->SetRunDate ( &rundate );
 			game->GetWorld ()->scheduler.ScheduleEvent ( ae );
 
-			rundate.AdvanceMinute ( TIME_LEGALACTION_WARNING * -1 );
+			rundate.AdvanceMinute ( g_WorldConfig.timeLegalActionWarning * -1 );
 			game->GetWorld ()->scheduler.ScheduleWarning ( ae, &rundate );
 
 			char message [128];
-			UplinkSnprintf ( message, sizeof ( message ), "Authorisation Accepted\nThis man will be arrested in %d hours.", TIME_LEGALACTION / 60 );
+			UplinkSnprintf ( message, sizeof ( message ), "Authorisation Accepted\nThis man will be arrested in %d hours.", g_WorldConfig.timeLegalAction / 60 );
 
 			create_msgbox ( "Arrest Authorised", message );
 

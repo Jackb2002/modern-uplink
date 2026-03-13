@@ -16,6 +16,7 @@
 
 #include "game/game.h"
 #include "game/data/data.h"
+#include "game/data/worldconfig.h"
 
 #include "world/world.h"
 #include "world/player.h"
@@ -165,7 +166,7 @@ void LanSpoof::SetTarget ( UplinkObject *uo, char *uos, int uoi )
 			MoveTo ( button->x - 20, button->y + lio->height + 5, 300 );
 
 			progress = 0;
-			numticksrequired = TICKSREQUIRED_SCANLANSYSTEM;
+			numticksrequired = g_WorldConfig.ticksScanLanSystem;
 			
 		}
 

@@ -19,6 +19,7 @@
 
 #include "game/game.h"
 #include "game/data/data.h"
+#include "game/data/worldconfig.h"
 
 #include "world/world.h"
 #include "world/player.h"
@@ -283,7 +284,7 @@ void VoiceAnalyser::SetTarget ( UplinkObject *uo, char *uos, int uoi )
                   UplinkStrncpy ( personname, comp->companyname, sizeof ( personname ) );
                   UplinkStrncpy ( personip, comp->ip, sizeof ( personip ) );
 
-                  numticksrequired = (int) ( TICKSREQUIRED_COPY * ((float) data->size / (float) game->GetWorld ()->GetPlayer ()->gateway.GetBandwidth ()) );
+                  numticksrequired = (int) ( g_WorldConfig.ticksCopy * ((float) data->size / (float) game->GetWorld ()->GetPlayer ()->gateway.GetBandwidth ()) );
                   progress = 0;
 
                   remotefile = strstr ( uos, "fileserverscreen" ) ? true : false;

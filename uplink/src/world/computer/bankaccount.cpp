@@ -10,6 +10,7 @@
 
 #include "game/game.h"
 #include "game/data/data.h"
+#include "game/data/worldconfig.h"
 
 #include "world/world.h"
 #include "world/player.h"
@@ -85,7 +86,7 @@ bool BankAccount::TransferMoney ( char *source_ip, char *source_accno,
 
         Date rundate;
         rundate.SetDate ( &game->GetWorld ()->date );
-        rundate.AdvanceMinute ( TIME_TOCOVERBANKROBBERY );
+        rundate.AdvanceMinute ( g_WorldConfig.timeToCoverBankRobbery );
 
         BankRobberyEvent *bre = new BankRobberyEvent ();
         bre->SetDetails ( source_ip, source_accno, target_ip, target_accno, amount, &game->GetWorld ()->date );

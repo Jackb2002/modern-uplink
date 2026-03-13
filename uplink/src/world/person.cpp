@@ -11,6 +11,7 @@
 #include "app/serialise.h"
 
 #include "game/game.h"
+#include "game/data/worldconfig.h"
 
 #include "world/world.h"
 #include "world/message.h"
@@ -224,7 +225,7 @@ void Person::ChangeBalance ( int amount, char *description )
 
 			    Date *date = new Date ();
 			    date->SetDate ( &(game->GetWorld ()->date) );
-			    date->AdvanceMinute ( TIME_TOPAYLEGALFINE );
+			    date->AdvanceMinute ( g_WorldConfig.timeToPayLegalFine );
 			    date->SetDate ( 0, 0, 0, date->GetDay (), date->GetMonth (), date->GetYear () );			// Round to midnight
 
                 Mission *payfine = MissionGenerator::Generate_PayFine ( this, company, 500, date, reason.str() );

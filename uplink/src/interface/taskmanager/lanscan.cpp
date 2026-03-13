@@ -21,6 +21,7 @@
 
 #include "game/game.h"
 #include "game/data/data.h"
+#include "game/data/worldconfig.h"
 
 #include "world/world.h"
 #include "world/player.h"
@@ -126,7 +127,7 @@ void LanScan::GoClick ( Button *button )
 	// Set it going
 
 	UplinkStrncpy ( thistask->ip, game->GetWorld ()->GetPlayer ()->remotehost, sizeof ( thistask->ip ) );
-	thistask->numticksrequired = TICKSREQUIRED_LANSCAN;
+	thistask->numticksrequired = g_WorldConfig.ticksLanScan;
 	thistask->progress = 0;
 	thistask->status = LANSCAN_SCANNING;
 
