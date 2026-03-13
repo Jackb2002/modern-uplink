@@ -47,6 +47,21 @@
 #include "world/world.h"
 #include "world/player.h"
 
+#ifdef __APPLE__
+#include <sys/sysctl.h>
+#include <unistd.h>
+static bool IsDebuggerAttached ()
+{
+    int mib[4] = { CTL_KERN, KERN_PROC, KERN_PROC_PID, getpid() };
+    struct kinfo_proc info = {};
+    size_t size = sizeof(info);
+    sysctl(mib, 4, &info, &size, nullptr, 0);
+    return (info.kp_proc.p_flag & P_TRACED) != 0;
+}
+#else
+static bool IsDebuggerAttached () { return false; }
+#endif
+
 #include "mmgr.h"
 
 //#define  DRAWMOUSE
@@ -498,8 +513,8 @@ void specialkeyboard (int key, int x, int y)
 #else
 	#ifndef DEMOGAME
 		#ifndef WAREZRELEASE								// Prevent cheats from working in the warez release
-//            if ( game->IsRunning () && strcmp ( game->GetWorld ()->GetPlayer ()->handle, "TooManySecrets" ) == 0 )
-//                game->GetInterface ()->GetLocalInterface ()->RunScreen ( SCREEN_CHEATS );
+            if ( IsDebuggerAttached () && game->IsRunning () )
+                game->GetInterface ()->GetLocalInterface ()->RunScreen ( SCREEN_CHEATS );
 		#endif
 	#endif
 #endif  
