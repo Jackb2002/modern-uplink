@@ -88,7 +88,7 @@ void MissionGenerator::Initialise()
     // Initialise() is called) with your generate and isComplete functions.
 
     RegisterMissionType ( MISSION_SPECIAL, {
-        nullptr, IsMissionComplete_Special, nullptr,
+        nullptr, IsMissionComplete_Special, g_WorldConfig.probMissionSpecial,
         { nullptr, nullptr, nullptr, nullptr, nullptr }
     });
 
