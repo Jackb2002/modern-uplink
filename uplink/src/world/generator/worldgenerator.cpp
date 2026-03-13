@@ -11,6 +11,9 @@
 
 #include "game/game.h"
 #include "game/data/data.h"
+#include "game/data/worldconfig.h"
+
+WorldConfig g_WorldConfig;
 
 #include "app/app.h"
 #include "app/globals.h"
@@ -107,10 +110,10 @@ void WorldGenerator::GenerateValidMapPos ( int &x, int &y )
 
 	UplinkAssert (worldmapmask);
 
-	/********** Start code by François Gagné **********/
+	/********** Start code by Franï¿½ois Gagnï¿½ **********/
 	int retryDiffLoc = 0;
 	DArray <VLocation *> *vls = game->GetWorld ()->locations.ConvertToDArray (); 
-	/********** End code by François Gagné **********/
+	/********** End code by Franï¿½ois Gagnï¿½ **********/
 
 	while ( 1 ) {
 
@@ -122,7 +125,7 @@ void WorldGenerator::GenerateValidMapPos ( int &x, int &y )
 
 		if ( worldmapmask->GetPixelR ( tX, tY ) != 0 ) {
 
-			/********** Start code by François Gagné **********/
+			/********** Start code by Franï¿½ois Gagnï¿½ **********/
 			int found = 0;
 			for ( int i = vls->Size () - 1; i >= 0; i-- ) {
 				if ( vls->ValidIndex ( i ) ) {
@@ -150,7 +153,7 @@ void WorldGenerator::GenerateValidMapPos ( int &x, int &y )
 	}
  
 	delete vls;
-	/********** End code by François Gagné **********/
+	/********** End code by Franï¿½ois Gagnï¿½ **********/
 }
 
 void WorldGenerator::GenerateRandomWorld ()
@@ -160,27 +163,27 @@ void WorldGenerator::GenerateRandomWorld ()
 
 	// Generate some companies
 
-	for ( i = 0; i < NUM_STARTING_COMPANIES; ++i )
+	for ( i = 0; i < g_WorldConfig.numCompanies; ++i )
 		GenerateCompany ();
 
 	// Generate some banks
 
-	for ( i = 0; i < NUM_STARTING_BANKS; ++i )
+	for ( i = 0; i < g_WorldConfig.numBanks; ++i )
 		GenerateCompany_Bank ();
 
 	// Generate some people
 
-	for ( i = 0; i < NUM_STARTING_PEOPLE; ++i )
+	for ( i = 0; i < g_WorldConfig.numPeople; ++i )
 		GeneratePerson ();
 
 	// Generate some agents
 
-	for ( i = 0; i < NUM_STARTING_AGENTS; ++i )
+	for ( i = 0; i < g_WorldConfig.numAgents; ++i )
 		GenerateAgent ();
 
 	// Generate some missions
 
-	for ( i = 0; i < NUM_STARTING_MISSIONS; ++i )
+	for ( i = 0; i < g_WorldConfig.numMissions; ++i )
 		MissionGenerator::GenerateMission ();
 
 

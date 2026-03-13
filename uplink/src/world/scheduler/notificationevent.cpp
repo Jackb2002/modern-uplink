@@ -10,6 +10,7 @@
 #include "game/game.h"
 #include "game/scriptlibrary.h"
 #include "game/data/data.h"
+#include "game/data/worldconfig.h"
 
 #include "world/world.h"
 #include "world/player.h"
@@ -162,7 +163,7 @@ void NotificationEvent::GenerateNewMission ()
 
 	Date duedate;
 	duedate.SetDate ( &rundate );
-	duedate.AdvanceMinute ( FREQUENCY_GENERATENEWMISSION );
+	duedate.AdvanceMinute ( g_WorldConfig.freqGenerateNewMission );
 
 	NotificationEvent *event = new NotificationEvent ();
 	event->SetTYPE ( NOTIFICATIONEVENT_TYPE_GENNEWMISSION );
@@ -294,7 +295,7 @@ void NotificationEvent::ExpireOldStuff ()
 
 	Date duedate;
 	duedate.SetDate ( &rundate );
-	duedate.AdvanceMinute ( FREQUENCY_EXPIREOLDSTUFF );
+	duedate.AdvanceMinute ( g_WorldConfig.freqExpireOldStuff );
 
 	NotificationEvent *event = new NotificationEvent ();
 	event->SetTYPE ( NOTIFICATIONEVENT_TYPE_EXPIREOLDSTUFF );
