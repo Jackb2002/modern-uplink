@@ -87,73 +87,62 @@ void MissionGenerator::Initialise()
     // Initialise() is called) with your generate and isComplete functions.
 
     RegisterMissionType ( MISSION_SPECIAL, {
-        nullptr,                            // not randomly generated
-        IsMissionComplete_Special,
-        nullptr                             // excluded from random selection
+        nullptr, IsMissionComplete_Special, nullptr,
+        { nullptr, nullptr, nullptr, nullptr, nullptr }
     });
 
     RegisterMissionType ( MISSION_STEALFILE, {
-        Generate_StealFile,
-        IsMissionComplete_StealFile,
-        PROB_MISSION_STEALFILE
+        Generate_StealFile, IsMissionComplete_StealFile, PROB_MISSION_STEALFILE,
+        { "targetIP", "dataTitle (or \"ALL\")", "dumpIP (ALL only)", "\"numfiles totalsize\" (ALL only)", "dataType (ALL only)" }
     });
 
     RegisterMissionType ( MISSION_DESTROYFILE, {
-        Generate_DestroyFile,
-        IsMissionComplete_DestroyFile,
-        PROB_MISSION_DESTROYFILE
+        Generate_DestroyFile, IsMissionComplete_DestroyFile, PROB_MISSION_DESTROYFILE,
+        { "targetIP", "dataTitle (or \"ALL\")", "dataType (ALL only)", nullptr, nullptr }
     });
 
     RegisterMissionType ( MISSION_FINDDATA, {
-        Generate_FindData,
-        IsMissionComplete_FindFinancial,
-        PROB_MISSION_FINDDATA
+        Generate_FindData, IsMissionComplete_FindFinancial, PROB_MISSION_FINDDATA,
+        { "\"bankIP accountNum\"", "field (\"Balance\"|\"Loan\"|\"TraceTransfer\")", "personResponsible (TraceTransfer only)", nullptr, nullptr }
     });
 
     RegisterMissionType ( MISSION_CHANGEDATA, {
-        Generate_ChangeData,
-        IsMissionComplete_ChangeData,
-        PROB_MISSION_CHANGEDATA
+        Generate_ChangeData, IsMissionComplete_ChangeData, PROB_MISSION_CHANGEDATA,
+        { "targetIP", "targetPersonName", "fieldName", "requiredString1", "requiredString2" }
     });
 
 #ifndef DEMOGAME
 
     RegisterMissionType ( MISSION_FRAMEUSER, {
-        Generate_FrameUser,
-        IsMissionComplete_FrameUser,
-        PROB_MISSION_FRAMEUSER
+        Generate_FrameUser, IsMissionComplete_FrameUser, PROB_MISSION_FRAMEUSER,
+        { "targetPersonName", "framedFor", "targetIP", nullptr, nullptr }
     });
 
     RegisterMissionType ( MISSION_TRACEUSER, {
-        Generate_TraceUser,
-        IsMissionComplete_TraceUser,
-        PROB_MISSION_TRACEUSER
+        Generate_TraceUser, IsMissionComplete_TraceUser, PROB_MISSION_TRACEUSER,
+        { "hackerPersonName", "targetAccount (optional)", nullptr, nullptr, nullptr }
     });
 
     RegisterMissionType ( MISSION_CHANGEACCOUNT, {
-        Generate_ChangeAccount_Random,
-        IsMissionComplete_ChangeAccount,
-        PROB_MISSION_CHANGEACCOUNT
+        Generate_ChangeAccount_Random, IsMissionComplete_ChangeAccount, PROB_MISSION_CHANGEACCOUNT,
+        { "\"sourceIP sourceAccNo\"", "\"targetIP targetAccNo\"", "amount", "sourceBalance", "targetBalance" }
     });
 
     RegisterMissionType ( MISSION_REMOVECOMPUTER, {
-        Generate_RemoveComputer_Random,
-        IsMissionComplete_RemoveComputer,
-        PROB_MISSION_REMOVECOMPUTER
+        Generate_RemoveComputer_Random, IsMissionComplete_RemoveComputer, PROB_MISSION_REMOVECOMPUTER,
+        { "targetIP", nullptr, nullptr, nullptr, nullptr }
     });
 
     RegisterMissionType ( MISSION_REMOVEUSER, {
-        Generate_RemoveUser,
-        IsMissionComplete_RemoveUser,
-        PROB_MISSION_REMOVEUSER
+        Generate_RemoveUser, IsMissionComplete_RemoveUser, PROB_MISSION_REMOVEUSER,
+        { "targetPersonName", nullptr, nullptr, nullptr, nullptr }
     });
 
 #endif
 
     RegisterMissionType ( MISSION_PAYFINE, {
-        nullptr,                            // not randomly generated
-        IsMissionComplete_PayFine,
-        nullptr
+        nullptr, IsMissionComplete_PayFine, nullptr,
+        { "finedPersonName", "\"targetIP targetAccNo\"", "amount", nullptr, nullptr }
     });
 
     // Build per-rating probability tables from registered types

@@ -27,7 +27,12 @@ class Probability;
 struct MissionTypeEntry {
     Mission* (*generate)   ( Company *employer );
     bool     (*isComplete) ( Mission *mission, Person *person, Message *message );
-    const int *probabilities; // [NUM_UPLINKRATINGS], or nullptr to skip random selection
+    const int *probabilities;    // [NUM_UPLINKRATINGS], or nullptr to skip random selection
+
+    // Human-readable names for completion slots 0-4 (completionA-E).
+    // nullptr means the slot is unused for this mission type.
+    // These are documentation only — the underlying storage is unchanged.
+    const char *completionFields[5];
 };
 
 //=============================================================================

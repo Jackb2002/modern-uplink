@@ -1,5 +1,6 @@
 
 #include <string.h>
+#include <stdio.h>
 
 #include "gucci.h"
 
@@ -70,6 +71,59 @@ void Mission::SetTYPE ( int newTYPE )
 {
 
 	TYPE = newTYPE;
+
+}
+
+void Mission::SetCompletionField ( int slot, const char *value )
+{
+
+    char *fields[5] = { completionA, completionB, completionC, completionD, completionE };
+    UplinkAssert ( slot >= 0 && slot < 5 );
+    UplinkAssert ( strlen(value) < SIZE_MISSION_COMPLETION );
+    UplinkStrncpy ( fields[slot], value, SIZE_MISSION_COMPLETION );
+
+}
+
+const char *Mission::GetCompletionField ( int slot ) const
+{
+
+    const char *fields[5] = { completionA, completionB, completionC, completionD, completionE };
+    UplinkAssert ( slot >= 0 && slot < 5 );
+    return fields[slot];
+
+}
+
+void Mission::SetCompletionInt ( int slot, int value )
+{
+
+    char buf[SIZE_MISSION_COMPLETION];
+    snprintf ( buf, sizeof(buf), "%d", value );
+    SetCompletionField ( slot, buf );
+
+}
+
+int Mission::GetCompletionInt ( int slot ) const
+{
+
+    int value = 0;
+    sscanf ( GetCompletionField(slot), "%d", &value );
+    return value;
+
+}
+
+void Mission::SetCompletionTwoInts ( int slot, int a, int b )
+{
+
+    char buf[SIZE_MISSION_COMPLETION];
+    snprintf ( buf, sizeof(buf), "%d %d", a, b );
+    SetCompletionField ( slot, buf );
+
+}
+
+void Mission::GetCompletionTwoInts ( int slot, int *a, int *b ) const
+{
+
+    sscanf ( GetCompletionField(slot), "%d %d", a, b );
 
 }
 
