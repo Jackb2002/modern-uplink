@@ -52,7 +52,7 @@
     <ClCompile>
       <MultiProcessorCompilation>true</MultiProcessorCompilation>
       <WarningLevel>Level3</WarningLevel>
-      <PreprocessorDefinitions>WIN32;_DEBUG;_WINDOWS;USE_SDL;USE_FTGL;FTGL_LIBRARY_STATIC;FULLGAME;WAREZRELEASE;_CRT_SECURE_NO_WARNINGS;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <PreprocessorDefinitions>WIN32;_DEBUG;_WINDOWS;USE_SDL;USE_FTGL;FTGL_LIBRARY_STATIC;FULLGAME;_CRT_SECURE_NO_WARNINGS;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <ConformanceMode>false</ConformanceMode>
       <UsePrecompiledHeader>NotUsing</UsePrecompiledHeader>
       <AdditionalIncludeDirectories>
