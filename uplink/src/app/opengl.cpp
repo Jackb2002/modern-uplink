@@ -58,6 +58,9 @@ static bool IsDebuggerAttached ()
     sysctl(mib, 4, &info, &size, nullptr, 0);
     return (info.kp_proc.p_flag & P_TRACED) != 0;
 }
+#elif defined(WIN32)
+#include <windows.h>
+static bool IsDebuggerAttached () { return IsDebuggerPresent() != FALSE; }
 #else
 static bool IsDebuggerAttached () { return false; }
 #endif
