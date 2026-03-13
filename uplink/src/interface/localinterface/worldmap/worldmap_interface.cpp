@@ -272,6 +272,57 @@ void WorldMapInterface::LoadConnectionClick ( Button *button )
 
 }
 
+void WorldMapInterface::RandomiseClick ( Button *button )
+{
+
+    Connection *conn = game->GetWorld ()->GetPlayer ()->GetConnection ();
+
+    if ( conn->Connected () ) {
+        EclRegisterCaptionChange ( "worldmap_texthelp", "You cannot modify an existing connection. Disconnect first." );
+        return;
+    }
+
+    if ( conn->GetSize () < 2 ) {
+        EclRegisterCaptionChange ( "worldmap_texthelp", "Select a destination first." );
+        return;
+    }
+
+    // Save the target before clearing the route
+    char savedTarget [SIZE_VLOCATION_IP];
+    UplinkStrncpy ( savedTarget, conn->GetTarget (), sizeof (savedTarget) );
+
+    // Rebuild route: localhost -> InterNIC -> shuffled links -> target
+    conn->Reset ();
+    conn->AddVLocation ( IP_INTERNIC );
+
+    LList <char *> *links = &(game->GetWorld ()->GetPlayer ()->links);
+    int count = links->Size ();
+    char **candidates = new char *[count];
+    int ncandidates = 0;
+    for ( int i = 0; i < count; ++i ) {
+        char *ip = links->GetData (i);
+        if ( strcmp (ip, IP_INTERNIC) != 0 && strcmp (ip, savedTarget) != 0 )
+            candidates[ncandidates++] = ip;
+    }
+
+    for ( int i = ncandidates - 1; i > 0; --i ) {
+        int j = rand () % (i + 1);
+        char *tmp = candidates[i];
+        candidates[i] = candidates[j];
+        candidates[j] = tmp;
+    }
+
+    for ( int i = 0; i < ncandidates; ++i )
+        conn->AddVLocation ( candidates[i] );
+
+    delete [] candidates;
+
+    conn->AddVLocation ( savedTarget );
+
+    SgPlaySound ( RsArchiveFileOpen ("sounds/addlink.wav"), "sounds/addlink.wav", false );
+
+}
+
 void WorldMapInterface::DrawAllObjects ()
 {
     LList <WorldMapInterfaceObject *> &locations = layout->GetLocations();
@@ -1194,6 +1245,9 @@ void WorldMapInterface::CreateWorldMapInterface_Large ()
     EclRegisterButton ( 225, y1 + fullsizeY + 5, 15, 15, "+", "Zoom in", "worldmap_zoomin" );
     EclRegisterButtonCallback ( "worldmap_zoomin", ZoomInClick );
 
+    EclRegisterButton ( 245, y1 + fullsizeY + 5, 100, 15, "Randomise", "Build a randomised route through your links to the selected destination", "worldmap_randomise" );
+    EclRegisterButtonCallback ( "worldmap_randomise", RandomiseClick );
+
     EclRegisterButton ( 455, y1 + fullsizeY + 5, 70, 15, "Cancel", "Cancels changes made to your connection", "worldmap_cancel" );
     EclRegisterButtonCallback ( "worldmap_cancel", CancelClick );
 
@@ -1280,6 +1334,8 @@ void WorldMapInterface::RemoveWorldMapInterface ()
             EclRemoveButton ( "worldmap_zoomout" );
             EclRemoveButton ( "worldmap_zoom" );
             EclRemoveButton ( "worldmap_zoomin" );
+
+            EclRemoveButton ( "worldmap_randomise" );
 
             EclRemoveButton ( "worldmap_connect" );
             EclRemoveButton ( "worldmap_cancel" );
