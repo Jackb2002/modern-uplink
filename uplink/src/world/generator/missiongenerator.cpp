@@ -52,46 +52,123 @@
 
 
 Probability *MissionGenerator::prob_missiontype [NUM_UPLINKRATINGS];
+std::map<int, MissionTypeEntry> MissionGenerator::s_registry;
+
+
+// ---------------------------------------------------------------------------
+// File-scope wrappers for missions whose generators take extra arguments
+
+static Mission *Generate_ChangeAccount_Random ( Company *employer )
+{
+    Computer *source = WorldGenerator::GetRandomComputer ( COMPUTER_TYPE_PUBLICBANKSERVER );
+    Computer *target = WorldGenerator::GetRandomComputer ( COMPUTER_TYPE_PUBLICBANKSERVER );
+    return MissionGenerator::Generate_ChangeAccount ( employer, source, target );
+}
+
+static Mission *Generate_RemoveComputer_Random ( Company *employer )
+{
+    Computer *target = WorldGenerator::GetRandomComputer ( COMPUTER_TYPE_CENTRALMAINFRAME );
+    return MissionGenerator::Generate_RemoveComputer ( employer, target );
+}
+
+
+void MissionGenerator::RegisterMissionType ( int type, const MissionTypeEntry &entry )
+{
+    s_registry [type] = entry;
+}
 
 
 
 void MissionGenerator::Initialise()
 {
 
-	// Assign all probabilities here
-/*
-	prob_missiontype.InputProbability (		MISSION_SPECIAL,			PROB_MISSION_SPECIAL			);
-	prob_missiontype.InputProbability (		MISSION_STEALFILE,			PROB_MISSION_STEALFILE			);
-	prob_missiontype.InputProbability (		MISSION_DESTROYFILE,		PROB_MISSION_DESTROYFILE		);
-	prob_missiontype.InputProbability (		MISSION_FINDDATA,			PROB_MISSION_FINDDATA			);
-	prob_missiontype.InputProbability (		MISSION_CHANGEDATA,			PROB_MISSION_CHANGEDATA			);
-	prob_missiontype.InputProbability (		MISSION_FRAMEUSER,			PROB_MISSION_FRAMEUSER			);
-	prob_missiontype.InputProbability (		MISSION_TRACEUSER,			PROB_MISSION_TRACEUSER			);
-	prob_missiontype.InputProbability (		MISSION_CHANGEACCOUNT,		PROB_MISSION_CHANGEACCOUNT		);
-	prob_missiontype.InputProbability (		MISSION_REMOVECOMPUTER,		PROB_MISSION_REMOVECOMPUTER		);
-	prob_missiontype.InputProbability (		MISSION_REMOVECOMPANY,		PROB_MISSION_REMOVECOMPANY		);
-	prob_missiontype.InputProbability (		MISSION_REMOVEUSER,			PROB_MISSION_REMOVEUSER			);
+    // Register all built-in mission types.
+    // To add a new mission type: call RegisterMissionType() here (or before
+    // Initialise() is called) with your generate and isComplete functions.
 
-	UplinkAssert ( prob_missiontype.Validate () );
-*/
+    RegisterMissionType ( MISSION_SPECIAL, {
+        nullptr,                            // not randomly generated
+        IsMissionComplete_Special,
+        nullptr                             // excluded from random selection
+    });
+
+    RegisterMissionType ( MISSION_STEALFILE, {
+        Generate_StealFile,
+        IsMissionComplete_StealFile,
+        PROB_MISSION_STEALFILE
+    });
+
+    RegisterMissionType ( MISSION_DESTROYFILE, {
+        Generate_DestroyFile,
+        IsMissionComplete_DestroyFile,
+        PROB_MISSION_DESTROYFILE
+    });
+
+    RegisterMissionType ( MISSION_FINDDATA, {
+        Generate_FindData,
+        IsMissionComplete_FindFinancial,
+        PROB_MISSION_FINDDATA
+    });
+
+    RegisterMissionType ( MISSION_CHANGEDATA, {
+        Generate_ChangeData,
+        IsMissionComplete_ChangeData,
+        PROB_MISSION_CHANGEDATA
+    });
+
+#ifndef DEMOGAME
+
+    RegisterMissionType ( MISSION_FRAMEUSER, {
+        Generate_FrameUser,
+        IsMissionComplete_FrameUser,
+        PROB_MISSION_FRAMEUSER
+    });
+
+    RegisterMissionType ( MISSION_TRACEUSER, {
+        Generate_TraceUser,
+        IsMissionComplete_TraceUser,
+        PROB_MISSION_TRACEUSER
+    });
+
+    RegisterMissionType ( MISSION_CHANGEACCOUNT, {
+        Generate_ChangeAccount_Random,
+        IsMissionComplete_ChangeAccount,
+        PROB_MISSION_CHANGEACCOUNT
+    });
+
+    RegisterMissionType ( MISSION_REMOVECOMPUTER, {
+        Generate_RemoveComputer_Random,
+        IsMissionComplete_RemoveComputer,
+        PROB_MISSION_REMOVECOMPUTER
+    });
+
+    RegisterMissionType ( MISSION_REMOVEUSER, {
+        Generate_RemoveUser,
+        IsMissionComplete_RemoveUser,
+        PROB_MISSION_REMOVEUSER
+    });
+
+#endif
+
+    RegisterMissionType ( MISSION_PAYFINE, {
+        nullptr,                            // not randomly generated
+        IsMissionComplete_PayFine,
+        nullptr
+    });
+
+    // Build per-rating probability tables from registered types
 
     for ( int i = 0; i < NUM_UPLINKRATINGS; ++i ) {
 
         prob_missiontype [i] = new Probability ();
 
-	    prob_missiontype [i]->InputProbability (		MISSION_SPECIAL,			PROB_MISSION_SPECIAL [i]		);
-	    prob_missiontype [i]->InputProbability (		MISSION_STEALFILE,			PROB_MISSION_STEALFILE [i]		);
-	    prob_missiontype [i]->InputProbability (		MISSION_DESTROYFILE,		PROB_MISSION_DESTROYFILE [i]	);
-	    prob_missiontype [i]->InputProbability (		MISSION_FINDDATA,			PROB_MISSION_FINDDATA [i]		);
-	    prob_missiontype [i]->InputProbability (		MISSION_CHANGEDATA,			PROB_MISSION_CHANGEDATA	[i] 	);
-	    prob_missiontype [i]->InputProbability (		MISSION_FRAMEUSER,			PROB_MISSION_FRAMEUSER [i]		);
-	    prob_missiontype [i]->InputProbability (		MISSION_TRACEUSER,			PROB_MISSION_TRACEUSER [i]		);
-	    prob_missiontype [i]->InputProbability (		MISSION_CHANGEACCOUNT,		PROB_MISSION_CHANGEACCOUNT [i]	);
-	    prob_missiontype [i]->InputProbability (		MISSION_REMOVECOMPUTER,		PROB_MISSION_REMOVECOMPUTER	[i]	);
-	    prob_missiontype [i]->InputProbability (		MISSION_REMOVECOMPANY,		PROB_MISSION_REMOVECOMPANY [i]	);
-	    prob_missiontype [i]->InputProbability (		MISSION_REMOVEUSER,			PROB_MISSION_REMOVEUSER	[i]		);
+        for ( auto &kv : s_registry ) {
+            const MissionTypeEntry &entry = kv.second;
+            if ( entry.probabilities )
+                prob_missiontype [i]->InputProbability ( kv.first, entry.probabilities [i] );
+        }
 
-	    UplinkAssert ( prob_missiontype [i]->Validate () );
+        UplinkAssert ( prob_missiontype [i]->Validate () );
 
     }
 
@@ -132,69 +209,11 @@ Mission *MissionGenerator::GenerateMission ( int type )
 Mission *MissionGenerator::GenerateMission ( int type, Company *employer )
 {
 
-	Computer *source = NULL;
-	Computer *target = NULL;
+    auto it = s_registry.find ( type );
+    if ( it == s_registry.end () || it->second.generate == nullptr )
+        return NULL;
 
-	switch ( type ) {
-
-		case MISSION_STEALFILE		:
-
-			return Generate_StealFile ( employer );
-			break;
-
-		case MISSION_DESTROYFILE    :
-
-			return Generate_DestroyFile ( employer );
-			break;
-
-		case MISSION_FINDDATA		:
-
-			return Generate_FindData ( employer );
-			break;
-
-		case MISSION_CHANGEDATA		:
-
-			return Generate_ChangeData ( employer );
-			break;
-
-#ifndef DEMOGAME
-
-		case MISSION_CHANGEACCOUNT  :
-
-			source = WorldGenerator::GetRandomComputer ( COMPUTER_TYPE_PUBLICBANKSERVER );
-			target = WorldGenerator::GetRandomComputer ( COMPUTER_TYPE_PUBLICBANKSERVER );
-			return Generate_ChangeAccount ( employer, source, target );
-			break;
-
-		case MISSION_FRAMEUSER		:
-
-			return Generate_FrameUser ( employer );
-			break;
-
-		case MISSION_TRACEUSER		:
-
-			return Generate_TraceUser ( employer );
-			break;
-
-		case MISSION_REMOVECOMPUTER :
-
-			target = WorldGenerator::GetRandomComputer ( COMPUTER_TYPE_CENTRALMAINFRAME );
-			return Generate_RemoveComputer ( employer, target );
-			break;
-
-		case MISSION_REMOVEUSER		:
-
-			return Generate_RemoveUser ( employer );
-			break;
-
-#endif
-
-		default:
-
-			return NULL;
-			break;
-
-	};
+    return it->second.generate ( employer );
 
 }
 
@@ -476,7 +495,7 @@ Mission *MissionGenerator::Generate_StealAllFiles ( Company *employer, Computer 
 	if ( strcmp ( game->GetWorld ()->GetPlayer ()->GetRemoteHost ()->ip, target->ip ) != 0 )
 		target->databank.RandomizeDataPlacement ();
 
-	/********** Patch by François Gagné **********/
+	/********** Patch by Franï¿½ois Gagnï¿½ **********/
     //
     // Make sure there is enough space on the new computer to store the mission files
 
@@ -2825,25 +2844,11 @@ bool MissionGenerator::IsMissionComplete ( Mission *mission, Person *person, Mes
 
 	UplinkAssert (mission);
 
-	switch ( mission->TYPE ) {
+    auto it = s_registry.find ( mission->TYPE );
+    if ( it != s_registry.end () && it->second.isComplete != nullptr )
+        return it->second.isComplete ( mission, person, message );
 
-		case MISSION_STEALFILE:				return IsMissionComplete_StealFile	    ( mission, person, message );		break;
-		case MISSION_DESTROYFILE:			return IsMissionComplete_DestroyFile    ( mission, person, message );		break;
-		case MISSION_FINDDATA:				return IsMissionComplete_FindFinancial  ( mission, person, message );		break;
-		case MISSION_CHANGEDATA:			return IsMissionComplete_ChangeData		( mission, person, message );		break;
-		case MISSION_FRAMEUSER:				return IsMissionComplete_FrameUser		( mission, person, message );		break;
-		case MISSION_TRACEUSER:				return IsMissionComplete_TraceUser		( mission, person, message );		break;
-		case MISSION_CHANGEACCOUNT:			return IsMissionComplete_ChangeAccount  ( mission, person, message );		break;
-		case MISSION_REMOVECOMPUTER:		return IsMissionComplete_RemoveComputer ( mission, person, message );		break;
-		case MISSION_REMOVEUSER:			return IsMissionComplete_RemoveUser		( mission, person, message );		break;
-		case MISSION_PAYFINE:				return IsMissionComplete_PayFine		( mission, person, message );		break;
-
-        case MISSION_SPECIAL:               return IsMissionComplete_Special        ( mission, person, message );       break;
-
-		default:
-			UplinkAbort ( "Unknown Mission Type" );
-
-	}
+    UplinkAbort ( "Unknown Mission Type" );
 
 	return false;
 
