@@ -104,6 +104,7 @@ interface/interface.cpp \
 interface/interfacescreen.cpp \
 interface/localinterface/analyser_interface.cpp \
 interface/localinterface/cheat_interface.cpp \
+interface/localinterface/screentour.cpp \
 interface/localinterface/email_interface.cpp \
 interface/localinterface/evtqueue_interface.cpp \
 interface/localinterface/finance_interface.cpp \
