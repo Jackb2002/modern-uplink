@@ -52,20 +52,35 @@ LIBS = \
 	-lfreetype \
 	-ltiff \
 	-ljpeg \
-	-lz 
+	-lz
 #	-lgltt \
 #	-lttf \
 
-CXX = apg++
-CC = apgcc
+ifeq ($(shell uname), Darwin)
+  CXX = g++
+  CC  = gcc
+  CXXFLAGS += -O2 -g -DUSE_SDL \
+    -I/opt/homebrew/include \
+    -I/Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/System/Library/Frameworks/OpenGL.framework/Headers \
+    -I/Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/System/Library/Frameworks/GLUT.framework/Headers \
+    -Wno-deprecated-declarations
+  LIBS_INCLUDES += -L/opt/homebrew/lib
+  LIBS := $(filter-out -lGL -lGLU -lSDL -lSDL_mixer, $(LIBS)) \
+    -lSDL2 -lSDL2_mixer \
+    -framework OpenGL -framework Cocoa
+else
+  CXX = apg++
+  CC  = apgcc
+endif
+
 LINK = $(CXX)
 
 CXXFLAGS += -O2 -g
-STRIP = strip 
+STRIP = strip
 
 NM = nm
 
-CXXFLAGS += $(INCLUDES) -w -D_REENTRANT 
+CXXFLAGS += $(INCLUDES) -w -D_REENTRANT
 
 # To produce the source list, use:
 # find . -name '*.cpp' | sed 's%^\./\(.*\)%\1 \\%'
