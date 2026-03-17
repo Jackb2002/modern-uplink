@@ -61,13 +61,11 @@ ifeq ($(shell uname), Darwin)
   CC  = gcc
   CXXFLAGS += -O2 -g -DUSE_SDL \
     -I/opt/homebrew/include \
-    -I/Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/System/Library/Frameworks/OpenGL.framework/Headers \
-    -I/Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/System/Library/Frameworks/GLUT.framework/Headers \
     -Wno-deprecated-declarations
   LIBS_INCLUDES += -L/opt/homebrew/lib
-  LIBS := $(filter-out -lGL -lGLU -lSDL -lSDL_mixer, $(LIBS)) \
-    -lSDL2 -lSDL2_mixer \
-    -framework OpenGL -framework Cocoa
+  LIBS := $(filter-out -lGL -lGLU -lSDL -lSDL_mixer -lftgl, $(LIBS)) \
+    -lSDL2 -lSDL2_mixer -lSDL2_ttf \
+    -framework Cocoa
 else
   CXX = apg++
   CC  = apgcc
@@ -80,7 +78,7 @@ STRIP = strip
 
 NM = nm
 
-CXXFLAGS += $(INCLUDES) -w -D_REENTRANT
+CXXFLAGS += $(INCLUDES) -Wall -Wno-unused-variable -Wno-unused-function -Wno-unused-parameter -D_REENTRANT
 
 # To produce the source list, use:
 # find . -name '*.cpp' | sed 's%^\./\(.*\)%\1 \\%'
@@ -312,9 +310,10 @@ all: uplink.full
 
 uplink.full version.full: $(FULL_OBJECTS)
 	@echo -n "Linking... "
-	@$(LINK) $(LIBS_INCLUDES) $+ $(LIBS) -o $@ 
+	@$(LINK) $(LIBS_INCLUDES) $+ $(LIBS) -o $@
 	@$(CXX) $(FULL_CPPFLAGS) $(CPPFLAGS) $(CXXFLAGS) version.cpp -o version.full
 	@echo done.
+	@cp uplink.full lib/uplink.full
 
 #uplink.complete version.complete: $(COMPLETE_OBJECTS)
 #	@echo -n "Linking... "
