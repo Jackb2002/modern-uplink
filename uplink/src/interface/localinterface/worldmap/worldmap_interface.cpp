@@ -1,11 +1,9 @@
 
 #ifdef WIN32
-#include <windows.h> 
+#include <windows.h>
 #endif
 
-#include <GL/gl.h>
-
-#include <GL/glu.h>
+#include <SDL2/SDL.h>
 
 #include <math.h>
 
@@ -505,59 +503,51 @@ void WorldMapInterface::DrawWorldMapLarge ( Button *button, bool highlighted, bo
 
     UplinkAssert ( button );
 
-	glPushAttrib ( GL_ALL_ATTRIB_BITS );
-
     //
     // Draw the background image
     //
 
     /* Draw the image */
 	Gfx2d_SetColor ( 1.0f, 1.0f, 1.0f, 1.0f );
-	glEnable ( GL_TEXTURE_2D );      
-	Image *image = button->image_standard;	    
+	Image *image = button->image_standard;
     UplinkAssert (image);
 
-	// uncommented, load texture only once.
+	// Load SDL_Texture once; pixels are bottom-to-top so flip on creation.
+	extern SDL_Renderer *g_sdlRenderer;
+	static SDL_Texture *sdlTex = NULL;
 
-	static GLuint texId = 0;
-
-	if (texId == 0) {
-		glGenTextures ( 1, &texId );
-		glBindTexture ( GL_TEXTURE_2D, texId );
-		glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_REPEAT);
-		glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_REPEAT);
-		glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
-		
-		glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
-		
-		// Better speed at the price of lesser image quality ???
-		//glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_NEAREST);
-		//image->Scale ( image->Width() * 2, image->Height() * 2 );
-		
-		glTexImage2D ( GL_TEXTURE_2D, 0, GL_RGB, image->Width(), image->Height(), 0, GL_RGB, GL_UNSIGNED_BYTE, image->GetRGBPixels() );
+	if (!sdlTex) {
+		int tw = image->Width(), th = image->Height();
+		unsigned char *flipped = new unsigned char[tw * th * 4];
+		for (int fy = 0; fy < th; ++fy)
+			memcpy(flipped + fy * tw * 4,
+			       image->pixels + (th - 1 - fy) * tw * 4,
+			       tw * 4);
+		SDL_Surface *surf = SDL_CreateRGBSurfaceFrom(
+			flipped, tw, th, 32, tw * 4,
+			0x000000FF, 0x0000FF00, 0x00FF0000, 0xFF000000);
+		if (surf) {
+			sdlTex = SDL_CreateTextureFromSurface(g_sdlRenderer, surf);
+			SDL_FreeSurface(surf);
+		}
+		delete[] flipped;
 	}
-
-	glBindTexture ( GL_TEXTURE_2D, texId );
-
-	// Removed in favor of the upper code.
-
-	//glBindTexture ( GL_TEXTURE_2D, 1 );
-	//glTexImage2D ( GL_TEXTURE_2D, 0, GL_RGB, image->Width(), image->Height(), 0, GL_RGB, GL_UNSIGNED_BYTE, image->GetRGBPixels() );
-
-	// ** used to be here **
 
     float windowW = 1.0f / zoom;
     float windowH = 1.0f / zoom;
 
-	glBegin ( GL_QUADS );
-
-		glTexCoord2f(scrollX, 1.0f - scrollY);                       glVertex2i(button->x, button->y);
-		glTexCoord2f(scrollX + windowW, 1.0f - scrollY); 	        glVertex2i(button->x + button->width, button->y);
-		glTexCoord2f(scrollX + windowW, 1.0f - (scrollY + windowH)); glVertex2i(button->x + button->width, button->y + button->height);
-		glTexCoord2f(scrollX, 1.0f - (scrollY + windowH));           glVertex2i(button->x, button->y + button->height);
-	glEnd ();
-
-    glDisable ( GL_TEXTURE_2D );
+	if (sdlTex) {
+		int tw = image->Width(), th = image->Height();
+		// scrollX/scrollY are in [0,1] texture-space with Y=0 at top (after flip)
+		SDL_Rect src = {
+			(int)(scrollX * tw),
+			(int)(scrollY * th),
+			(int)(windowW * tw),
+			(int)(windowH * th)
+		};
+		SDL_Rect dst = { button->x, button->y, button->width, button->height };
+		SDL_RenderCopy(g_sdlRenderer, sdlTex, &src, &dst);
+	}
 
     //
     // Gimme a border
@@ -643,8 +633,6 @@ void WorldMapInterface::DrawWorldMapLarge ( Button *button, bool highlighted, bo
 	Gfx2d_SetLineWidth ( 1.0 );
     Gfx2d_DisableLineStipple ();
     Gfx2d_ClearClipRect ();
-
-  	glPopAttrib ();
 
 }
 

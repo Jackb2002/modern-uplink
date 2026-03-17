@@ -6,10 +6,6 @@
 #include <X11/Xutil.h>
 #include <X11/extensions/xf86vmode.h>
 #include <X11/cursorfont.h>
-#include <GL/gl.h>
-#include <GL/glut.h>
-#include <GL/glu.h>
-#include <GL/glx.h>
 
 #include <stdlib.h>
 #include <string.h>

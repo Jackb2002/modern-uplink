@@ -3,10 +3,6 @@
 
 #include <time.h>
 
-#include <GL/gl.h>
-
-#include <GL/glu.h> /* glu extention library */
-
 #include <stdio.h>
 
 #include "eclipse.h"
@@ -307,17 +303,11 @@ void imagebutton_drawtextured ( Button *button, bool highlighted, bool clicked )
 
 #else
 
-
-	glPushAttrib ( GL_ALL_ATTRIB_BITS );
-
 	Gfx2d_SetClipRect ( button->x, button->y, button->width, button->height );
-
 	Gfx2d_SetColor ( 1.0f, 1.0f, 1.0f, 1.0f );
 
-	glEnable ( GL_TEXTURE_2D );
-	
 	UplinkAssert (button);
-	
+
 	Image *image = NULL;
 	if ( clicked && button->image_clicked ) {
 		UplinkAssert (button->image_clicked);
@@ -333,23 +323,9 @@ void imagebutton_drawtextured ( Button *button, bool highlighted, bool clicked )
 	}
 
 	UplinkAssert ( image );
-	
-	glBindTexture ( GL_TEXTURE_2D, 1 );
-	glTexImage2D ( GL_TEXTURE_2D, 0, GL_RGB, image->Width(), image->Height(), 0, GL_RGBA, GL_UNSIGNED_BYTE, image->pixels );
-
-	// Scale the image to fit the button size
-
-	glBegin ( GL_QUADS );
-
-		glTexCoord2f(0.0f, 1.0f);		glVertex2i(button->x, button->y);
-		glTexCoord2f(1.0f, 1.0f);		glVertex2i(button->x + button->width, button->y);
-		glTexCoord2f(1.0f, 0.0f);		glVertex2i(button->x + button->width, button->y + button->height);
-		glTexCoord2f(0.0f, 0.0f);		glVertex2i(button->x, button->y + button->height);
-	glEnd ();
+	image->Draw ( button->x, button->y, button->width, button->height );
 
 	Gfx2d_ClearClipRect ();
-
-	glPopAttrib ();
 
 #endif
 

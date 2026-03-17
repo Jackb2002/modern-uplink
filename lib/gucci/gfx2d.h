@@ -40,6 +40,10 @@ void Gfx2d_SetScreenSize ( int w, int h );
 // Gfx2d_DrawLine.  Maps to glColor4f in Phase 0; SDL_SetRenderDrawColor in Phase 4.
 void Gfx2d_SetColor ( float r, float g, float b, float a = 1.0f );
 
+// Return the last colour set via Gfx2d_SetColor.  Used by GciDrawText (Phase 2)
+// to tint SDL_ttf glyphs with the current draw colour.
+Gfx2dColor Gfx2d_GetCurrentColor ();
+
 // Set the line width for subsequent DrawRect / DrawLine calls.
 // Maps to glLineWidth in Phase 0; SDL_Renderer has no direct equivalent —
 // in Phase 4 this becomes a stored hint used by the geometry renderer.

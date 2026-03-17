@@ -11,7 +11,6 @@
 #include <iostream>
 
 #include <SDL2/SDL.h>
-#include <GL/gl.h>
 #include <stdio.h>
 #include <string.h>
 #include <stdlib.h>
@@ -26,8 +25,8 @@ using namespace std;
 #define GciAbs(num) (((num)>0)?(num):-(num))
 
 
-static SDL_Window   *sdlWindow  = NULL;
-static SDL_GLContext sdlGLCtx   = NULL;
+static SDL_Window   *sdlWindow    = NULL;
+SDL_Renderer        *g_sdlRenderer = NULL;
 static int screenW = 0, screenH = 0;
 
 static unsigned _GciGetAccurateTime ();
@@ -107,34 +106,10 @@ char *GciInitGraphics( const char *caption, int graphics_flags, int screenWidth,
   bool debugging = (graphics_flags & GCI_DEBUGSTART) != 0;
   bool runFullScreen = (graphics_flags & GCI_FULLSCREEN) != 0;
 
-  if (graphics_flags & GCI_DOUBLE) {
-    SDL_GL_SetAttribute(SDL_GL_DOUBLEBUFFER, 1);
-  }
-
   if (screenDepth == -1)
     screenDepth = 32;
 
-  if (graphics_flags & GCI_RGB) {
-    switch(screenDepth) {
-    case 24:
-    case 32:
-      SDL_GL_SetAttribute( SDL_GL_RED_SIZE, 8 );
-      SDL_GL_SetAttribute( SDL_GL_GREEN_SIZE, 8 );
-      SDL_GL_SetAttribute( SDL_GL_BLUE_SIZE, 8 );
-      break;
-
-    case 16:
-    default:
-      SDL_GL_SetAttribute( SDL_GL_RED_SIZE, 5 );
-      SDL_GL_SetAttribute( SDL_GL_GREEN_SIZE, 5 );
-      SDL_GL_SetAttribute( SDL_GL_BLUE_SIZE, 5 );
-	  screenDepth = 16;
-      break;
-    }
-    SDL_GL_SetAttribute( SDL_GL_DEPTH_SIZE, 16 );
-  }
-
-  Uint32 windowFlags = SDL_WINDOW_OPENGL;
+  Uint32 windowFlags = SDL_WINDOW_RESIZABLE;
   if (runFullScreen) windowFlags |= SDL_WINDOW_FULLSCREEN_DESKTOP;
 
   if ( debugging ) printf ( "SDL is now opening a %dx%d window in %d depth ...", screenWidth, screenHeight, screenDepth );
@@ -158,9 +133,9 @@ char *GciInitGraphics( const char *caption, int graphics_flags, int screenWidth,
 	return errorMessage;
   }
 
-  sdlGLCtx = SDL_GL_CreateContext(sdlWindow);
-  if (sdlGLCtx == NULL) {
-    char message[] = "Could not create OpenGL context: %s.";
+  g_sdlRenderer = SDL_CreateRenderer(sdlWindow, -1, SDL_RENDERER_ACCELERATED);
+  if (g_sdlRenderer == NULL) {
+    char message[] = "Could not create SDL renderer: %s.";
     char *errorMessage = NULL;
     const char *sdlErrorMessage = SDL_GetError ();
 	size_t sizeErrorMessage = sizeof ( message ) + strlen ( sdlErrorMessage ) + 1;
@@ -174,11 +149,8 @@ char *GciInitGraphics( const char *caption, int graphics_flags, int screenWidth,
 	return errorMessage;
   }
 
-  // Get the actual drawable size (may differ from window size on macOS due to
-  // menu bar clamping; GLUT handled this automatically, SDL2 does not).
   int drawableW, drawableH;
-  SDL_GL_GetDrawableSize(sdlWindow, &drawableW, &drawableH);
-  glViewport(0, 0, drawableW, drawableH);
+  SDL_GetRendererOutputSize(g_sdlRenderer, &drawableW, &drawableH);
 
   screenW = drawableW;
   screenH = drawableH;
@@ -255,7 +227,7 @@ bool GciLayerDamaged()
 
 void GciSwapBuffers()
 {
-  SDL_GL_SwapWindow(sdlWindow);
+  SDL_RenderPresent(g_sdlRenderer);
   displayDamaged = false;
 }
 
@@ -409,12 +381,7 @@ void GciMainLoop()
 void GciRestoreScreenSize()
 {
   if ( _GciIsInitGraphicsLibrary && SDL_WasInit(SDL_INIT_VIDEO) ) {
-    int value = 0;
-    if ( SDL_GL_GetAttribute(SDL_GL_DOUBLEBUFFER,&value) == 0 )
-		if ( value != 0 && sdlWindow != NULL )
-			SDL_GL_SwapWindow(sdlWindow);
-
-    if (sdlGLCtx) { SDL_GL_DeleteContext(sdlGLCtx); sdlGLCtx = NULL; }
+    if (g_sdlRenderer) { SDL_DestroyRenderer(g_sdlRenderer); g_sdlRenderer = NULL; }
     if (sdlWindow) { SDL_DestroyWindow(sdlWindow); sdlWindow = NULL; }
     SDL_QuitSubSystem(SDL_INIT_VIDEO);
   }
@@ -564,9 +531,6 @@ void GciDeleteScreenModeArrayData(GciScreenModeList *modes) {
 
 void GciSaveScreenshot( const char * file ) {
 
-	unsigned char *pixels;
-	int i;
-
 	int w = screenW;
 	int h = screenH;
 
@@ -580,18 +544,11 @@ void GciSaveScreenshot( const char * file ) {
 	if (temp == NULL)
 		return;
 
-	pixels = (unsigned char *)malloc(3 * w * h);
-	if (pixels == NULL)
-	{
+	if (SDL_RenderReadPixels(g_sdlRenderer, NULL, temp->format->format,
+	                         temp->pixels, temp->pitch) != 0) {
 		SDL_FreeSurface(temp);
 		return;
 	}
-
-	glReadPixels(0, 0, w, h, GL_RGB, GL_UNSIGNED_BYTE, pixels);
-
-	for (i=0; i<h; i++)
-		memcpy(((char *) temp->pixels) + temp->pitch * i, pixels + 3*w * (h-i-1), w*3);
-	free(pixels);
 
 	SDL_SaveBMP(temp, file);
 	SDL_FreeSurface(temp);
