@@ -5,9 +5,7 @@
 
 #include <strstream>
 
-#include <GL/gl.h>
 
-#include <GL/glu.h> /* glu extention library */
 
 #include <string.h>
 
@@ -212,22 +210,13 @@ void UserIDScreenInterface::UserIDButtonDraw ( Button *button, bool highlighted,
 
 	UplinkAssert ( button );
 
-	int screenheight = app->GetOptions ()->GetOptionValue ( "graphics_screenheight" );
-	glScissor ( button->x, screenheight - (button->y + button->height), button->width, button->height );
-	glEnable ( GL_SCISSOR_TEST );
+	Gfx2d_SetClipRect ( button->x, button->y, button->width, button->height );
 
 	// Draw a background colour
 
 	SetColour ( "PasswordBoxBackground" );
 
-	glBegin ( GL_QUADS );
-
-		glVertex2i ( button->x, button->y );
-		glVertex2i ( button->x + button->width - 1, button->y );
-		glVertex2i ( button->x + button->width - 1, button->y + button->height );
-		glVertex2i ( button->x, button->y + button->height );
-
-	glEnd ();
+	Gfx2d_FillRect ( button->x, button->y, button->width - 1, button->height );
 
 	// Draw the text
 
@@ -239,7 +228,7 @@ void UserIDScreenInterface::UserIDButtonDraw ( Button *button, bool highlighted,
 
 	if ( highlighted || clicked ) border_draw ( button );
 
-    glDisable ( GL_SCISSOR_TEST );
+    Gfx2d_ClearClipRect ();
 
 }
 
@@ -248,22 +237,13 @@ void UserIDScreenInterface::CodeButtonDraw ( Button *button, bool highlighted, b
 
 	UplinkAssert (button);
 
-	int screenheight = app->GetOptions ()->GetOptionValue ( "graphics_screenheight" );
-	glScissor ( button->x, screenheight - (button->y + button->height), button->width, button->height );
-	glEnable ( GL_SCISSOR_TEST );
+	Gfx2d_SetClipRect ( button->x, button->y, button->width, button->height );
 
 	// Draw a background colour
 
     SetColour ( "PasswordBoxBackground" );
 
-	glBegin ( GL_QUADS );
-
-		glVertex2i ( button->x, button->y );
-		glVertex2i ( button->x + button->width - 1, button->y );
-		glVertex2i ( button->x + button->width - 1, button->y + button->height );
-		glVertex2i ( button->x, button->y + button->height );
-
-	glEnd ();
+	Gfx2d_FillRect ( button->x, button->y, button->width - 1, button->height );
 
 	// Print the text
 
@@ -283,7 +263,7 @@ void UserIDScreenInterface::CodeButtonDraw ( Button *button, bool highlighted, b
 	if ( highlighted || clicked )
 		border_draw ( button );
 
-    glDisable ( GL_SCISSOR_TEST );
+    Gfx2d_ClearClipRect ();
 
 }
 

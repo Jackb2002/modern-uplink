@@ -79,6 +79,17 @@ public:
 	void SetTYPE			( int newTYPE );
 	void SetCompletion		( char *newA, char *newB, char *newC, char *newD, char *newE );
 
+	// Slot-indexed access (slot 0=A, 1=B, 2=C, 3=D, 4=E).
+	// Prefer these over direct completionA-E access in new code.
+	void        SetCompletionField  ( int slot, const char *value );
+	const char *GetCompletionField  ( int slot ) const;
+
+	// Typed helpers — encode/decode ints without manual sprintf/sscanf.
+	void SetCompletionInt     ( int slot, int value );
+	int  GetCompletionInt     ( int slot ) const;
+	void SetCompletionTwoInts ( int slot, int a, int b );
+	void GetCompletionTwoInts ( int slot, int *a, int *b ) const;
+
 	void SetCreateDate		( Date *date );
 	void SetEmployer		( char *newemployer );
 	void SetContact			( char *newcontact );

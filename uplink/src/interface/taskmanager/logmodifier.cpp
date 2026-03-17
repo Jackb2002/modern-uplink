@@ -4,9 +4,7 @@
 #include <windows.h>
 #endif
 
-#include <GL/gl.h>
 
-#include <GL/glu.h> /*_glu_extention_library_*/
 
 
 #include "vanbakel.h"
@@ -20,6 +18,7 @@
 
 #include "game/game.h"
 #include "game/data/data.h"
+#include "game/data/worldconfig.h"
 
 #include "interface/interface.h"
 #include "interface/taskmanager/taskmanager.h"
@@ -70,14 +69,13 @@ void LogModifier::BorderClick ( Button *button )
 void LogModifier::BackgroundDraw ( Button *button, bool highlighted, bool clicked )
 {
 
-	glBegin ( GL_QUADS );
-		glColor3ub ( 8, 20, 124 );		glVertex2i ( button->x - 1, button->y );
-		glColor3ub ( 8, 20, 0 );		glVertex2i ( button->x + button->width, button->y );
-		glColor3ub ( 8, 20, 124 );		glVertex2i ( button->x + button->width, button->y + button->height );
-		glColor3ub ( 8, 20, 0 );		glVertex2i ( button->x, button->y + button->height );
-	glEnd ();
+	Gfx2d_FillGradientRect ( button->x - 1, button->y, button->width + 1, button->height,
+		/*tl=*/Gfx2dColor{ 8/255.0f, 20/255.0f, 124/255.0f, 1.0f },
+		/*tr=*/Gfx2dColor{ 8/255.0f, 20/255.0f,   0/255.0f, 1.0f },
+		/*br=*/Gfx2dColor{ 8/255.0f, 20/255.0f, 124/255.0f, 1.0f },
+		/*bl=*/Gfx2dColor{ 8/255.0f, 20/255.0f,   0/255.0f, 1.0f } );
 
-	glColor3ub ( 81, 138, 215 );
+	Gfx2d_SetColor ( 81/255.0f, 138/255.0f, 215/255.0f );
 	border_draw ( button );
 	
 }
@@ -109,7 +107,7 @@ void LogModifier::CommitClick ( Button *button )
 	// Set the status up for modifying the log
 
 	thistask->status = LOGMODIFIER_STATUS_MODIFYING;
-	thistask->numticksrequired = TICKSREQUIRED_LOGMODIFIER;
+	thistask->numticksrequired = g_WorldConfig.ticksLogModifier;
 	thistask->progress = 0;
 	
 }
@@ -174,33 +172,15 @@ void LogModifier::ChangeLogType ( int pid )
 void LogModifier::BorderDraw ( Button *button, bool highlighted, bool clicked )
 {
 
-	glBegin ( GL_QUADS );
-
-		if      ( clicked )		glColor4f ( 0.5f, 0.5f, 0.6f, ALPHA );
-		else if ( highlighted ) glColor4f ( 0.2f, 0.2f, 0.5f, ALPHA );
-		else					glColor4f ( 0.2f, 0.2f, 0.4f, ALPHA );
-		glVertex2i ( button->x, button->y );
-
-		if		( clicked )		glColor4f ( 0.7f, 0.7f, 0.6f, ALPHA );
-		else if ( highlighted ) glColor4f ( 0.5f, 0.5f, 0.6f, ALPHA );
-		else					glColor4f ( 0.3f, 0.3f, 0.5f, ALPHA );
-		glVertex2i ( button->x + button->width, button->y );
-
-		if		( clicked )		glColor4f ( 0.5f, 0.5f, 0.6f, ALPHA );
-		else if ( highlighted ) glColor4f ( 0.2f, 0.2f, 0.5f, ALPHA );
-		else					glColor4f ( 0.2f, 0.2f, 0.4f, ALPHA );
-		glVertex2i ( button->x + button->width, button->y + button->height );
-
-		if		( clicked )		glColor4f ( 0.7f, 0.7f, 0.6f, ALPHA );
-		else if ( highlighted ) glColor4f ( 0.5f, 0.5f, 0.6f, ALPHA );
-		else					glColor4f ( 0.3f, 0.3f, 0.5f, ALPHA );
-		glVertex2i ( button->x, button->y + button->height );
-
-	glEnd ();
+	Gfx2d_FillGradientRect ( button->x, button->y, button->width, button->height,
+	    /*tl=*/clicked ? Gfx2dColor{0.5f, 0.5f, 0.6f, ALPHA} : highlighted ? Gfx2dColor{0.2f, 0.2f, 0.5f, ALPHA} : Gfx2dColor{0.2f, 0.2f, 0.4f, ALPHA},
+	    /*tr=*/clicked ? Gfx2dColor{0.7f, 0.7f, 0.6f, ALPHA} : highlighted ? Gfx2dColor{0.5f, 0.5f, 0.6f, ALPHA} : Gfx2dColor{0.3f, 0.3f, 0.5f, ALPHA},
+	    /*br=*/clicked ? Gfx2dColor{0.5f, 0.5f, 0.6f, ALPHA} : highlighted ? Gfx2dColor{0.2f, 0.2f, 0.5f, ALPHA} : Gfx2dColor{0.2f, 0.2f, 0.4f, ALPHA},
+	    /*bl=*/clicked ? Gfx2dColor{0.7f, 0.7f, 0.6f, ALPHA} : highlighted ? Gfx2dColor{0.5f, 0.5f, 0.6f, ALPHA} : Gfx2dColor{0.3f, 0.3f, 0.5f, ALPHA} );
 
 	if ( highlighted || clicked ) {
 
-		glColor4f ( 0.3f, 0.3f, 0.7f, 1.0f );
+		Gfx2d_SetColor ( 0.3f, 0.3f, 0.7f, 1.0f );
 		border_draw ( button );	
 
 	}
@@ -215,26 +195,12 @@ void LogModifier::ProgressDraw ( Button *button, bool highlighted, bool clicked 
 	float scale = (float) button->width / 100.0f;
 	if ( highlighted ) scale *= 2;
 
-	glBegin ( GL_QUADS );
-
-		glColor4f ( 0.0f, 1.5f - scale, scale, 0.6f );
-		glVertex3i ( button->x, button->y, 0 );
-
-		glColor4f ( 0.0f, 1.5f - scale, scale, 0.6f );
-		glVertex3i ( button->x + button->width, button->y, 0 );
-
-		glColor4f ( 0.0f, 1.5f - scale, scale, 0.6f );
-		glVertex3i ( button->x + button->width, button->y + button->height, 0 );
-
-		glColor4f ( 0.0f, 1.5f - scale, scale, 0.6f );
-		glVertex3i ( button->x, button->y + button->height, 0 );
-
-	glEnd ();
+	Gfx2d_FillRect ( button->x, button->y, button->width, button->height );
 
 	int xpos = button->x + 5;
 	int ypos = (button->y + button->height / 2) + 3;
 		
-	glColor4f ( 1.0f, 1.0f, 1.0f, 1.0f );    
+	Gfx2d_SetColor ( 1.0f, 1.0f, 1.0f, 1.0f );    
     GciDrawText ( xpos, ypos, button->caption, HELVETICA_10 );
 
 }
@@ -289,7 +255,7 @@ void LogModifier::SetTarget ( UplinkObject *uo, char *uos, int uoi )
 					if ( version >= 2.0 ) {
 
 						status = LOGMODIFIER_STATUS_CREATING;
-						numticksrequired = TICKSREQUIRED_LOGMODIFIER;
+						numticksrequired = g_WorldConfig.ticksLogModifier;
 						progress = 0;
 
 					}

@@ -3,9 +3,7 @@
 #include <windows.h>
 #endif
 
-#include <GL/gl.h>
 
-#include <GL/glu.h> /*_glu_extention_library_*/
 
 #include <string.h>
 #include <stdio.h>
@@ -83,22 +81,19 @@ void UplinkAgentList::UplinkAgentListDraw ( Button *button, bool highlighted, bo
     //
     // Draw the background
 
-	glBegin ( GL_QUADS );		
-		glColor3ub ( 8, 20, 0 );		glVertex2i ( button->x, button->y + button->height );
-		glColor3ub ( 8, 20, 124 );		glVertex2i ( button->x, button->y );
-		glColor3ub ( 8, 20, 0 );		glVertex2i ( button->x + button->width, button->y );
-		glColor3ub ( 8, 20, 124 );		glVertex2i ( button->x + button->width, button->y + button->height );
-	glEnd ();
+	Gfx2d_FillGradientRect ( button->x, button->y, button->width, button->height,
+	    /*tl=*/Gfx2dColor{8/255.0f, 20/255.0f, 124/255.0f, 1.0f},
+	    /*tr=*/Gfx2dColor{8/255.0f, 20/255.0f, 0/255.0f, 1.0f},
+	    /*br=*/Gfx2dColor{8/255.0f, 20/255.0f, 124/255.0f, 1.0f},
+	    /*bl=*/Gfx2dColor{8/255.0f, 20/255.0f, 0/255.0f, 1.0f} );
 
-	glColor3ub ( 81, 138, 215 );
+	Gfx2d_SetColor ( 81/255.0f, 138/255.0f, 215/255.0f );
 	border_draw ( button );
 
 
 	UplinkAssert (button);
 
-	int screenheight = app->GetOptions ()->GetOptionValue ( "graphics_screenheight" );
-	glScissor ( button->x, screenheight - (button->y + button->height), button->width, button->height );	
-	glEnable ( GL_SCISSOR_TEST );
+	Gfx2d_SetClipRect ( button->x, button->y, button->width, button->height );
 
 
     //
@@ -117,19 +112,19 @@ void UplinkAgentList::UplinkAgentListDraw ( Button *button, bool highlighted, bo
             UplinkAssert (handle);
             UplinkAssert (name);
             
-            glColor3f ( 1.0f, 1.0f, 1.0f );
+            Gfx2d_SetColor ( 1.0f, 1.0f, 1.0f );
             GciDrawText ( button->x + 10, button->y + 15 + i * 20, handle );
         
-            if      ( strcmp ( name, "Unknown" ) == 0 )     glColor3f ( 0.5f, 0.0f, 0.0f );
-            else if ( strcmp ( name, "Encrypted" ) == 0 )   glColor3f ( 0.8f, 0.0f, 0.0f );
-            else                                            glColor3f ( 1.0f, 0.0f, 0.0f );
+            if      ( strcmp ( name, "Unknown" ) == 0 )     Gfx2d_SetColor ( 0.5f, 0.0f, 0.0f );
+            else if ( strcmp ( name, "Encrypted" ) == 0 )   Gfx2d_SetColor ( 0.8f, 0.0f, 0.0f );
+            else                                            Gfx2d_SetColor ( 1.0f, 0.0f, 0.0f );
             GciDrawText ( button->x + 100, button->y + 15 + i * 20, name );
 
         }
 
     }
 
-    glDisable ( GL_SCISSOR_TEST );
+    Gfx2d_ClearClipRect ();
 
 }
 

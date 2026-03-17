@@ -3,9 +3,7 @@
 #include <windows.h>
 #endif
 
-#include <GL/gl.h>
 
-#include <GL/glu.h>
 
 #include <string.h>
 
@@ -98,36 +96,24 @@ void SWInterface::SoftwareDraw ( Button *button, bool highlighted, bool clicked 
 
 	// Draw the button
 
-	glBegin ( GL_QUADS );
-
-		if		( clicked )		SetColour ( "ButtonClickedA" );
-		else if ( highlighted ) SetColour ( "ButtonHighlightedA" );
-		else					SetColour ( "ButtonNormalA" );
-		glVertex2i ( button->x, button->y + button->height );
-
-		if      ( clicked )		SetColour ( "ButtonClickedB" );
-		else if ( highlighted ) SetColour ( "ButtonHighlightedB" );
-		else					SetColour ( "ButtonNormalB" );
-		glVertex2i ( button->x, button->y );
-
-		if		( clicked )		SetColour ( "ButtonClickedA" );
-		else if ( highlighted ) SetColour ( "ButtonHighlightedA" );
-		else					SetColour ( "ButtonNormalA" );
-		glVertex2i ( button->x + button->width, button->y );
-
-		if		( clicked )		SetColour ( "ButtonClickedB" );
-		else if ( highlighted ) SetColour ( "ButtonHighlightedB" );
-		else					SetColour ( "ButtonNormalB" );
-		glVertex2i ( button->x + button->width, button->y + button->height );
-
-	glEnd ();
+	{
+		const char *nameA = clicked ? "ButtonClickedA" : ( highlighted ? "ButtonHighlightedA" : "ButtonNormalA" );
+		const char *nameB = clicked ? "ButtonClickedB" : ( highlighted ? "ButtonHighlightedB" : "ButtonNormalB" );
+		ColourOption *colA = app->GetOptions ()->GetColour ( const_cast<char *>( nameA ) );
+		ColourOption *colB = app->GetOptions ()->GetColour ( const_cast<char *>( nameB ) );
+		Gfx2dColor cA = { colA->r, colA->g, colA->b, 1.0f };
+		Gfx2dColor cB = { colB->r, colB->g, colB->b, 1.0f };
+		// BL=A, TL=B, TR=A, BR=B
+		Gfx2d_FillGradientRect ( button->x, button->y, button->width, button->height,
+			/*tl=*/cB, /*tr=*/cA, /*br=*/cB, /*bl=*/cA );
+	}
 	
 	char softwarename [128];
 	float version;
 	sscanf ( button->caption, "%s v%f", softwarename, &version );
 
-	if ( nhighlighted || clicked )	glColor4f ( 1.0f, 1.0f, 1.0f, 1.0f );
-	else							glColor4f ( 1.0f, 1.0f, 1.0f, ALPHA );    
+	if ( nhighlighted || clicked )	Gfx2d_SetColor ( 1.0f, 1.0f, 1.0f, 1.0f );
+	else							Gfx2d_SetColor ( 1.0f, 1.0f, 1.0f, ALPHA );    
 
 	// Write the software name
 	GciDrawText ( button->x + 5, (button->y + button->height / 2) + 3, softwarename );

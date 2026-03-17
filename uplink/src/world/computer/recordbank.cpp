@@ -201,7 +201,7 @@ LList <Record *> *RecordBank::GetRecords ( char *query )
 
 		fields [i] = condition [i];
 
-		char *oplocation;
+		char *oplocation = NULL;
 
 		if      ( strchr ( condition [i], '=' )	)	oplocation = strchr ( condition [i], '=' );
 		else if ( strchr ( condition [i], '!' )	)	oplocation = strchr ( condition [i], '!' );

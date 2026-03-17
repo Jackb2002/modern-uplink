@@ -11,6 +11,9 @@
 
 #include "game/game.h"
 #include "game/data/data.h"
+#include "game/data/worldconfig.h"
+
+WorldConfig g_WorldConfig;
 
 #include "app/app.h"
 #include "app/globals.h"
@@ -62,7 +65,6 @@
 
 #include "mmgr.h"
 
-
 //////////////////////////////////////////////////////////////////////
 // Construction/Destruction
 //////////////////////////////////////////////////////////////////////
@@ -107,10 +109,10 @@ void WorldGenerator::GenerateValidMapPos ( int &x, int &y )
 
 	UplinkAssert (worldmapmask);
 
-	/********** Start code by François Gagné **********/
+	/********** Start code by Franï¿½ois Gagnï¿½ **********/
 	int retryDiffLoc = 0;
 	DArray <VLocation *> *vls = game->GetWorld ()->locations.ConvertToDArray (); 
-	/********** End code by François Gagné **********/
+	/********** End code by Franï¿½ois Gagnï¿½ **********/
 
 	while ( 1 ) {
 
@@ -122,7 +124,7 @@ void WorldGenerator::GenerateValidMapPos ( int &x, int &y )
 
 		if ( worldmapmask->GetPixelR ( tX, tY ) != 0 ) {
 
-			/********** Start code by François Gagné **********/
+			/********** Start code by Franï¿½ois Gagnï¿½ **********/
 			int found = 0;
 			for ( int i = vls->Size () - 1; i >= 0; i-- ) {
 				if ( vls->ValidIndex ( i ) ) {
@@ -150,7 +152,7 @@ void WorldGenerator::GenerateValidMapPos ( int &x, int &y )
 	}
  
 	delete vls;
-	/********** End code by François Gagné **********/
+	/********** End code by Franï¿½ois Gagnï¿½ **********/
 }
 
 void WorldGenerator::GenerateRandomWorld ()
@@ -160,27 +162,27 @@ void WorldGenerator::GenerateRandomWorld ()
 
 	// Generate some companies
 
-	for ( i = 0; i < NUM_STARTING_COMPANIES; ++i )
+	for ( i = 0; i < g_WorldConfig.numCompanies; ++i )
 		GenerateCompany ();
 
 	// Generate some banks
 
-	for ( i = 0; i < NUM_STARTING_BANKS; ++i )
+	for ( i = 0; i < g_WorldConfig.numBanks; ++i )
 		GenerateCompany_Bank ();
 
 	// Generate some people
 
-	for ( i = 0; i < NUM_STARTING_PEOPLE; ++i )
+	for ( i = 0; i < g_WorldConfig.numPeople; ++i )
 		GeneratePerson ();
 
 	// Generate some agents
 
-	for ( i = 0; i < NUM_STARTING_AGENTS; ++i )
+	for ( i = 0; i < g_WorldConfig.numAgents; ++i )
 		GenerateAgent ();
 
 	// Generate some missions
 
-	for ( i = 0; i < NUM_STARTING_MISSIONS; ++i )
+	for ( i = 0; i < g_WorldConfig.numMissions; ++i )
 		MissionGenerator::GenerateMission ();
 
 
@@ -280,9 +282,9 @@ Player *WorldGenerator::GeneratePlayer ( char *handle )
 	player->SetHandle					( handle );
  	player->SetLocalHost				( IP_LOCALHOST );
 	player->SetIsTargetable				( false );
-	player->rating.SetUplinkRating		( PLAYER_START_UPLINKRATING );
-	player->rating.SetNeuromancerRating ( PLAYER_START_NEUROMANCERRATING );
-	player->rating.SetCreditRating      ( PLAYER_START_CREDITRATING );
+	player->rating.SetUplinkRating		( g_WorldConfig.playerStartUplinkRating );
+	player->rating.SetNeuromancerRating ( g_WorldConfig.playerStartNeuromancer );
+	player->rating.SetCreditRating      ( g_WorldConfig.playerStartCreditRating );
 	player->SetCurrentAccount           ( 0 );
 
 	player->gateway.GiveStartingHardware	();
@@ -645,7 +647,7 @@ void WorldGenerator::GenerateUplinkPublicAccessServer ()
 	Computer *comp = game->GetWorld ()->GetComputer ( computername );
 	UplinkAssert (comp);
 	comp->SetIsTargetable ( false );
-    comp->SetTraceSpeed ( TRACESPEED_UPLINK_PUBLICACCESSSERVER );
+    comp->SetTraceSpeed ( g_WorldConfig.traceUplinkPublicAccess );
 
     //delete compName;
 
@@ -687,7 +689,7 @@ void WorldGenerator::GenerateUplinkPublicAccessServer ()
 	body2 << "Your Uplink membership package includes : \n\n"
 			 "- A Gateway computer at a secure location.  You will connect to this machine from your home "
 			 "computer when you are working for Uplink.  You can have it upgraded at a later stage if necessary.\n\n"
-			 "- A low interest loan of " << PLAYER_START_BALANCE << " credits with Uplink International Bank, "
+			 "- A low interest loan of " << g_WorldConfig.playerStartBalance << " credits with Uplink International Bank, "
 			 "to get you started.\n\n"
 			 "- Access to our Bulletin Board system - the usual place for Uplink Agents to find work.\n\n"
 			 "- You will be officially rated as an Uplink Agent, and we will monitor your progress.  As your "
@@ -748,7 +750,7 @@ void WorldGenerator::GenerateUplinkPublicAccessServer ()
 			  "to the rest of the world.\n\n"
 			  "Should any of your actions be traced back to your Gateway, Uplink Corporation will disavow any "
 			  "knowledge of your actions and will destroy your account.  Your Gateway machine will also be destroyed.\n\n"
-			  "Rental of your Gateway computer will cost " << COST_UPLINK_PERMONTH << " credits a month." << '\x0';
+			  "Rental of your Gateway computer will cost " << g_WorldConfig.costUplinkPerMonth << " credits a month." << '\x0';
 	dlg5->AddWidget ( "caption1", WIDGET_CAPTION, 100, 130, 380, 270, body3.str (), "" );
 	body3.rdbuf()->freeze( 0 );
 	//delete [] body3.str ();
@@ -812,7 +814,7 @@ void WorldGenerator::GenerateUplinkInternalServicesSystem ()
 	Computer *comp = game->GetWorld ()->GetComputer ( NAME_UPLINKINTERNALSERVICES );
 	UplinkAssert (comp);
 
-	comp->SetTraceSpeed ( TRACESPEED_UPLINK_INTERNALSERVICESMACHINE );
+	comp->SetTraceSpeed ( g_WorldConfig.traceUplinkInternalServices );
 	comp->SetTraceAction ( COMPUTER_TRACEACTION_DISCONNECT |
             			   COMPUTER_TRACEACTION_LEGAL );
 	comp->security.AddSystem ( SECURITY_TYPE_PROXY, 5 );
@@ -826,7 +828,7 @@ void WorldGenerator::GenerateUplinkInternalServicesSystem ()
 	uid->SetMainTitle ( "Uplink" );
 	uid->SetSubTitle ( "Internal Services System" );
 	uid->SetNextPage ( 1 );
-	uid->SetDifficulty ( HACKDIFFICULTY_UPLINK_INTERNALSERVICESMACHINE );
+	uid->SetDifficulty ( g_WorldConfig.hackUplinkInternalServices );
 	comp->AddComputerScreen ( uid, 0 );
 
 	// Screen 1			( Main menu )
@@ -937,7 +939,7 @@ void WorldGenerator::GenerateUplinkInternalServicesSystem ()
 	CypherScreen *cs13 = new CypherScreen ();
 	cs13->SetMainTitle ( "Uplink" );
 	cs13->SetSubTitle ( "Enter Elliptic-Curve encryption cypher" );
-	cs13->SetDifficulty ( HACKDIFFICULTY_UPLINK_INTERNALSERVICESMACHINE );
+	cs13->SetDifficulty ( g_WorldConfig.hackUplinkInternalServices );
 	cs13->SetNextPage ( 2 );
 	comp->AddComputerScreen ( cs13, 13 );
 
@@ -1448,7 +1450,7 @@ void WorldGenerator::GenerateUplinkTestMachine ()
 	UplinkAssert ( comp );
 	comp->SetIsTargetable ( false );
 
-	comp->SetTraceSpeed ( TRACESPEED_UPLINK_TESTMACHINE );
+	comp->SetTraceSpeed ( g_WorldConfig.traceUplinkTestMachine );
 	comp->SetTraceAction ( COMPUTER_TRACEACTION_DISCONNECT );
 	comp->security.AddSystem ( SECURITY_TYPE_MONITOR, 1 );
 	comp->databank.SetSize ( 20 );
@@ -1499,7 +1501,7 @@ void WorldGenerator::GenerateUplinkTestMachine ()
 	UserIDScreen *uid = new UserIDScreen ();
 	uid->SetMainTitle ( "Uplink" );
 	uid->SetSubTitle ( "Test machine" );
-	uid->SetDifficulty ( HACKDIFFICULTY_UPLINK_TESTMACHINE );
+	uid->SetDifficulty ( g_WorldConfig.hackUplinkTestMachine );
 	uid->SetNextPage ( 2 );
 	comp->AddComputerScreen ( uid, 1 );
 
@@ -1599,7 +1601,7 @@ void WorldGenerator::GenerateGlobalCriminalDatabase ()
 	comp->SetName ( "Global Criminal Database" );
 	comp->SetCompanyName ( "Government" );
 	comp->SetIP ( IP_GLOBALCRIMINALDATABASE );
-	comp->SetTraceSpeed ( TRACESPEED_GLOBALCRIMINALDATABASE );
+	comp->SetTraceSpeed ( g_WorldConfig.traceGlobalCriminalDatabase );
 	comp->SetTraceAction ( COMPUTER_TRACEACTION_DISCONNECT |
 						   COMPUTER_TRACEACTION_LEGAL );
 	comp->SetIsTargetable ( false );
@@ -1639,7 +1641,7 @@ void WorldGenerator::GenerateGlobalCriminalDatabase ()
 	UserIDScreen *uid = new UserIDScreen ();
 	uid->SetMainTitle ( "Global Criminal Database" );
 	uid->SetSubTitle ( "Log in" );
-	uid->SetDifficulty ( HACKDIFFICULTY_GLOBALCRIMINALDATABASE );
+	uid->SetDifficulty ( g_WorldConfig.hackGlobalCriminalDatabase );
 	uid->SetNextPage ( 1 );
 	comp->AddComputerScreen ( uid, 2 );
 
@@ -1648,7 +1650,7 @@ void WorldGenerator::GenerateGlobalCriminalDatabase ()
 	CypherScreen *cs = new CypherScreen ();
 	cs->SetMainTitle ( "Global Criminal Database" );
 	cs->SetSubTitle ( "Enter elliptic-curve encryption cypher" );
-	cs->SetDifficulty ( HACKDIFFICULTY_GLOBALCRIMINALDATABASE );
+	cs->SetDifficulty ( g_WorldConfig.hackGlobalCriminalDatabase );
 	cs->SetNextPage ( 1 );
 	comp->AddComputerScreen ( cs, 3 );
 
@@ -1759,7 +1761,7 @@ void WorldGenerator::GenerateInternationalSocialSecurityDatabase ()
 	comp->SetName ( "International Social Security Database" );
 	comp->SetCompanyName ( "Government" );
 	comp->SetIP ( IP_SOCIALSECURITYDATABASE );
-	comp->SetTraceSpeed ( TRACESPEED_INTERNATIONALSOCIALSECURITYDATABASE );
+	comp->SetTraceSpeed ( g_WorldConfig.traceSocialSecurityDatabase );
 	comp->SetTraceAction ( COMPUTER_TRACEACTION_DISCONNECT |
 						   COMPUTER_TRACEACTION_FINE );
 	comp->SetIsTargetable ( false );
@@ -1788,7 +1790,7 @@ void WorldGenerator::GenerateInternationalSocialSecurityDatabase ()
 	UserIDScreen *uid = new UserIDScreen ();
 	uid->SetMainTitle ( "Social Security Database" );
 	uid->SetSubTitle ( "Log in" );
-	uid->SetDifficulty ( HACKDIFFICULTY_INTERNATIONALSOCIALSECURITYDATABASE );
+	uid->SetDifficulty ( g_WorldConfig.hackSocialSecurityDatabase );
 	uid->SetNextPage ( 2 );
 	comp->AddComputerScreen ( uid, 1 );
 
@@ -1891,7 +1893,7 @@ void WorldGenerator::GenerateCentralMedicalDatabase ()
 	comp->SetName ( "Central Medical Database" );
 	comp->SetCompanyName ( "Government" );
 	comp->SetIP ( IP_CENTRALMEDICALDATABASE );
-	comp->SetTraceSpeed ( TRACESPEED_CENTRALMEDICALDATABASE );
+	comp->SetTraceSpeed ( g_WorldConfig.traceCentralMedicalDatabase );
 	comp->SetTraceAction ( COMPUTER_TRACEACTION_DISCONNECT |
 						   COMPUTER_TRACEACTION_WARNINGMAIL );
 	comp->SetIsTargetable ( false );
@@ -1914,7 +1916,7 @@ void WorldGenerator::GenerateCentralMedicalDatabase ()
 	UserIDScreen *uid = new UserIDScreen ();
 	uid->SetMainTitle ( "Central Medical Database" );
 	uid->SetSubTitle ( "Log in" );
-	uid->SetDifficulty ( HACKDIFFICULTY_CENTRALMEDICALDATABASE );
+	uid->SetDifficulty ( g_WorldConfig.hackCentralMedicalDatabase );
 	uid->SetNextPage ( 2 );
 	comp->AddComputerScreen ( uid, 1 );
 
@@ -1976,7 +1978,7 @@ void WorldGenerator::GenerateInternationalAcademicDatabase ()
 	comp->SetName ( "International Academic Database" );
 	comp->SetCompanyName ( "Government" );
 	comp->SetIP ( IP_ACADEMICDATABASE );
-	comp->SetTraceSpeed ( TRACESPEED_INTERNATIONALACADEMICDATABASE );
+	comp->SetTraceSpeed ( g_WorldConfig.traceAcademicDatabase );
 	comp->SetTraceAction ( COMPUTER_TRACEACTION_DISCONNECT |
 						   COMPUTER_TRACEACTION_WARNINGMAIL );
 	comp->SetIsTargetable ( false );
@@ -2004,7 +2006,7 @@ void WorldGenerator::GenerateInternationalAcademicDatabase ()
 	UserIDScreen *uid = new UserIDScreen ();
 	uid->SetMainTitle ( "International Academic Database" );
 	uid->SetSubTitle ( "Log in" );
-	uid->SetDifficulty ( HACKDIFFICULTY_INTERNATIONALACADEMICDATABASE );
+	uid->SetDifficulty ( g_WorldConfig.hackAcademicDatabase );
 	uid->SetNextPage ( 2 );
 	comp->AddComputerScreen ( uid, 1 );
 
@@ -2105,7 +2107,7 @@ void WorldGenerator::GenerateInterNIC ()
 	comp->SetName ( "InterNIC" );
 	comp->SetCompanyName ( "Government" );
 	comp->SetIP ( IP_INTERNIC );
-	comp->SetTraceSpeed ( TRACESPEED_INTERNIC );
+	comp->SetTraceSpeed ( g_WorldConfig.traceInterNIC );
 	comp->SetTraceAction ( COMPUTER_TRACEACTION_DISCONNECT |
 						   COMPUTER_TRACEACTION_WARNINGMAIL );
 	comp->SetIsTargetable ( false );
@@ -2149,7 +2151,7 @@ void WorldGenerator::GenerateInterNIC ()
 	ps3->SetSubTitle ( "Password authorisation required" );
 	ps3->SetNextPage ( 4 );
 	ps3->SetPassword ( NameGenerator::GeneratePassword () );
-	ps3->SetDifficulty ( HACKDIFFICULTY_INTERNIC );
+	ps3->SetDifficulty ( g_WorldConfig.hackInterNIC );
 	comp->AddComputerScreen ( ps3, 3 );
 
 	// Screen 4						-			Admin menu
@@ -2189,7 +2191,7 @@ void WorldGenerator::GenerateStockMarket ()
 	comp->SetName ( "International Stock Market System" );
 	comp->SetCompanyName ( "Government" );
 	comp->SetIP ( IP_STOCKMARKETSYSTEM );
-	comp->SetTraceSpeed ( TRACESPEED_STOCKMARKET );
+	comp->SetTraceSpeed ( g_WorldConfig.traceStockMarket );
 	comp->SetTraceAction ( COMPUTER_TRACEACTION_DISCONNECT |
 						   COMPUTER_TRACEACTION_LEGAL );
 	comp->SetIsTargetable ( false );
@@ -2274,7 +2276,7 @@ void WorldGenerator::GenerateStockMarket ()
 	UserIDScreen *uid4 = new UserIDScreen ();
 	uid4->SetMainTitle ( comp->name );
 	uid4->SetSubTitle ( "Enter username and password" );
-	uid4->SetDifficulty ( HACKDIFFICULTY_STOCKMARKET );
+	uid4->SetDifficulty ( g_WorldConfig.hackStockMarket );
 	uid4->SetNextPage ( 5 );
 	comp->AddComputerScreen ( uid4, 4 );
 
@@ -2376,7 +2378,7 @@ void WorldGenerator::GenerateProtoVision ()
 	comp->SetName ( "Protovision Game Server" );
 	comp->SetCompanyName ( "Protovision" );
 	comp->SetIP ( IP_PROTOVISION );
-	comp->SetTraceSpeed ( TRACESPEED_PROTOVISION );
+	comp->SetTraceSpeed ( g_WorldConfig.traceProtovision );
 	comp->SetTraceAction ( COMPUTER_TRACEACTION_DISCONNECT |
 						   COMPUTER_TRACEACTION_LEGAL );
 	comp->SetIsTargetable ( false );
@@ -2387,7 +2389,7 @@ void WorldGenerator::GenerateProtoVision ()
 	PasswordScreen *ps0 = new PasswordScreen ();
 	ps0->SetMainTitle ( "Protovision" );
 	ps0->SetSubTitle ( "Game Server" );
-	ps0->SetDifficulty ( HACKDIFFICULTY_PROTOVISION );
+	ps0->SetDifficulty ( g_WorldConfig.hackProtovision );
 	ps0->SetPassword ( "joshua" );
 	ps0->SetNextPage ( 1 );
 	comp->AddComputerScreen ( ps0 );
@@ -2596,7 +2598,7 @@ void WorldGenerator::GenerateIntroversion ()
     ps1->SetMainTitle ( "Introversion Software" );
     ps1->SetSubTitle ( "Enter password" );
     ps1->SetPassword ( NameGenerator::GenerateComplexPassword () );
-    ps1->SetDifficulty ( HACKDIFFICULTY_UPLINK_TESTMACHINE );
+    ps1->SetDifficulty ( g_WorldConfig.hackUplinkTestMachine );
     ps1->SetNextPage ( 2 );
     comp->AddComputerScreen ( ps1, 1 );
 
@@ -2794,9 +2796,9 @@ Company *WorldGenerator::GenerateCompany ()
 	char companyname [SIZE_COMPANY_NAME];
 	UplinkStrncpy ( companyname, NameGenerator::GenerateCompanyName (), sizeof ( companyname ) );
 
-	int size      = (int) NumberGenerator::RandomNormalNumber ( COMPANYSIZE_AVERAGE,      COMPANYSIZE_RANGE );
-	int growth    = (int) NumberGenerator::RandomNormalNumber ( COMPANYGROWTH_AVERAGE,    COMPANYGROWTH_RANGE );
-	int alignment = (int) NumberGenerator::RandomNormalNumber ( COMPANYALIGNMENT_AVERAGE, COMPANYALIGNMENT_RANGE );
+	int size      = (int) NumberGenerator::RandomNormalNumber ( g_WorldConfig.companySizeAverage,      g_WorldConfig.companySizeRange );
+	int growth    = (int) NumberGenerator::RandomNormalNumber ( g_WorldConfig.companyGrowthAverage,    g_WorldConfig.companyGrowthRange );
+	int alignment = (int) NumberGenerator::RandomNormalNumber ( g_WorldConfig.companyAlignmentAverage, g_WorldConfig.companyAlignmentRange );
 
 	Company *company = GenerateCompany ( companyname, size, COMPANYTYPE_COMMERCIAL, growth, alignment );
 
@@ -2889,8 +2891,8 @@ Computer *WorldGenerator::GeneratePublicAccessServer ( char *companyname )
 	comp->SetTYPE ( COMPUTER_TYPE_PUBLICACCESSSERVER );
 	comp->SetName ( computername );
 	comp->SetCompanyName ( companyname );
-	comp->SetTraceSpeed ( (int) NumberGenerator::RandomNormalNumber ( TRACESPEED_PUBLICACCESSSERVER,
-	                                                                  (float) ( TRACESPEED_PUBLICACCESSSERVER * TRACESPEED_VARIANCE ) ) );
+	comp->SetTraceSpeed ( (int) NumberGenerator::RandomNormalNumber ( g_WorldConfig.tracePublicAccessServer,
+	                                                                  (float) ( g_WorldConfig.tracePublicAccessServer * g_WorldConfig.traceVariance ) ) );
 	comp->SetIP ( vl->ip );
 
 	MessageScreen *ms = new MessageScreen ();
@@ -2939,39 +2941,39 @@ Computer *WorldGenerator::GenerateInternalServicesMachine ( char *companyname )
 	comp->SetTYPE ( COMPUTER_TYPE_INTERNALSERVICESMACHINE );
 	comp->SetName ( computername );
 	comp->SetCompanyName ( companyname );
-	comp->SetTraceSpeed ( (int) NumberGenerator::RandomNormalNumber ( TRACESPEED_INTERNALSERVICESMACHINE,
-	                                                                  (float) ( TRACESPEED_INTERNALSERVICESMACHINE * TRACESPEED_VARIANCE ) ) );
+	comp->SetTraceSpeed ( (int) NumberGenerator::RandomNormalNumber ( g_WorldConfig.traceInternalServicesMachine,
+	                                                                  (float) ( g_WorldConfig.traceInternalServicesMachine * g_WorldConfig.traceVariance ) ) );
 	comp->SetIP ( vl->ip );
 
     //delete computername;
 
-    if ( company->size > MINCOMPANYSIZE_MONITOR ) {
-        int monitorstrength = (company->size - MINCOMPANYSIZE_MONITOR) / 3;
+    if ( company->size > g_WorldConfig.minCompanySizeMonitor ) {
+        int monitorstrength = (company->size - g_WorldConfig.minCompanySizeMonitor) / 3;
         if ( monitorstrength > 5 ) monitorstrength = 5;
         if ( monitorstrength < 1 ) monitorstrength = 1;
         comp->security.AddSystem ( SECURITY_TYPE_MONITOR, monitorstrength );
     }
 
-    if ( company->size > MINCOMPANYSIZE_PROXY ) {
-        int proxystrength = (company->size - MINCOMPANYSIZE_PROXY) / 3;
+    if ( company->size > g_WorldConfig.minCompanySizeProxy ) {
+        int proxystrength = (company->size - g_WorldConfig.minCompanySizeProxy) / 3;
         if ( proxystrength > 5 ) proxystrength = 5;
         if ( proxystrength < 1 ) proxystrength = 1;
         comp->security.AddSystem ( SECURITY_TYPE_PROXY, proxystrength );
     }
 
-    if ( company->size > MINCOMPANYSIZE_FIREWALL ) {
-        int firewallstrength = (company->size - MINCOMPANYSIZE_FIREWALL) / 3;
+    if ( company->size > g_WorldConfig.minCompanySizeFirewall ) {
+        int firewallstrength = (company->size - g_WorldConfig.minCompanySizeFirewall) / 3;
         if ( firewallstrength > 5 ) firewallstrength = 5;
         if ( firewallstrength < 1 ) firewallstrength = 1;
         comp->security.AddSystem ( SECURITY_TYPE_FIREWALL, firewallstrength );
     }
 
 
-    if ( company->size < MAXCOMPANYSIZE_WARNINGMAIL )
+    if ( company->size < g_WorldConfig.maxCompanySizeWarningMail )
         comp->SetTraceAction ( COMPUTER_TRACEACTION_DISCONNECT |
                                COMPUTER_TRACEACTION_WARNINGMAIL );
 
-    else if ( company->size < MAXCOMPANYSIZE_FINE )
+    else if ( company->size < g_WorldConfig.maxCompanySizeFineable )
         comp->SetTraceAction ( COMPUTER_TRACEACTION_DISCONNECT |
                                COMPUTER_TRACEACTION_FINE );
 
@@ -2990,8 +2992,8 @@ Computer *WorldGenerator::GenerateInternalServicesMachine ( char *companyname )
 	UserIDScreen *uid = new UserIDScreen ();
 	uid->SetMainTitle ( companyname );
 	uid->SetSubTitle ( "Log in" );
-	uid->SetDifficulty ( (int) NumberGenerator::RandomNormalNumber ( HACKDIFFICULTY_INTERNALSERVICESMACHINE,
-	                                                                 (float) ( HACKDIFFICULTY_INTERNALSERVICESMACHINE * HACKDIFFICULTY_VARIANCE ) ) );
+	uid->SetDifficulty ( (int) NumberGenerator::RandomNormalNumber ( g_WorldConfig.hackInternalServicesMachine,
+	                                                                 (float) ( g_WorldConfig.hackInternalServicesMachine * g_WorldConfig.hackVariance ) ) );
 	uid->SetNextPage ( 1 );
 	comp->AddComputerScreen ( uid, 0 );
 
@@ -3127,8 +3129,8 @@ Computer *WorldGenerator::GenerateCentralMainframe ( char *companyname )
 	comp->SetName ( computername );
 	comp->SetCompanyName ( companyname );
 	comp->SetIsExternallyOpen ( false );
-	comp->SetTraceSpeed ( (int) NumberGenerator::RandomNormalNumber ( TRACESPEED_CENTRALMAINFRAME,
-	                                                                  (float) ( TRACESPEED_CENTRALMAINFRAME * TRACESPEED_VARIANCE ) ) );
+	comp->SetTraceSpeed ( (int) NumberGenerator::RandomNormalNumber ( g_WorldConfig.traceCentralMainframe,
+	                                                                  (float) ( g_WorldConfig.traceCentralMainframe * g_WorldConfig.traceVariance ) ) );
 	comp->SetTraceAction ( COMPUTER_TRACEACTION_DISCONNECT |
 						   COMPUTER_TRACEACTION_LEGAL );
 
@@ -3136,17 +3138,17 @@ Computer *WorldGenerator::GenerateCentralMainframe ( char *companyname )
 
     //delete computername;
 
-    int monitorstrength = (company->size - MINCOMPANYSIZE_MONITOR) / 3;
+    int monitorstrength = (company->size - g_WorldConfig.minCompanySizeMonitor) / 3;
     if ( monitorstrength > 5 ) monitorstrength = 5;
     if ( monitorstrength < 1 ) monitorstrength = 1;
     comp->security.AddSystem ( SECURITY_TYPE_MONITOR, monitorstrength );
 
-    int proxystrength = (company->size - MINCOMPANYSIZE_PROXY) / 3;
+    int proxystrength = (company->size - g_WorldConfig.minCompanySizeProxy) / 3;
     if ( proxystrength > 5 ) proxystrength = 5;
     if ( proxystrength < 1 ) proxystrength = 1;
     comp->security.AddSystem ( SECURITY_TYPE_PROXY, proxystrength );
 
-    int firewallstrength = (company->size - MINCOMPANYSIZE_FIREWALL) / 3;
+    int firewallstrength = (company->size - g_WorldConfig.minCompanySizeFirewall) / 3;
     if ( firewallstrength > 5 ) firewallstrength = 5;
     if ( firewallstrength < 1 ) firewallstrength = 1;
     comp->security.AddSystem ( SECURITY_TYPE_FIREWALL, firewallstrength );
@@ -3170,8 +3172,8 @@ Computer *WorldGenerator::GenerateCentralMainframe ( char *companyname )
 	UserIDScreen *uid = new UserIDScreen ();
 	uid->SetMainTitle ( companyname );
 	uid->SetSubTitle ( "Log in" );
-	uid->SetDifficulty ( (int) NumberGenerator::RandomNormalNumber ( HACKDIFFICULTY_CENTRALMAINFRAME,
-	                                                                 (float) ( HACKDIFFICULTY_CENTRALMAINFRAME * HACKDIFFICULTY_VARIANCE ) ) );
+	uid->SetDifficulty ( (int) NumberGenerator::RandomNormalNumber ( g_WorldConfig.hackCentralMainframe,
+	                                                                 (float) ( g_WorldConfig.hackCentralMainframe * g_WorldConfig.hackVariance ) ) );
 	uid->SetNextPage ( 0 );
 	comp->AddComputerScreen ( uid, 1 );
 
@@ -3280,7 +3282,7 @@ Computer *WorldGenerator::GeneratePublicBankServer ( char *companyname )
 	comp->SetTYPE ( COMPUTER_TYPE_PUBLICBANKSERVER );
 	comp->SetName ( computername );
 	comp->SetCompanyName ( companyname );
-	comp->SetTraceSpeed ( TRACESPEED_PUBLICBANKSERVER );
+	comp->SetTraceSpeed ( g_WorldConfig.tracePublicBankServer );
 	comp->SetTraceAction ( COMPUTER_TRACEACTION_DISCONNECT |
 						   COMPUTER_TRACEACTION_LEGAL );
 	comp->security.AddSystem ( SECURITY_TYPE_PROXY, 5 );
@@ -3315,7 +3317,7 @@ Computer *WorldGenerator::GeneratePublicBankServer ( char *companyname )
 	s2->SetMainTitle ( companyname );
 	s2->SetSubTitle ( "Log in" );
 	s2->SetNextPage ( 3 );
-	s2->SetDifficulty ( HACKDIFFICULTY_PUBLICBANKSERVER );
+	s2->SetDifficulty ( g_WorldConfig.hackPublicBankServer );
 	comp->AddComputerScreen ( s2, 2 );
 
 	// Screen 3										(Manage existing account)
@@ -3446,7 +3448,7 @@ Computer *WorldGenerator::GeneratePublicBankServer ( char *companyname )
 	ps13->SetMainTitle ( companyname );
 	ps13->SetSubTitle ( "Access code required" );
 	ps13->SetPassword ( NameGenerator::GenerateComplexPassword () );
-	ps13->SetDifficulty ( HACKDIFFICULTY_PUBLICBANKSERVER_ADMIN );
+	ps13->SetDifficulty ( g_WorldConfig.hackPublicBankServerAdmin );
 	ps13->SetNextPage ( 6 );
 	comp->AddComputerScreen ( ps13, 13 );
 
@@ -3464,7 +3466,7 @@ Computer *WorldGenerator::GeneratePublicBankServer ( char *companyname )
 	CypherScreen *cs = new CypherScreen ();
 	cs->SetMainTitle ( companyname );
 	cs->SetSubTitle ( "Enter Elliptic-Curve encryption cypher" );
-	cs->SetDifficulty ( HACKDIFFICULTY_PUBLICBANKSERVER_ADMIN );
+	cs->SetDifficulty ( g_WorldConfig.hackPublicBankServerAdmin );
 	cs->SetNextPage ( 6 );
 	comp->AddComputerScreen ( cs, 15 );
 
@@ -3758,7 +3760,7 @@ Agent *WorldGenerator::GenerateAgent ()
 	person->SetLocalHost ( comp->ip );
 	person->SetRemoteHost ( comp->ip );
     person->SetPhoneNumber ( phone->ip );
-	person->rating.SetUplinkRating ( (int) NumberGenerator::RandomNormalNumber ( AGENT_UPLINKRATINGAVERAGE, AGENT_UPLINKRATINGVARIANCE ) );
+	person->rating.SetUplinkRating ( (int) NumberGenerator::RandomNormalNumber ( g_WorldConfig.agentRatingAverage, g_WorldConfig.agentRatingVariance ) );
 
 
 	game->GetWorld ()->CreatePerson ( person );

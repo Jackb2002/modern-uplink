@@ -9,9 +9,6 @@
 #include <windows.h>
 #endif
 
-#include <GL/gl.h>
-#include <GL/glu.h> /* GLU extention library */
-
 #include <stdio.h>
 #include <assert.h>
 
@@ -19,6 +16,7 @@
 #include "interface.h"
 #include "vanbakel.h"
 #include "gucci.h"
+#include "gfx2d.h"
 
 #include "mmgr.h"
 
@@ -33,34 +31,26 @@ void Svb_button_draw ( Button *button, bool highlighted, bool clicked )
 
 	assert ( button );
 
+	// Diagonal gradient: TL/BR = dark, TR/BL = light  (all alpha 0.6)
+	Gfx2dColor dark, light;
+	if ( clicked ) {
+		dark  = { 0.5f, 0.5f, 1.0f, 0.6f };
+		light = { 0.7f, 0.7f, 1.0f, 0.6f };
+	} else if ( highlighted ) {
+		dark  = { 0.2f, 0.2f, 0.9f, 0.6f };
+		light = { 0.5f, 0.5f, 1.0f, 0.6f };
+	} else {
+		dark  = { 0.0f, 0.0f, 0.4f, 0.6f };
+		light = { 0.0f, 0.0f, 0.7f, 0.6f };
+	}
+
+	Gfx2d_FillGradientRect ( button->x, button->y, button->width, button->height,
+	                         dark, light, dark, light );
+
 	int xpos = button->x + 2;
 	int ypos = (button->y + button->height / 2) + 1;
-		
-	glBegin ( GL_QUADS );
 
-		if ( clicked ) glColor4f ( 0.5f, 0.5f, 1.0f, 0.6f );
-		else if ( highlighted ) glColor4f ( 0.2f, 0.2f, 0.9f, 0.6f );
-		else glColor4f ( 0.0f, 0.0f, 0.4f, 0.6f );
-		glVertex3i ( button->x, button->y, 0 );
-
-		if ( clicked ) glColor4f ( 0.7f, 0.7f, 1.0f, 0.6f );
-		else if ( highlighted ) glColor4f ( 0.5f, 0.5f, 1.0f, 0.6f );
-		else glColor4f ( 0.0f, 0.0f, 0.7f, 0.6f );
-		glVertex3i ( button->x + button->width, button->y, 0 );
-
-		if ( clicked ) glColor4f ( 0.5f, 0.5f, 1.0f, 0.6f );
-		else if ( highlighted ) glColor4f ( 0.2f, 0.2f, 0.9f, 0.6f );
-		else glColor4f ( 0.0f, 0.0f, 0.4f, 0.6f );
-		glVertex3i ( button->x + button->width, button->y + button->height, 0 );
-
-		if ( clicked ) glColor4f ( 0.7f, 0.7f, 1.0f, 0.6f );
-		else if ( highlighted ) glColor4f ( 0.5f, 0.5f, 1.0f, 0.6f );
-		else glColor4f ( 0.0f, 0.0f, 0.7f, 0.6f );
-		glVertex3i ( button->x, button->y + button->height, 0 );
-
-	glEnd ();
-
-	glColor4f ( 1.0f, 1.0f, 1.0f, 0.8f );
+	Gfx2d_SetColor ( 1.0f, 1.0f, 1.0f, 0.8f );
     GciDrawText ( xpos, ypos, button->caption, HELVETICA_10 );
 
 }
@@ -70,21 +60,14 @@ void Svb_textbutton_draw ( Button *button, bool highlighted, bool clicked )
 
 	assert ( button );
 
-	// Clear the background
-	
-	glColor4f ( 0.0f, 0.0f, 0.0f, 1.0f );
-		glVertex2i ( button->x,	button->y);
-		glVertex2i ( button->x + button->width, button->y );
-		glVertex2i ( button->x + button->width, button->y + button->height );
-		glVertex2i ( button->x, button->y + button->height );
-	glEnd ();
-
-	// Draw the text
+	// Draw black background
+	Gfx2d_SetColor ( 0.0f, 0.0f, 0.0f, 1.0f );
+	Gfx2d_FillRect ( button->x, button->y, button->width, button->height );
 
 	int xpos = button->x + 2;
 	int ypos = (button->y + button->height / 2) + 1;
 
-	glColor4f ( 1.0f, 1.0f, 1.0f, 0.8f );    
+	Gfx2d_SetColor ( 1.0f, 1.0f, 1.0f, 0.8f );
     GciDrawText ( xpos, ypos, button->caption, HELVETICA_10 );
 
 }
@@ -96,38 +79,26 @@ void Svb_column_draw ( Button *button, bool highlighted, bool clicked )
 
 	int xpos = button->x + 5;
 	int ypos = (button->y + button->height / 2) + 2;
-		
+
 	float scale = button->width / 50.0f;
 	if ( highlighted ) scale *= 2;
 
-	glBegin ( GL_QUADS );
+	float g = 2.0f - scale;  if ( g < 0 ) g = 0; if ( g > 1 ) g = 1;
+	float b = scale;          if ( b < 0 ) b = 0; if ( b > 1 ) b = 1;
+	Gfx2d_SetColor ( 0.0f, g, b, 0.6f );
+	Gfx2d_FillRect ( button->x, button->y, button->width, button->height );
 
-		glColor4f ( 0.0f, 2.0f - scale, scale, 0.6f );
-		glVertex3i ( button->x, button->y, 0 );
-
-		glColor4f ( 0.0f, 2.0f - scale, scale, 0.6f );
-		glVertex3i ( button->x + button->width, button->y, 0 );
-
-		glColor4f ( 0.0f, 2.0f - scale, scale, 0.6f );
-		glVertex3i ( button->x + button->width, button->y + button->height, 0 );
-
-		glColor4f ( 0.0f, 2.0f - scale, scale, 0.6f );
-		glVertex3i ( button->x, button->y + button->height, 0 );
-
-	glEnd ();
-
-	glColor4f ( 1.0f, 1.0f, 1.0f, 1.0f );
+	Gfx2d_SetColor ( 1.0f, 1.0f, 1.0f, 1.0f );
     GciDrawText ( xpos, ypos, button->caption, HELVETICA_10 );
 
 }
 
 local void Svb_button_highlight ( Button *button )
-{ 
+{
 
 	assert ( button );
 
 	EclHighlightButton ( button->name );
-	//GciPostRedisplay ();
 
 }
 
@@ -137,7 +108,6 @@ local void Svb_button_click ( Button *button )
 	assert ( button );
 
 	EclClickButton ( button->name );
-	//GciPostRedisplay ();
 
 }
 
@@ -154,7 +124,6 @@ local void Svb_decrease_click ( Button *button )
 	SvbCompensatePriorities ();
 
 	SvbUpdateInterface ();
-	//GciPostRedisplay ();
 
 }
 
@@ -185,7 +154,6 @@ local void Svb_increase_click ( Button *button )
 	SvbCompensatePriorities ();
 
 	SvbUpdateInterface ();
-	//GciPostRedisplay ();
 
 }
 
@@ -200,13 +168,13 @@ void SvbCreateColumn ( int baseX, int baseY, TaskWrapper *tw, int taskindex )
 		sprintf ( name, "svb_priority_mask %d", taskindex );
 		EclRegisterButton ( baseX, baseY + 8 + taskindex*15, 100, 10, "", name );
 		EclRegisterButtonCallbacks ( name, NULL, NULL, NULL, NULL );
-		
+
 		// Create the bar
 
 		sprintf ( name, "svb_priority %d", taskindex );
 		char caption [32];
 		sprintf ( caption, "%s", tw->name );
-		
+
 		EclRegisterButton ( baseX, baseY + 8 + taskindex*15, 0, 10, caption, name );
 		EclRegisterButtonCallbacks ( name, Svb_column_draw, Svb_column_click, Svb_button_click, Svb_button_highlight );
 
@@ -229,10 +197,10 @@ void SvbCreateColumn ( int baseX, int baseY, TaskWrapper *tw, int taskindex )
 
 void SvbRemoveColumn ( int taskindex )
 {
-	
+
 	char name [32];
 	sprintf ( name, "svb_priority %d", taskindex );
-	
+
 	EclRemoveButton ( name );
 
 	char name_decrease [32];
@@ -247,4 +215,3 @@ void SvbRemoveColumn ( int taskindex )
 	EclRemoveButton ( name_mask );
 
 }
-

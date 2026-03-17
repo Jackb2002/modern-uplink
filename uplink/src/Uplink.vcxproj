@@ -44,6 +44,7 @@
     External dependency setup (place in contrib\ before building):
       SDL2:       extract SDL2-devel-*-VC.zip  -> contrib\SDL2\
       SDL2_mixer: extract SDL2_mixer-devel-*-VC.zip -> contrib\SDL2_mixer\
+      SDL2_ttf:   extract SDL2_ttf-devel-*-VC.zip -> contrib\SDL2_ttf\
       FTGL built from contrib\FTGL-2.1.2\ (add to solution if needed)
       FreeType built from contrib\freetype-2.2.1\builds\win32\visualc\
       tcp4w32.lib: prebuilt at contrib\tcp4u.331\tcp4w32\tcp4w32.lib
@@ -52,7 +53,7 @@
     <ClCompile>
       <MultiProcessorCompilation>true</MultiProcessorCompilation>
       <WarningLevel>Level3</WarningLevel>
-      <PreprocessorDefinitions>WIN32;_DEBUG;_WINDOWS;USE_SDL;USE_FTGL;FTGL_LIBRARY_STATIC;FULLGAME;WAREZRELEASE;_CRT_SECURE_NO_WARNINGS;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <PreprocessorDefinitions>WIN32;_DEBUG;_WINDOWS;USE_SDL;USE_FTGL;FTGL_LIBRARY_STATIC;FULLGAME;_CRT_SECURE_NO_WARNINGS;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <ConformanceMode>false</ConformanceMode>
       <UsePrecompiledHeader>NotUsing</UsePrecompiledHeader>
       <AdditionalIncludeDirectories>
@@ -68,6 +69,7 @@
         $(SolutionDir)..\..\contrib\tcp4u.331\include;
         $(SolutionDir)..\..\contrib\irclib;
         $(SolutionDir)..\..\contrib\SDL2\include;
+        $(SolutionDir)..\..\contrib\SDL2_ttf\include;
         $(SolutionDir)..\..\contrib\FTGL-2.1.2\include;
         $(SolutionDir)..\..\contrib\freetype-2.2.1\include;
         %(AdditionalIncludeDirectories)
@@ -78,7 +80,7 @@
       <SubSystem>Windows</SubSystem>
       <GenerateDebugInformation>true</GenerateDebugInformation>
       <AdditionalDependencies>
-        SDL2.lib;SDL2main.lib;SDL2_mixer.lib;
+        SDL2.lib;SDL2main.lib;SDL2_mixer.lib;SDL2_ttf.lib;
         opengl32.lib;glu32.lib;
         FTGL.lib;FreeType.lib;
         libtiff.lib;
@@ -91,6 +93,7 @@
         $(SolutionDir)..\..\lib\bin\$(Configuration);
         $(SolutionDir)..\..\contrib\SDL2\lib\x86;
         $(SolutionDir)..\..\contrib\SDL2_mixer\lib\x86;
+        $(SolutionDir)..\..\contrib\SDL2_ttf\lib\x86;
         $(SolutionDir)..\..\contrib\tcp4u.331\tcp4w32;
         $(SolutionDir)..\..\contrib\tiff-3.7.2\libtiff;
         %(AdditionalLibraryDirectories)
@@ -103,6 +106,7 @@
       <Command>
         xcopy /y /d "$(SolutionDir)..\..\contrib\SDL2\lib\x86\SDL2.dll" "$(OutDir)"
         xcopy /y /d "$(SolutionDir)..\..\contrib\SDL2_mixer\lib\x86\SDL2_mixer.dll" "$(OutDir)"
+        xcopy /y /d "$(SolutionDir)..\..\contrib\SDL2_ttf\lib\x86\SDL2_ttf.dll" "$(OutDir)"
         xcopy /y /d "$(SolutionDir)..\..\contrib\tcp4u.331\tcp4w32\tcp4w32.dll" "$(OutDir)"
         xcopy /y /d "C:\Program Files (x86)\Steam\steamapps\common\Uplink\*.dat" "$(OutDir)"
       </Command>
@@ -131,6 +135,7 @@
         $(SolutionDir)..\..\contrib\tcp4u.331\include;
         $(SolutionDir)..\..\contrib\irclib;
         $(SolutionDir)..\..\contrib\SDL2\include;
+        $(SolutionDir)..\..\contrib\SDL2_ttf\include;
         $(SolutionDir)..\..\contrib\FTGL-2.1.2\include;
         $(SolutionDir)..\..\contrib\freetype-2.2.1\include;
         %(AdditionalIncludeDirectories)
@@ -142,7 +147,7 @@
       <EnableCOMDATFolding>true</EnableCOMDATFolding>
       <OptimizeReferences>true</OptimizeReferences>
       <AdditionalDependencies>
-        SDL2.lib;SDL2main.lib;SDL2_mixer.lib;
+        SDL2.lib;SDL2main.lib;SDL2_mixer.lib;SDL2_ttf.lib;
         opengl32.lib;glu32.lib;
         FTGL.lib;FreeType.lib;
         libtiff.lib;
@@ -155,6 +160,7 @@
         $(SolutionDir)..\..\lib\bin\$(Configuration);
         $(SolutionDir)..\..\contrib\SDL2\lib\x86;
         $(SolutionDir)..\..\contrib\SDL2_mixer\lib\x86;
+        $(SolutionDir)..\..\contrib\SDL2_ttf\lib\x86;
         $(SolutionDir)..\..\contrib\tcp4u.331\tcp4w32;
         $(SolutionDir)..\..\contrib\tiff-3.7.2\libtiff;
         %(AdditionalLibraryDirectories)
@@ -210,6 +216,7 @@
     <ClCompile Include="interface\localinterface\phonedialler.cpp" />
     <ClCompile Include="interface\localinterface\sendmail_interface.cpp" />
     <ClCompile Include="interface\localinterface\status_interface.cpp" />
+    <ClCompile Include="interface\localinterface\screentour.cpp" />
     <ClCompile Include="interface\localinterface\sw_interface.cpp" />
     <ClCompile Include="interface\localinterface\template_interface.cpp" />
     <ClCompile Include="interface\localinterface\worldmap\worldmap_interface.cpp" />

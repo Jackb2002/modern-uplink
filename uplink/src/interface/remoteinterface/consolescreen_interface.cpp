@@ -5,12 +5,11 @@
 
 #include <strstream>
 
-#include <GL/gl.h>
 
-#include <GL/glu.h> /* glu extention library */
 
 #include "game/game.h"
 #include "game/data/data.h"
+#include "game/data/worldconfig.h"
 
 #include "app/app.h"
 #include "app/serialise.h"
@@ -58,7 +57,7 @@ bool ConsoleScreenInterface::IsVisibleInterface ()
 void ConsoleScreenInterface::BorderDraw ( Button *button, bool highlighted, bool clicked )
 {
 
-	glColor3f ( 1.0f, 1.0f, 1.0f );
+	Gfx2d_SetColor ( 1.0f, 1.0f, 1.0f );
 	border_draw ( button );
 
 }
@@ -68,7 +67,7 @@ void ConsoleScreenInterface::MessageDraw ( Button *button, bool highlighted, boo
 
 	clear_draw ( button->x, button->y, button->width, button->height );
 
-	glColor3f ( 0.6f, 1.0f, 0.6f );
+	Gfx2d_SetColor ( 0.6f, 1.0f, 0.6f );
 	text_draw ( button, highlighted, clicked );
 
 }
@@ -529,7 +528,7 @@ void ConsoleScreenInterface::RunCommand_DELETEALL ( char *dir )
                     if ( al ) {
                         char caption [256];
                         UplinkSnprintf ( caption, sizeof ( caption ), "Deleting log %s...", al->GetDescription() );
-					    queue.PutDataAtStart ( new ConsoleCommand ( CMDTYPE_TEXT, caption, TIMEREQUIRED_DELETEONELOG ) );
+					    queue.PutDataAtStart ( new ConsoleCommand ( CMDTYPE_TEXT, caption, g_WorldConfig.timeRequiredDeleteOneLog ) );
                     }
 
 				}
@@ -554,7 +553,7 @@ void ConsoleScreenInterface::RunCommand_DELETEALL ( char *dir )
                 if ( file ) {
                     char caption [256];
                     UplinkSnprintf ( caption, sizeof ( caption ), "Deleting %s...", file->title );
-                    queue.PutDataAtStart( new ConsoleCommand ( CMDTYPE_TEXT, caption, TIMEREQUIRED_DELETEONEGIGAQUAD * file->size ) );
+                    queue.PutDataAtStart( new ConsoleCommand ( CMDTYPE_TEXT, caption, g_WorldConfig.timeRequiredDeleteOneGigaquad * file->size ) );
                 }
             }
 

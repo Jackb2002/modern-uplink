@@ -17,8 +17,6 @@
 #include <strstream>
 #include <time.h>
 
-#include <GL/gl.h>
-#include <GL/glu.h>
 
 #include "eclipse.h"
 
@@ -181,7 +179,7 @@ void CodeCardScreenInterface::CodeButtonDraw ( Button *button, bool highlighted,
 {
 
     textbutton_draw ( button, highlighted, clicked );
-    glColor4f ( 1.0f, 1.0f, 1.0f, 1.0f );
+    Gfx2d_SetColor ( 1.0f, 1.0f, 1.0f, 1.0f );
     border_draw ( button );
 
 }

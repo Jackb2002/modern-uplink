@@ -3,9 +3,7 @@
 #include <windows.h>
 #endif
 
-#include <GL/gl.h>
 
-#include <GL/glu.h> /* glu extention library */
 
 #include <math.h>
 
@@ -46,7 +44,7 @@ void ClosingInterface::LargeTextDraw ( Button *button, bool highlighted, bool cl
 
     clear_draw ( button->x, button->y, button->width, button->height );
 
-	glColor4f ( 1.0f, 1.0f, 1.0f, 1.0f );
+	Gfx2d_SetColor ( 1.0f, 1.0f, 1.0f, 1.0f );
 	int ypos = (button->y + button->height / 2) + 5;
 	GciDrawText ( button->x, ypos, button->caption, HELVETICA_18 );
 

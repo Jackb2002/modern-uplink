@@ -7,9 +7,7 @@
 #include <windows.h>
 #endif
 
-#include <GL/gl.h>
 
-#include <GL/glu.h> /*_glu_extention_library_*/
 
 #include "eclipse.h"
 #include "gucci.h" 
@@ -91,25 +89,13 @@ void TraceTracker::TraceDraw ( Button *button, bool highlighted, bool clicked )
 	// Draw the button
     //
 
-	int screenheight = app->GetOptions ()->GetOptionValue ( "graphics_screenheight" );
-	glScissor ( button->x, screenheight - (button->y + button->height), button->width, button->height );	
-	glEnable ( GL_SCISSOR_TEST );
+	Gfx2d_SetClipRect ( button->x, button->y, button->width, button->height );
 	
-	glBegin ( GL_QUADS );
-
-		glColor4f ( brightness, brightness, 0.7f, 0.5f );
-		glVertex2i ( button->x, button->y + button->height );
-
-		glColor4f ( brightness, brightness, 0.4f, 0.5f );
-		glVertex2i ( button->x, button->y );
-
-		glColor4f ( brightness, brightness, 0.7f, 0.5f );
-		glVertex2i ( button->x + button->width, button->y );
-
-		glColor4f ( brightness, brightness, 0.4f, 0.5f );
-		glVertex2i ( button->x + button->width, button->y + button->height );
-
-	glEnd ();
+	Gfx2d_FillGradientRect ( button->x, button->y, button->width, button->height,
+	    /*tl=*/Gfx2dColor{brightness, brightness, 0.4f, 0.5f},
+	    /*tr=*/Gfx2dColor{brightness, brightness, 0.7f, 0.5f},
+	    /*br=*/Gfx2dColor{brightness, brightness, 0.4f, 0.5f},
+	    /*bl=*/Gfx2dColor{brightness, brightness, 0.7f, 0.5f} );
 
 	//
     // Draw the text
@@ -118,11 +104,11 @@ void TraceTracker::TraceDraw ( Button *button, bool highlighted, bool clicked )
 	int xpos = (button->x + button->width  / 2) - ( GciTextWidth ( button->caption ) / 2 );
 	int ypos = (button->y + button->height / 2) + 2;
 
-	if ( highlighted || clicked )	glColor4f ( 1.0f, 1.0f, 1.0f, 1.0f );
-	else							glColor4f ( 1.0f, 1.0f, 1.0f, ALPHA );    
+	if ( highlighted || clicked )	Gfx2d_SetColor ( 1.0f, 1.0f, 1.0f, 1.0f );
+	else							Gfx2d_SetColor ( 1.0f, 1.0f, 1.0f, ALPHA );    
     GciDrawText ( xpos, ypos, button->caption );
 
-	glDisable ( GL_SCISSOR_TEST );
+	Gfx2d_ClearClipRect ();
 
 }
 

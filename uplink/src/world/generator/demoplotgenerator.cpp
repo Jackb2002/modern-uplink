@@ -14,6 +14,7 @@
 
 #include "game/game.h"
 #include "game/data/data.h"
+#include "game/data/worldconfig.h"
 
 
 #include "world/world.h"
@@ -198,9 +199,9 @@ Mission *DemoPlotGenerator::Generate_ChangeSocialRecordARC ()
 	//
 
     int difficulty      = 10;
-	int payment			= (int) NumberGenerator::RandomNormalNumber ( (float) ( difficulty * PAYMENT_MISSION_CHANGEDATA_SOCIAL ),
-	                                                                  (float) ( difficulty * PAYMENT_MISSION_CHANGEDATA_SOCIAL
-	                                                                                       * PAYMENT_MISSION_VARIANCE ) );
+	int payment			= (int) NumberGenerator::RandomNormalNumber ( (float) ( difficulty * g_WorldConfig.payChangeDataSocial ),
+	                                                                  (float) ( difficulty * g_WorldConfig.payChangeDataSocial
+	                                                                                       * g_WorldConfig.missionPaymentVariance ) );
 
 	int minrating		= 3;
 	int acceptrating	= 4;

@@ -8,6 +8,7 @@
 
 #include "game/game.h"
 #include "game/data/data.h"
+#include "game/data/worldconfig.h"
 
 #include "world/world.h"
 #include "world/player.h"
@@ -153,7 +154,7 @@ void RecordGenerator::GenerateRecord_Criminal ( char *personname, int age )
 
 		// Ordinary person
 
-		if ( NumberGenerator::RandomNumber (100) < PERCENTAGE_PEOPLEWITHCONVICTIONS ) {
+		if ( NumberGenerator::RandomNumber (100) < g_WorldConfig.percentPeopleWithConvictions ) {
 
 			// Greater age = more possible convictions
 
@@ -201,7 +202,7 @@ void RecordGenerator::GenerateRecord_Criminal ( char *personname, int age )
 
 		// This guy is an Uplink Agent
 
-		if ( NumberGenerator::RandomNumber (100) < PERCENTAGE_AGENTSWITHCONVICTIONS ) {
+		if ( NumberGenerator::RandomNumber (100) < g_WorldConfig.percentAgentsWithConvictions ) {
 
 			// Greater rating = more possible convictions
 

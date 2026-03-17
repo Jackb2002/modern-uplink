@@ -6,6 +6,7 @@
 
 #include "game/game.h"
 #include "game/data/data.h"
+#include "game/data/worldconfig.h"
 
 #include "interface/interface.h"
 #include "interface/remoteinterface/remoteinterface.h"
@@ -206,9 +207,9 @@ void AccountScreenInterface::Update ()
 			// Update the interest rate 
 
 			char rate [16];
-			if        ( account->loan <= SMALLLOAN_MAX ) {		UplinkSnprintf ( rate, sizeof ( rate ), "(%d%% apr)", int (100.0 * SMALLLOAN_INTEREST) );
-			} else if ( account->loan <= MEDIUMLOAN_MAX ) {		UplinkSnprintf ( rate, sizeof ( rate ), "(%d%% apr)", int (100.0 * MEDIUMLOAN_INTEREST) );
-			} else if ( account->loan <= LARGELOAN_MAX ) {		UplinkSnprintf ( rate, sizeof ( rate ), "(%d%% apr)", int (100.0 * LARGELOAN_INTEREST) );
+			if        ( account->loan <= g_WorldConfig.smallLoanMax ) {		UplinkSnprintf ( rate, sizeof ( rate ), "(%d%% apr)", int (100.0 * g_WorldConfig.smallLoanInterest) );
+			} else if ( account->loan <= g_WorldConfig.mediumLoanMax ) {		UplinkSnprintf ( rate, sizeof ( rate ), "(%d%% apr)", int (100.0 * g_WorldConfig.mediumLoanInterest) );
+			} else if ( account->loan <= g_WorldConfig.largeLoanMax ) {		UplinkSnprintf ( rate, sizeof ( rate ), "(%d%% apr)", int (100.0 * g_WorldConfig.largeLoanInterest) );
 			} else {											UplinkSnprintf ( rate, sizeof ( rate ), "(%d%% apr)", int (100.0 * MAXLOAN_INTEREST) );
 			}
 

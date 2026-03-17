@@ -7,6 +7,8 @@
 
 #include "game/data/data.h"
 
+#include <map>
+
 class Person;
 class Mission;
 class Message;
@@ -15,6 +17,23 @@ class BankComputer;
 class BankAccount;
 class Computer;
 class Probability;
+
+//=============================================================================
+// Mission registry entry — used to register new mission types without editing
+// the generator switches. Pass nullptr for generate if the type is never
+// randomly generated (e.g. PAYFINE, SPECIAL). Pass nullptr for probabilities
+// to exclude the type from random selection.
+
+struct MissionTypeEntry {
+    Mission* (*generate)   ( Company *employer );
+    bool     (*isComplete) ( Mission *mission, Person *person, Message *message );
+    const int *probabilities;    // [NUM_UPLINKRATINGS], or nullptr to skip random selection
+
+    // Human-readable names for completion slots 0-4 (completionA-E).
+    // nullptr means the slot is unused for this mission type.
+    // These are documentation only — the underlying storage is unchanged.
+    const char *completionFields[5];
+};
 
 //=============================================================================
 // Mission types
@@ -44,11 +63,15 @@ class MissionGenerator
 protected:
 
 	static Probability *prob_missiontype [NUM_UPLINKRATINGS];
+    static std::map<int, MissionTypeEntry> s_registry;
 
 public:
 
 	static void Initialise ();
     static void Shutdown ();
+
+    // Register a custom mission type. Call before or during Initialise.
+    static void RegisterMissionType ( int type, const MissionTypeEntry &entry );
 
 	/*
 		All these functions below generate the mission specified,

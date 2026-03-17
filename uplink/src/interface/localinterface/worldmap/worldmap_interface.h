@@ -48,6 +48,7 @@ protected:
 
     static void SaveConnectionClick ( Button *button );
     static void LoadConnectionClick ( Button *button );
+    static void RandomiseClick      ( Button *button );
 
     static void ZoomInClick ( Button *button );
     static void ZoomOutClick ( Button *button );    

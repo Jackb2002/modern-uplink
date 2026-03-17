@@ -40,8 +40,6 @@
 #include <signal.h>
 #endif
 
-#include <GL/gl.h>
-#include <GL/glu.h>
 
 
 #include "eclipse.h"
@@ -1173,8 +1171,8 @@ void Init_Fonts	()
 		if ( debugging ) printf ( "Loading system fonts into memory...\n" );
 
 		success =
-		  (GciLoadTrueTypeFont ( HELVETICA_10, "Dungeon", dungeonFontFilename, 9  ) &
-		   GciLoadTrueTypeFont ( HELVETICA_12, "Dungeon", dungeonFontFilename, 11 ) &
+		  (GciLoadTrueTypeFont ( HELVETICA_10, "Dungeon", dungeonFontFilename, 9  ) &&
+		   GciLoadTrueTypeFont ( HELVETICA_12, "Dungeon", dungeonFontFilename, 11 ) &&
 		   GciLoadTrueTypeFont ( HELVETICA_18, "Dungeon", dungeonFontFilename, 16 ));
 
 		if ( debugging ) printf ( "done\n" );

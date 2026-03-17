@@ -3,9 +3,7 @@
 #include <windows.h>
 #endif
 
-#include <GL/gl.h>
 
-#include <GL/glu.h>
 
 
 #include "gucci.h"
@@ -105,12 +103,11 @@ void AnalyserInterface::ConnectionDraw ( Button *button, bool highlighted, bool 
 	// Draw the standard shaded background
 	//
 
-	glBegin ( GL_QUADS );
-		SetColour("PanelBackgroundA");		glVertex2i ( button->x, button->y + button->height );
-		SetColour("PanelBackgroundB");  	glVertex2i ( button->x, button->y );
-		SetColour("PanelBackgroundA");		glVertex2i ( button->x + button->width, button->y );
-		SetColour("PanelBackgroundB");		glVertex2i ( button->x + button->width, button->y + button->height );
-	glEnd ();
+	Gfx2d_FillGradientRect ( button->x, button->y, button->width, button->height,
+	    /*tl=*/[&](){auto*_c=app->GetOptions()->GetColour("PanelBackgroundB");return _c?Gfx2dColor{_c->r,_c->g,_c->b,1.0f}:Gfx2dColor{0,0,0,1}; }(),
+	    /*tr=*/[&](){auto*_c=app->GetOptions()->GetColour("PanelBackgroundA");return _c?Gfx2dColor{_c->r,_c->g,_c->b,1.0f}:Gfx2dColor{0,0,0,1}; }(),
+	    /*br=*/[&](){auto*_c=app->GetOptions()->GetColour("PanelBackgroundB");return _c?Gfx2dColor{_c->r,_c->g,_c->b,1.0f}:Gfx2dColor{0,0,0,1}; }(),
+	    /*bl=*/[&](){auto*_c=app->GetOptions()->GetColour("PanelBackgroundA");return _c?Gfx2dColor{_c->r,_c->g,_c->b,1.0f}:Gfx2dColor{0,0,0,1}; }() );
 
 	SetColour("PanelBorder");
 	border_draw ( button );
@@ -121,20 +118,20 @@ void AnalyserInterface::ConnectionDraw ( Button *button, bool highlighted, bool 
 
 	if ( strcmp ( remotehost, IP_LOCALHOST ) != 0 ) {
 
-		glColor4f ( 1.0f, 1.0f, 1.0f, 1.0f );
-		glLineWidth ( 2 );
-		glLineStipple ( 2, moving_stipplepattern );
-		glEnable ( GL_LINE_STIPPLE );
+		Gfx2d_SetColor ( 1.0f, 1.0f, 1.0f, 1.0f );
+		Gfx2d_SetLineWidth ( 2 );
+		Gfx2d_EnableLineStipple ( 2, moving_stipplepattern );
 
-		glBegin ( GL_LINE_STRIP );
-			glVertex2i ( screenw - panelwidth + 40, paneltop + 75 );
-			glVertex2i ( screenw - panelwidth + 40, paneltop + 160 );
-			glVertex2i ( screenw - 40, paneltop + 160 );
-			glVertex2i ( screenw - 40, paneltop + 240 );				
-		glEnd ();
+		Gfx2d_BeginPolyLine ();
 
-		glLineWidth ( 1 );
-		glDisable ( GL_LINE_STIPPLE );
+			Gfx2d_PolyVertex ( screenw - panelwidth + 40, paneltop + 75 );
+			Gfx2d_PolyVertex ( screenw - panelwidth + 40, paneltop + 160 );
+			Gfx2d_PolyVertex ( screenw - 40, paneltop + 160 );
+			Gfx2d_PolyVertex ( screenw - 40, paneltop + 240 );
+				Gfx2d_EndPolyLine ();
+
+		Gfx2d_SetLineWidth ( 1 );
+		Gfx2d_DisableLineStipple ();
 
 	}
 
@@ -152,20 +149,14 @@ void AnalyserInterface::ConnectionDraw ( Button *button, bool highlighted, bool 
 
 			Button *b = EclGetButton (name);
 
-			glColor4f ( 1.0f, 0.1f, 0.1f, 1.0f );
-			glLineWidth ( 2 );
-			glLineStipple ( 2, moving_stipplepattern );
-			glEnable ( GL_LINE_STIPPLE );
+			Gfx2d_SetColor ( 1.0f, 0.1f, 0.1f, 1.0f );
+			Gfx2d_SetLineWidth ( 2 );
+			Gfx2d_EnableLineStipple ( 2, moving_stipplepattern );
 
-			glBegin ( GL_LINE_LOOP );
-				glVertex2i ( b->x - 10, b->y - 10 );
-				glVertex2i ( b->x + b->width + 10, b->y - 10 );
-				glVertex2i ( b->x + b->width + 10, b->y + b->height + 10 );
-				glVertex2i ( b->x - 10, b->y + b->height + 10 );
-			glEnd ();
+			Gfx2d_DrawRect ( b->x - 10, b->y - 10, (b->x + b->width + 10) - (b->x - 10), (b->y + b->height + 10) - (b->y - 10) );
 
-			glLineWidth ( 1 );
-			glDisable ( GL_LINE_STIPPLE );
+			Gfx2d_SetLineWidth ( 1 );
+			Gfx2d_DisableLineStipple ();
 
 		}
 		

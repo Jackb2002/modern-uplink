@@ -10,6 +10,7 @@
 #include "game/game.h"
 #include "game/scriptlibrary.h"
 #include "game/data/data.h"
+#include "game/data/worldconfig.h"
 
 #include "world/world.h"
 #include "world/player.h"
@@ -162,7 +163,7 @@ void NotificationEvent::GenerateNewMission ()
 
 	Date duedate;
 	duedate.SetDate ( &rundate );
-	duedate.AdvanceMinute ( FREQUENCY_GENERATENEWMISSION );
+	duedate.AdvanceMinute ( g_WorldConfig.freqGenerateNewMission );
 
 	NotificationEvent *event = new NotificationEvent ();
 	event->SetTYPE ( NOTIFICATIONEVENT_TYPE_GENNEWMISSION );
@@ -205,7 +206,7 @@ void NotificationEvent::CheckForSecurityBreaches ()
 
 	Date duedate;
 	duedate.SetDate ( &rundate );
-	duedate.AdvanceMinute ( FREQUENCY_CHECKFORSECURITYBREACHES );
+	duedate.AdvanceMinute ( g_WorldConfig.freqCheckSecurityBreaches );
 
 	NotificationEvent *event = new NotificationEvent ();
 	event->SetTYPE ( NOTIFICATIONEVENT_TYPE_CHECKFORSECURITYBREACHES );
@@ -258,7 +259,7 @@ void NotificationEvent::ExpireOldStuff ()
 
 			Date testdate;
 			testdate.SetDate ( &news->date );
-			testdate.AdvanceMinute ( TIME_TOEXPIRENEWS );
+			testdate.AdvanceMinute ( g_WorldConfig.timeToExpireNews );
 
 			if ( testdate.Before ( &(game->GetWorld ()->date) ) ) {
 				delete cu->news.GetData (in);
@@ -278,7 +279,7 @@ void NotificationEvent::ExpireOldStuff ()
 
 			Date testdate;
 			testdate.SetDate ( &mission->createdate );
-			testdate.AdvanceMinute ( TIME_TOEXPIREMISSIONS );
+			testdate.AdvanceMinute ( g_WorldConfig.timeToExpireMissions );
 
 			if ( testdate.Before ( &(game->GetWorld ()->date) ) ) {
 				delete mission;
@@ -294,7 +295,7 @@ void NotificationEvent::ExpireOldStuff ()
 
 	Date duedate;
 	duedate.SetDate ( &rundate );
-	duedate.AdvanceMinute ( FREQUENCY_EXPIREOLDSTUFF );
+	duedate.AdvanceMinute ( g_WorldConfig.freqExpireOldStuff );
 
 	NotificationEvent *event = new NotificationEvent ();
 	event->SetTYPE ( NOTIFICATIONEVENT_TYPE_EXPIREOLDSTUFF );
@@ -326,14 +327,14 @@ void NotificationEvent::AddInterestOnLoans ()
 
 			    int amountpaid = 0;
 
-			    if ( account->loan <= SMALLLOAN_MAX )
-				    amountpaid = (int) ( ( account->loan * SMALLLOAN_INTEREST ) / 12 );
+			    if ( account->loan <= g_WorldConfig.smallLoanMax )
+				    amountpaid = (int) ( ( account->loan * g_WorldConfig.smallLoanInterest ) / 12 );
 
-			    else if ( account->loan <= MEDIUMLOAN_MAX )
-				    amountpaid += (int) ( ( account->loan * MEDIUMLOAN_INTEREST ) / 12 );
+			    else if ( account->loan <= g_WorldConfig.mediumLoanMax )
+				    amountpaid += (int) ( ( account->loan * g_WorldConfig.mediumLoanInterest ) / 12 );
 
-			    else if ( account->loan <= LARGELOAN_MAX )
-				    amountpaid += (int) ( ( account->loan * LARGELOAN_INTEREST ) / 12 );
+			    else if ( account->loan <= g_WorldConfig.largeLoanMax )
+				    amountpaid += (int) ( ( account->loan * g_WorldConfig.largeLoanInterest ) / 12 );
 
 			    else
 				    amountpaid += (int) ( ( account->loan * MAXLOAN_INTEREST ) / 12 );
@@ -377,7 +378,7 @@ void NotificationEvent::AddInterestOnLoans ()
 
 	Date duedate;
 	duedate.SetDate ( &rundate );
-	duedate.AdvanceMinute ( FREQUENCY_ADDINTERESTONLOANS );
+	duedate.AdvanceMinute ( g_WorldConfig.freqAddInterestOnLoans );
 
 	NotificationEvent *event = new NotificationEvent ();
 	event->SetTYPE ( NOTIFICATIONEVENT_TYPE_ADDINTERESTONLOANS );
@@ -395,7 +396,7 @@ void NotificationEvent::CheckMissionDueDates ()
 
 	Date duedate;
 	duedate.SetDate ( &rundate );
-	duedate.AdvanceMinute ( FREQUENCY_CHECKMISSIONDUEDATES );
+	duedate.AdvanceMinute ( g_WorldConfig.freqCheckMissionDueDates );
 
 	NotificationEvent *event = new NotificationEvent ();
 	event->SetTYPE ( NOTIFICATIONEVENT_TYPE_CHECKMISSIONDUEDATES );
@@ -580,7 +581,7 @@ void NotificationEvent::GiveMissionToNPC ()
 
 	Date duedate;
 	duedate.SetDate ( &rundate );
-	duedate.AdvanceMinute ( FREQUENCY_GIVEMISSIONTONPC );
+	duedate.AdvanceMinute ( g_WorldConfig.freqGiveMissionToNpc );
 
 	NotificationEvent *ne = new NotificationEvent ();
 	ne->SetRunDate ( &duedate );
@@ -607,11 +608,11 @@ void NotificationEvent::PayUplinkMonthlyFee ()
 
 			if ( person->rating.uplinkrating > 0 ) {
 
-				person->ChangeBalance ( COST_UPLINK_PERMONTH * -1, "Uplink Corporation : Monthly fee" );
+				person->ChangeBalance ( g_WorldConfig.costUplinkPerMonth * -1, "Uplink Corporation : Monthly fee" );
 
 				std::ostrstream body;
 				body << "Uplink Corporation has deducted the standard monthly "
-						"membership fee of " << COST_UPLINK_PERMONTH << " credits from "
+						"membership fee of " << g_WorldConfig.costUplinkPerMonth << " credits from "
 						"you current account.\n\n"
 						"We are confident you will agree that this represents "
 						"incredible value for money and wish you another successful "

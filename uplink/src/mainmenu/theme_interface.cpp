@@ -3,9 +3,7 @@
 #include <windows.h>
 #endif
 
-#include <GL/gl.h>
 
-#include <GL/glu.h>
 
 #include "soundgarden.h"
 #include "redshirt.h"
@@ -122,22 +120,20 @@ void ThemeInterface::ThemeNameDraw ( Button *button, bool highlighted, bool clic
     
     if ( highlighted || clicked || index == currentSelect ) {
 
-	    glBegin ( GL_QUADS );		
-		    SetColour ( "PanelHighlightA" );	glVertex2i ( button->x, button->y + button->height );
-		    SetColour ( "PanelHighlightB" );	glVertex2i ( button->x, button->y );
-		    SetColour ( "PanelHighlightA" );	glVertex2i ( button->x + button->width, button->y );
-		    SetColour ( "PanelHighlightB" );	glVertex2i ( button->x + button->width, button->y + button->height );
-	    glEnd ();
+	    Gfx2d_FillGradientRect ( button->x, button->y, button->width, button->height,
+	        /*tl=*/[&](){auto*_c=app->GetOptions()->GetColour("PanelHighlightB");return _c?Gfx2dColor{_c->r,_c->g,_c->b,1.0f}:Gfx2dColor{0,0,0,1}; }(),
+	        /*tr=*/[&](){auto*_c=app->GetOptions()->GetColour("PanelHighlightA");return _c?Gfx2dColor{_c->r,_c->g,_c->b,1.0f}:Gfx2dColor{0,0,0,1}; }(),
+	        /*br=*/[&](){auto*_c=app->GetOptions()->GetColour("PanelHighlightB");return _c?Gfx2dColor{_c->r,_c->g,_c->b,1.0f}:Gfx2dColor{0,0,0,1}; }(),
+	        /*bl=*/[&](){auto*_c=app->GetOptions()->GetColour("PanelHighlightA");return _c?Gfx2dColor{_c->r,_c->g,_c->b,1.0f}:Gfx2dColor{0,0,0,1}; }() );
 
     }
     else {
 
-	    glBegin ( GL_QUADS );		
-		    SetColour ( "PanelBackgroundA" );   glVertex2i ( button->x, button->y + button->height );
-		    SetColour ( "PanelBackgroundB" );   glVertex2i ( button->x, button->y );
-		    SetColour ( "PanelBackgroundA" );   glVertex2i ( button->x + button->width, button->y );
-		    SetColour ( "PanelBackgroundB" );   glVertex2i ( button->x + button->width, button->y + button->height );
-	    glEnd ();
+	    Gfx2d_FillGradientRect ( button->x, button->y, button->width, button->height,
+	        /*tl=*/[&](){auto*_c=app->GetOptions()->GetColour("PanelBackgroundB");return _c?Gfx2dColor{_c->r,_c->g,_c->b,1.0f}:Gfx2dColor{0,0,0,1}; }(),
+	        /*tr=*/[&](){auto*_c=app->GetOptions()->GetColour("PanelBackgroundA");return _c?Gfx2dColor{_c->r,_c->g,_c->b,1.0f}:Gfx2dColor{0,0,0,1}; }(),
+	        /*br=*/[&](){auto*_c=app->GetOptions()->GetColour("PanelBackgroundB");return _c?Gfx2dColor{_c->r,_c->g,_c->b,1.0f}:Gfx2dColor{0,0,0,1}; }(),
+	        /*bl=*/[&](){auto*_c=app->GetOptions()->GetColour("PanelBackgroundA");return _c?Gfx2dColor{_c->r,_c->g,_c->b,1.0f}:Gfx2dColor{0,0,0,1}; }() );
 
     }
 

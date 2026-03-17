@@ -4,9 +4,7 @@
 #include <windows.h>
 #endif
 
-#include <GL/gl.h>
 
-#include <GL/glu.h>
 
 #include "vanbakel.h"
 #include "soundgarden.h"
@@ -19,6 +17,7 @@
 
 #include "game/game.h"
 #include "game/data/data.h"
+#include "game/data/worldconfig.h"
 
 #include "world/world.h"
 #include "world/player.h"
@@ -200,7 +199,8 @@ void VoiceAnalyser::DrawAnalysis ( Button *button, bool highlighted, bool clicke
 
 	clear_draw ( button->x, button->y, button->width, button->height );
 
-	glBegin ( GL_LINE_STRIP );
+	Gfx2d_BeginPolyLine ();
+
 
 	for ( int i = 0; i < VOICEANALYSER_NUMSAMPLES; ++i ) {
 
@@ -209,14 +209,14 @@ void VoiceAnalyser::DrawAnalysis ( Button *button, bool highlighted, bool clicke
 		float r = 0.7f - ((float) thistask->sample[i] / 40.0f);		
 		float b = (float) thistask->sample[i] / 40.0f;
 
-		glColor4f ( r, 0.1f, b, 1.0f );
-		glVertex2i ( x, y );
+		Gfx2d_SetColor ( r, 0.1f, b, 1.0f );
+		Gfx2d_PolyVertex ( x, y );
 
 	}
 
-	glEnd ();
+		Gfx2d_EndPolyLine ();
 
-	glColor4f ( 1.0f, 1.0f, 1.0f, 1.0f );
+	Gfx2d_SetColor ( 1.0f, 1.0f, 1.0f, 1.0f );
 	border_draw ( button );
 
 }
@@ -224,14 +224,13 @@ void VoiceAnalyser::DrawAnalysis ( Button *button, bool highlighted, bool clicke
 void VoiceAnalyser::MainTextDraw ( Button *button, bool highlighted, bool clicked )
 {
 
-	glBegin ( GL_QUADS );		
-		glColor3ub ( 8, 20, 0 );		glVertex2i ( button->x, button->y + button->height );
-		glColor3ub ( 8, 20, 124 );		glVertex2i ( button->x, button->y );
-		glColor3ub ( 8, 20, 0 );		glVertex2i ( button->x + button->width, button->y );
-		glColor3ub ( 8, 20, 124 );		glVertex2i ( button->x + button->width, button->y + button->height );
-	glEnd ();
+	Gfx2d_FillGradientRect ( button->x, button->y, button->width, button->height,
+	    /*tl=*/Gfx2dColor{8/255.0f, 20/255.0f, 124/255.0f, 1.0f},
+	    /*tr=*/Gfx2dColor{8/255.0f, 20/255.0f, 0/255.0f, 1.0f},
+	    /*br=*/Gfx2dColor{8/255.0f, 20/255.0f, 124/255.0f, 1.0f},
+	    /*bl=*/Gfx2dColor{8/255.0f, 20/255.0f, 0/255.0f, 1.0f} );
 
-	glColor3ub ( 81, 138, 215 );
+	Gfx2d_SetColor ( 81/255.0f, 138/255.0f, 215/255.0f );
 	border_draw ( button );
 
 	text_draw ( button, highlighted, clicked );
@@ -283,7 +282,7 @@ void VoiceAnalyser::SetTarget ( UplinkObject *uo, char *uos, int uoi )
                   UplinkStrncpy ( personname, comp->companyname, sizeof ( personname ) );
                   UplinkStrncpy ( personip, comp->ip, sizeof ( personip ) );
 
-                  numticksrequired = (int) ( TICKSREQUIRED_COPY * ((float) data->size / (float) game->GetWorld ()->GetPlayer ()->gateway.GetBandwidth ()) );
+                  numticksrequired = (int) ( g_WorldConfig.ticksCopy * ((float) data->size / (float) game->GetWorld ()->GetPlayer ()->gateway.GetBandwidth ()) );
                   progress = 0;
 
                   remotefile = strstr ( uos, "fileserverscreen" ) ? true : false;

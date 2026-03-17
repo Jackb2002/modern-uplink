@@ -21,6 +21,10 @@
 
 #include "image.h"
 
+// 2D drawing abstraction (OpenGL now; SDL_Renderer in Phase 4) ---
+
+#include "gfx2d.h"
+
 // Screen resolution functions ---------------------
 
 

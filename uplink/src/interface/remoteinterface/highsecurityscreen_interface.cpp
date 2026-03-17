@@ -3,8 +3,6 @@
 #include <windows.h>
 #endif
 
-#include <GL/gl.h>
-#include <GL/glu.h>
 
 
 #include <stdio.h>
@@ -54,25 +52,20 @@ void HighSecurityScreenInterface::SystemTitleDraw ( Button *button, bool highlig
 
 	// Draw 2 background lines
 
-	if ( mso->security == 10 )	glColor3f ( 0.2f, 0.2f, 0.7f );
-	else						glColor3f ( 0.0f, 0.0f, 0.3f );
+	if ( mso->security == 10 )	Gfx2d_SetColor ( 0.2f, 0.2f, 0.7f );
+	else						Gfx2d_SetColor ( 0.0f, 0.0f, 0.3f );
 
-	glLineWidth (2);
+	Gfx2d_SetLineWidth (2);
 
-	glBegin ( GL_LINES );
-		glVertex2i ( button->x, button->y + 10 );
-		glVertex2i ( button->x + button->width, button->y + 10 );
+	Gfx2d_DrawLine ( button->x, button->y + 10, button->x + button->width, button->y + 10 );
+	Gfx2d_DrawLine ( button->x, button->y + 15, button->x + button->width, button->y + 15 );
 
-		glVertex2i ( button->x, button->y + 15 );
-		glVertex2i ( button->x + button->width, button->y + 15 );
-	glEnd ();
-
-	glLineWidth (1);
+	Gfx2d_SetLineWidth (1);
 
 	// Write the text
 
-	if ( mso->security == 10 )	glColor3f ( 1.0f, 1.0f, 1.0f );
-	else						glColor3f ( 0.5f, 0.5f, 0.5f );
+	if ( mso->security == 10 )	Gfx2d_SetColor ( 1.0f, 1.0f, 1.0f );
+	else						Gfx2d_SetColor ( 0.5f, 0.5f, 0.5f );
 		
 	GciDrawText ( button->x + 10, button->y + 18, button->caption, HELVETICA_18 );
 

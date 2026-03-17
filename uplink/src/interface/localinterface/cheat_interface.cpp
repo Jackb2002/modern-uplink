@@ -14,6 +14,7 @@
 #include "interface/interface.h"
 #include "interface/localinterface/localinterface.h"
 #include "interface/localinterface/cheat_interface.h"
+#include "interface/localinterface/screentour.h"
 #include "interface/remoteinterface/remoteinterface.h"
 
 #include "world/world.h"
@@ -35,21 +36,21 @@
 
 void CheatInterface::TitleClick ( Button *button )
 {
-#ifdef TESTGAME
+#ifdef CHEATMODES_ENABLED
 	game->GetInterface ()->GetLocalInterface ()->RunScreen ( SCREEN_NONE );
 #endif
 }
 
 void CheatInterface::AllLinksClick ( Button *button )
 {
-#ifdef TESTGAME
+#ifdef CHEATMODES_ENABLED
 	game->GetWorld ()->GetPlayer ()->GiveAllLinks ();
 #endif
 }
 
 void CheatInterface::AllSoftwareClick ( Button *button )
 {
-#ifdef TESTGAME
+#ifdef CHEATMODES_ENABLED
 	game->GetWorld ()->GetPlayer ()->gateway.SetMemorySize ( 256 );
 	game->GetWorld ()->GetPlayer ()->gateway.GiveAllSoftware ();
 #endif
@@ -57,21 +58,21 @@ void CheatInterface::AllSoftwareClick ( Button *button )
 
 void CheatInterface::AllHardwareClick ( Button *button )
 {
-#ifdef TESTGAME
+#ifdef CHEATMODES_ENABLED
     game->GetWorld ()->GetPlayer ()->gateway.GiveAllHardware ();
 #endif
 }
 
 void CheatInterface::LotsOfMoneyClick ( Button *button )
 {
-#ifdef TESTGAME
+#ifdef CHEATMODES_ENABLED
 	game->GetWorld ()->GetPlayer ()->ChangeBalance ( 10000, "You cheating motherfucker!" );
 #endif
 }
 
 void CheatInterface::MaxRatingsClick ( Button *button )
 {
-#ifdef TESTGAME
+#ifdef CHEATMODES_ENABLED
 	game->GetWorld ()->GetPlayer ()->rating.SetUplinkRating ( NUM_UPLINKRATINGS-1 );
 //	game->GetWorld ()->GetPlayer ()->rating.SetNeuromancerRating ( NUM_NEUROMANCERRATINGS-1 );
 #endif
@@ -79,7 +80,7 @@ void CheatInterface::MaxRatingsClick ( Button *button )
 
 void CheatInterface::NextRatingClick ( Button *button )
 {
-#ifdef TESTGAME
+#ifdef CHEATMODES_ENABLED
 	game->GetWorld ()->GetPlayer ()->rating.SetUplinkRating ( game->GetWorld ()->GetPlayer ()->rating.uplinkrating + 1 );
     game->GetWorld ()->GetPlayer ()->rating.ChangeUplinkScore ( 1 );
 #endif
@@ -87,14 +88,14 @@ void CheatInterface::NextRatingClick ( Button *button )
 
 void CheatInterface::EventQueueClick ( Button *button )
 {
-#ifdef TESTGAME
+#ifdef CHEATMODES_ENABLED
 	game->GetInterface ()->GetLocalInterface ()->RunScreen ( SCREEN_EVTQUEUE );
 #endif
 }
 
 void CheatInterface::RevelationClick ( Button *button )
 {
-#ifdef TESTGAME
+#ifdef CHEATMODES_ENABLED
     for ( int i = 0; i < 5; ++i ) {
 
         Computer *comp = WorldGenerator::GetRandomComputer ();
@@ -106,13 +107,13 @@ void CheatInterface::RevelationClick ( Button *button )
 
 void CheatInterface::EndGameClick ( Button *button )
 {
-#ifdef TESTGAME
+#ifdef CHEATMODES_ENABLED
 	// Simulate a "shot by feds" event in 5 seconds
 
 	Date duedate;
 	duedate.SetDate ( &(game->GetWorld ()->date) );
 	duedate.AdvanceSecond ( 5 );
-	
+
 	ShotByFedsEvent *event = new ShotByFedsEvent ();
 	event->SetName ( "PLAYER" );
 	event->SetReason ( "clicking on the END GAME button you fucking wanker" );
@@ -124,15 +125,15 @@ void CheatInterface::EndGameClick ( Button *button )
 
 void CheatInterface::ShowLANClick ( Button *button )
 {
-#ifdef TESTGAME	
+#ifdef CHEATMODES_ENABLED
 	VLocation *vl = game->GetWorld()->GetPlayer()->GetRemoteHost();
 	UplinkAssert (vl);
 	Computer *comp = vl->GetComputer ();
 	UplinkAssert (comp);
 
-	if ( comp->GetOBJECTID () != OID_LANCOMPUTER ) 
+	if ( comp->GetOBJECTID () != OID_LANCOMPUTER )
 		return;
-	
+
 	LanComputer *lan = (LanComputer *) comp;
 
 	for ( int i = 0; i < lan->systems.Size(); ++i ) {
@@ -159,18 +160,23 @@ void CheatInterface::ShowLANClick ( Button *button )
 
 void CheatInterface::CancelTraceClick ( Button *button )
 {
-#ifdef TESTGAME
+#ifdef CHEATMODES_ENABLED
 	game->GetWorld ()->GetPlayer ()->GetConnection ()->EndTrace ();
 #endif
 }
 
 void CheatInterface::DebugPrintClick ( Button *button )
 {
-#ifdef TESTGAME
+#ifdef CHEATMODES_ENABLED
 	app->Print ();
 	EclDebugPrint ();
 	SvbDebugPrint ();
 #endif
+}
+
+void CheatInterface::ScreenTourClick ( Button *button )
+{
+    ScreenTour_Start ();
 }
 
 void CheatInterface::Create ()
@@ -250,6 +256,11 @@ void CheatInterface::Create ()
 		EclRegisterButton ( screenw - panelwidth, paneltop + 270, panelwidth - 7, 15, "Show Local Area Network", "cheat_showlan" );
 		EclRegisterButtonCallback ( "cheat_showlan", ShowLANClick );
 
+		// Screen Tour
+
+		EclRegisterButton ( screenw - panelwidth, paneltop + 295, panelwidth - 7, 15, "Screen Tour (screenshots)", "cheat_screentour" );
+		EclRegisterButtonCallback ( "cheat_screentour", ScreenTourClick );
+
 	}
 
 }
@@ -275,6 +286,7 @@ void CheatInterface::Remove ()
 		EclRemoveButton ( "cheat_eventqueue" );
         EclRemoveButton ( "cheat_revelation" );
 		EclRemoveButton ( "cheat_showlan" );
+		EclRemoveButton ( "cheat_screentour" );
 
 	}
 

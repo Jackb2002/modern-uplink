@@ -13,9 +13,7 @@
 #include <dirent.h>
 #endif
 
-#include <GL/gl.h>
 
-#include <GL/glu.h> /* glu extention library */
 
 #include "redshirt.h"
 
@@ -432,14 +430,14 @@ void SetColour ( char *colourName )
          !app->GetOptions()->GetColour( colourName ) ) {
 
         printf ( "SetColour WARNING : Failed to find colour %s\n", colourName );
-        glColor3f ( 0.0f, 0.0f, 0.0f );
+        Gfx2d_SetColor ( 0.0f, 0.0f, 0.0f );
         return;
 
     }
 
     ColourOption *col = app->GetOptions ()->GetColour ( colourName );
     UplinkAssert (col);
-    glColor3f ( col->r, col->g, col->b );
+    Gfx2d_SetColor ( col->r, col->g, col->b );
 
 }
 

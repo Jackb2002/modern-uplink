@@ -11,10 +11,8 @@ void RestoreGlut ( int, int )
 #include <X11/Xlib.h>
 #include <X11/Xutil.h>
 #include <X11/extensions/xf86vmode.h>
-#include <GL/gl.h>
-#include <GL/glut.h>
-#include <GL/glu.h>
-#include <GL/glx.h>
+
+#include "gfx2d.h"
 
 #include <stdlib.h>
 #include <string.h>
@@ -169,15 +167,8 @@ static void display(void)
 		glTranslatef ( 0.375, 0.375, 0.0 );
 
 		
-		glColor4f ( 1.0f, 0.0f, 0.0f, 1.0f );
-		glBegin ( GL_QUADS ); 
-		{
-		    glVertex2i ( 0, 0 );
-		    glVertex2i ( 639, 0 );
-		    glVertex2i ( 639, 479 );
-		    glVertex2i ( 0, 479 );
-		} 
-		glEnd ();
+		Gfx2d_SetColor ( 1.0f, 0.0f, 0.0f, 1.0f );
+		Gfx2d_FillRect ( 0, 0, 639, 479 );
 
 		glPopAttrib ();
 		glPopMatrix ();

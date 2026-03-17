@@ -8,6 +8,7 @@
 
 #include "game/game.h"
 #include "game/data/data.h"
+#include "game/data/worldconfig.h"
 
 #include "world/world.h"
 #include "world/vlocation.h"
@@ -399,7 +400,7 @@ void Computer::ManageOldLogs ()
 
 				Date testdate;
 				testdate.SetDate ( &(al->date) );
-				testdate.AdvanceMinute ( TIME_TOEXPIRELOGS );
+				testdate.AdvanceMinute ( g_WorldConfig.timeToExpireLogs );
 
 				if ( testdate.Before ( &(game->GetWorld ()->date) ) ) {
 
@@ -624,7 +625,7 @@ void Computer::Update ()
 
         Date damagedate;
         damagedate.SetDate ( &infectiondate );
-        damagedate.AdvanceMinute ( TIME_REVELATIONREPRODUCE );
+        damagedate.AdvanceMinute ( g_WorldConfig.timeRevelationReproduce );
 
         if ( game->GetWorld ()->date.After ( &damagedate ) ) {
 

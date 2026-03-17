@@ -9,6 +9,7 @@
 
 #include "game/game.h"
 #include "game/data/data.h"
+#include "game/data/worldconfig.h"
 
 #include "world/world.h"
 #include "world/computer/computer.h"
@@ -105,7 +106,7 @@ char *LogBank::TraceLog ( char *to_ip, char *logbank_ip, Date *date, int uplinkr
 			// If the log was deleted/overwritten we may be able to recover it
 
 			if ( al->TYPE == LOG_TYPE_DELETED &&
-			     uplinkrating >= MINREQUIREDRATING_UNDELETELOGLEVEL1 ) {
+			     uplinkrating >= g_WorldConfig.minRatingUndeleteLog1 ) {
 
 				if ( internallogs.ValidIndex (i) ) {
 
@@ -123,7 +124,7 @@ char *LogBank::TraceLog ( char *to_ip, char *logbank_ip, Date *date, int uplinkr
 			}
 			else if ( al->TYPE != LOG_TYPE_DELETED &&
 					  LogModified (i) &&
-					  uplinkrating >= MINREQUIREDRATING_UNDELETELOGLEVEL3 ) {
+					  uplinkrating >= g_WorldConfig.minRatingUndeleteLog3 ) {
 
 				// This one isn't deleted but overwritten, however the origional still exists
 
@@ -181,8 +182,8 @@ char *LogBank::TraceLog ( char *to_ip, char *logbank_ip, Date *date, int uplinkr
 							bool isbank = comp_local->TYPE == COMPUTER_TYPE_PUBLICBANKSERVER;
 							bool isgov  = company_local->TYPE == COMPANYTYPE_GOVERNMENT;
 
-							if ( (!isbank || (isbank && uplinkrating >= MINREQUIREDRATING_HACKBANKSERVER)) &&
-								 (!isgov  || (isgov  && uplinkrating >= MINREQUIREDRATING_HACKGOVERNMENTCOMPUTER )) )
+							if ( (!isbank || (isbank && uplinkrating >= g_WorldConfig.minRatingHackBankServer)) &&
+								 (!isgov  || (isgov  && uplinkrating >= g_WorldConfig.minRatingHackGovernment )) )
 								return comp->logbank.TraceLog ( logbank_ip, comp->ip, date, uplinkrating );
 
 						}

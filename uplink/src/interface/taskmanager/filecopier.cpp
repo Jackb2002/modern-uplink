@@ -3,9 +3,7 @@
 #include <windows.h>
 #endif
 
-#include <GL/gl.h>
 
-#include <GL/glu.h> /*_glu_extention_library_*/
 
 
 #include "eclipse.h"
@@ -19,6 +17,7 @@
 
 #include "game/game.h"
 #include "game/data/data.h"
+#include "game/data/worldconfig.h"
 
 #include "interface/interface.h"
 #include "interface/taskmanager/taskmanager.h"
@@ -109,7 +108,7 @@ void FileCopier::SetTarget ( UplinkObject *uo, char *uos, int uoi )
 				Data *data = source->GetData (sourceindex);
 				UplinkAssert (data);
 
-				numticksrequired = (int)(TICKSREQUIRED_COPY * ((float) data->size / (float) game->GetWorld ()->GetPlayer ()->gateway.GetBandwidth ()));
+				numticksrequired = (int)(g_WorldConfig.ticksCopy * ((float) data->size / (float) game->GetWorld ()->GetPlayer ()->gateway.GetBandwidth ()));
 				progress = 0;
 
                 remotefile = strstr ( uos, "fileserverscreen" ) ? true : false;
@@ -176,33 +175,15 @@ void FileCopier::SetTarget ( UplinkObject *uo, char *uos, int uoi )
 void FileCopier::BorderDraw ( Button *button, bool highlighted, bool clicked )
 {
 
-	glBegin ( GL_QUADS );
-
-		if      ( clicked )		glColor4f ( 0.5f, 0.5f, 0.6f, ALPHA );
-		else if ( highlighted ) glColor4f ( 0.2f, 0.2f, 0.5f, ALPHA );
-		else					glColor4f ( 0.2f, 0.2f, 0.4f, ALPHA );
-		glVertex2i ( button->x, button->y );
-
-		if		( clicked )		glColor4f ( 0.7f, 0.7f, 0.6f, ALPHA );
-		else if ( highlighted ) glColor4f ( 0.5f, 0.5f, 0.6f, ALPHA );
-		else					glColor4f ( 0.3f, 0.3f, 0.5f, ALPHA );
-		glVertex2i ( button->x + button->width, button->y );
-
-		if		( clicked )		glColor4f ( 0.5f, 0.5f, 0.6f, ALPHA );
-		else if ( highlighted ) glColor4f ( 0.2f, 0.2f, 0.5f, ALPHA );
-		else					glColor4f ( 0.2f, 0.2f, 0.4f, ALPHA );
-		glVertex2i ( button->x + button->width, button->y + button->height );
-
-		if		( clicked )		glColor4f ( 0.7f, 0.7f, 0.6f, ALPHA );
-		else if ( highlighted ) glColor4f ( 0.5f, 0.5f, 0.6f, ALPHA );
-		else					glColor4f ( 0.3f, 0.3f, 0.5f, ALPHA );
-		glVertex2i ( button->x, button->y + button->height );
-
-	glEnd ();
+	Gfx2d_FillGradientRect ( button->x, button->y, button->width, button->height,
+	    /*tl=*/clicked ? Gfx2dColor{0.5f, 0.5f, 0.6f, ALPHA} : highlighted ? Gfx2dColor{0.2f, 0.2f, 0.5f, ALPHA} : Gfx2dColor{0.2f, 0.2f, 0.4f, ALPHA},
+	    /*tr=*/clicked ? Gfx2dColor{0.7f, 0.7f, 0.6f, ALPHA} : highlighted ? Gfx2dColor{0.5f, 0.5f, 0.6f, ALPHA} : Gfx2dColor{0.3f, 0.3f, 0.5f, ALPHA},
+	    /*br=*/clicked ? Gfx2dColor{0.5f, 0.5f, 0.6f, ALPHA} : highlighted ? Gfx2dColor{0.2f, 0.2f, 0.5f, ALPHA} : Gfx2dColor{0.2f, 0.2f, 0.4f, ALPHA},
+	    /*bl=*/clicked ? Gfx2dColor{0.7f, 0.7f, 0.6f, ALPHA} : highlighted ? Gfx2dColor{0.5f, 0.5f, 0.6f, ALPHA} : Gfx2dColor{0.3f, 0.3f, 0.5f, ALPHA} );
 
 	if ( highlighted || clicked ) {
 
-		glColor4f ( 0.3f, 0.3f, 0.7f, 1.0f );
+		Gfx2d_SetColor ( 0.3f, 0.3f, 0.7f, 1.0f );
 		border_draw ( button );	
 
 	}
@@ -217,26 +198,12 @@ void FileCopier::ProgressDraw ( Button *button, bool highlighted, bool clicked )
 	float scale = (float) button->width / 100.0f;
 	if ( highlighted ) scale *= 2;
 
-	glBegin ( GL_QUADS );
-
-		glColor4f ( 0.0f, 1.5f - scale, scale, 0.6f );
-		glVertex3i ( button->x, button->y, 0 );
-
-		glColor4f ( 0.0f, 1.5f - scale, scale, 0.6f );
-		glVertex3i ( button->x + button->width, button->y, 0 );
-
-		glColor4f ( 0.0f, 1.5f - scale, scale, 0.6f );
-		glVertex3i ( button->x + button->width, button->y + button->height, 0 );
-
-		glColor4f ( 0.0f, 1.5f - scale, scale, 0.6f );
-		glVertex3i ( button->x, button->y + button->height, 0 );
-
-	glEnd ();
+	Gfx2d_FillRect ( button->x, button->y, button->width, button->height );
 
 	int xpos = button->x + 5;
 	int ypos = (button->y + button->height / 2) + 3;
 		
-	glColor4f ( 1.0f, 1.0f, 1.0f, 1.0f );    
+	Gfx2d_SetColor ( 1.0f, 1.0f, 1.0f, 1.0f );    
     GciDrawText ( xpos, ypos, button->caption, HELVETICA_10 );
 
 }

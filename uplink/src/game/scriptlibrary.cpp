@@ -4,9 +4,7 @@
 
 #include "stdafx.h"
 
-#include <GL/gl.h>
 
-#include <GL/glu.h>
 
 #include "eclipse.h"
 #include "soundgarden.h"
@@ -21,6 +19,7 @@
 #include "game/game.h"
 #include "game/scriptlibrary.h"
 #include "game/data/data.h"
+#include "game/data/worldconfig.h"
 
 #include "options/options.h"
 
@@ -607,46 +606,35 @@ void ScriptLibrary::Script31 ()
 void ScriptLibrary::DrawConnection ( Button *button, bool highlighted, bool clicked )
 {
 
-	int screenheight = app->GetOptions ()->GetOptionValue ( "graphics_screenheight" );
-	glScissor ( button->x, screenheight - (button->y + button->height), button->width, button->height );	
-	glEnable ( GL_SCISSOR_TEST );
+	Gfx2d_SetClipRect ( button->x, button->y, button->width, button->height );
 
-	glColor4f ( 0.3f, 0.5f, 1.0f, 1.0f );
-	glLineWidth ( 2.0 );
+	Gfx2d_SetColor ( 0.3f, 0.5f, 1.0f, 1.0f );
+	Gfx2d_SetLineWidth ( 2.0 );
 //    glLineStipple ( 2, 0x1111 );
 //    glEnable ( GL_LINE_STIPPLE );
 
 	if ( button->height == 4 ) {
 
 		// Horizontal button
-		glBegin ( GL_LINES );
-			glVertex2i ( button->x + 1, button->y + 1 );
-			glVertex2i ( button->x + 1 + button->width - 1, button->y + 1 );
-		glEnd ();
+		Gfx2d_DrawLine ( button->x + 1, button->y + 1, button->x + 1 + button->width - 1, button->y + 1 );
 
 	}
 	else if ( button->width == 4 ) {
-		
+
 		// Vertical button
-		glBegin ( GL_LINES );
-			glVertex2i ( button->x + 1, button->y + 1 );
-			glVertex2i ( button->x + 1, button->y + button->height - 1 );
-		glEnd ();
+		Gfx2d_DrawLine ( button->x + 1, button->y + 1, button->x + 1, button->y + button->height - 1 );
 
 	}
 	else {
 
 		// Diagonal button
-		glBegin ( GL_LINES );
-			glVertex2i ( button->x + 1, button->y + 1 );
-			glVertex2i ( button->x + button->width - 1, button->y + button->height - 1 );
-		glEnd ();
+		Gfx2d_DrawLine ( button->x + 1, button->y + 1, button->x + button->width - 1, button->y + button->height - 1 );
 
 	}
 
-	glLineWidth ( 1.0 );
+	Gfx2d_SetLineWidth ( 1.0 );
 //    glDisable ( GL_LINE_STIPPLE );
-	glDisable ( GL_SCISSOR_TEST );
+	Gfx2d_ClearClipRect ();
 
 }
 
@@ -750,7 +738,7 @@ void ScriptLibrary::Script33 ()
     Computer *bank = game->GetWorld ()->GetComputer ( NameGenerator::GenerateInternationalBankName("Uplink") );
 	UplinkAssert (bank);
 	int accno = game->GetWorld ()->GetPlayer ()->CreateNewAccount ( bank->ip, name, password, 
-																	0, PLAYER_START_BALANCE );
+																	0, g_WorldConfig.playerStartBalance );
 	game->GetWorld ()->GetPlayer ()->GiveLink ( bank->ip );
 
 	// Store the new player's account on Uplink's computer
@@ -1450,7 +1438,7 @@ void ScriptLibrary::Script50 ()
 
 		*/
 
-	game->GetWorld ()->GetPlayer ()->ChangeBalance ( COST_UPLINK_NEWGATEWAY * -1, "Uplink Corporation : New gateway" );
+	game->GetWorld ()->GetPlayer ()->ChangeBalance ( g_WorldConfig.costNewGateway * -1, "Uplink Corporation : New gateway" );
 
     // Recreate some of the missing interface
 
@@ -1695,7 +1683,7 @@ void ScriptLibrary::Script71 ()
                "the data.  Certainly there are only a handful of agents capable, and you are indeed one.\n\n"
                "We have set up a file Server at the address below, and supplied you with a login.  If the rumour is "
                "true, we will be willing to pay you "
-            << PAYMENT_SPECIALMISSION_MOLE << " for all of the data files and the Agent List program.  "
+            << g_WorldConfig.paySpecialMole << " for all of the data files and the Agent List program.  "
                "Payment will be up to the amount specified - if we "
                "dont receive all of the data we will reduce payment accordingly.\n\n"
                "If we have made a mistake and you are not the person with whom we should be talking, then we apologise.  "

@@ -33,6 +33,7 @@ public:
 
 	void SetTargetButton ( char *bname );
 
+	using LocalInterfaceScreen::Create;
 	void Create ( int x, int y );
 	void Remove ();
 	bool IsVisible ();

@@ -6,6 +6,7 @@
 
 #include "game/game.h"
 #include "game/data/data.h"
+#include "game/data/worldconfig.h"
 
 #include "options/options.h"
 
@@ -196,7 +197,7 @@ void ConsequenceGenerator::CaughtHacking ( Person *person, Computer *comp )
 
 			Date *date = new Date ();
 			date->SetDate ( &(game->GetWorld ()->date) );
-			date->AdvanceMinute ( TIME_TOPAYLEGALFINE );
+			date->AdvanceMinute ( g_WorldConfig.timeToPayLegalFine );
 			date->SetDate ( 0, 0, 0, date->GetDay (), date->GetMonth (), date->GetYear () );			// Round to midnight
 
 			Mission *mission = MissionGenerator::Generate_PayFine ( person, company, finesize, date, reason );
@@ -221,11 +222,11 @@ void ConsequenceGenerator::CaughtHacking ( Person *person, Computer *comp )
 
 		Date duedate;
 		duedate.SetDate ( &(game->GetWorld ()->date) );
-		duedate.AdvanceMinute ( TIME_LEGALACTION );
+		duedate.AdvanceMinute ( g_WorldConfig.timeLegalAction );
 
 		Date warningdate;
 		warningdate.SetDate ( &duedate );
-		warningdate.AdvanceMinute ( TIME_LEGALACTION_WARNING * -1 );
+		warningdate.AdvanceMinute ( g_WorldConfig.timeLegalActionWarning * -1 );
 
 
 		if ( strcmp ( person->name, "PLAYER" ) != 0 ) {
@@ -281,11 +282,11 @@ void ConsequenceGenerator::CaughtHacking ( Person *person, Computer *comp )
 
 		Date duedate;
 		duedate.SetDate ( &(game->GetWorld ()->date) );
-		duedate.AdvanceMinute ( TIME_TACTICALACTION );
+		duedate.AdvanceMinute ( g_WorldConfig.timeTacticalAction );
 
 		Date warningdate;
 		warningdate.SetDate ( &duedate );
-		warningdate.AdvanceMinute ( TIME_TACTICALACTION_WARNING * -1 );
+		warningdate.AdvanceMinute ( g_WorldConfig.timeTacticalActionWarning * -1 );
 
 		if ( strcmp ( person->name, "PLAYER" ) != 0 ) {
 
@@ -372,11 +373,11 @@ void ConsequenceGenerator::DidntPayFine ( Person *person, Mission *fine )
 
 	Date duedate;
 	duedate.SetDate ( &(game->GetWorld ()->date) );
-	duedate.AdvanceMinute ( TIME_LEGALACTION );
+	duedate.AdvanceMinute ( g_WorldConfig.timeLegalAction );
 
 	Date warningdate;
 	warningdate.SetDate ( &duedate );
-	warningdate.AdvanceMinute ( TIME_LEGALACTION_WARNING * -1 );
+	warningdate.AdvanceMinute ( g_WorldConfig.timeLegalActionWarning * -1 );
 
 	int finesize;
 	sscanf ( fine->completionC, "%d", &finesize );
@@ -459,7 +460,7 @@ void ConsequenceGenerator::ComputerHacked ( Computer *comp, AccessLog *al )
 		UplinkAssert (hacker);
 
 		if ( hacker == game->GetWorld ()->GetPlayer () ||
-			NumberGenerator::RandomNumber (100) < PROB_GENERATETRACEHACKERMISSION ) {
+			NumberGenerator::RandomNumber (100) < g_WorldConfig.probGenerateTraceHackerMission ) {
 
 			// If this hasn't already been noticed, generate a new trace hacker mission
 			// No point in generating another tracehacker mission if that person and machine
@@ -543,7 +544,7 @@ void ConsequenceGenerator::MissionCompleted_StealFile	( Mission *mission, Person
 		NewsGenerator::AllFilesStolen ( comp, filetype, totalfilesize );
 
 		if ( person == game->GetWorld ()->GetPlayer () ||
-			 NumberGenerator::RandomNumber (100) < PROB_GENERATETRACEHACKERMISSION ) {
+			 NumberGenerator::RandomNumber (100) < g_WorldConfig.probGenerateTraceHackerMission ) {
 
 			MissionGenerator::Generate_TraceHacker ( mission, person );
 
@@ -564,7 +565,7 @@ void ConsequenceGenerator::MissionCompleted_DestroyFile ( Mission *mission, Pers
 	if ( strcmp (filename, "ALL") == 0 ) {
 
 		if ( person == game->GetWorld ()->GetPlayer () ||
-			 NumberGenerator::RandomNumber (100) < PROB_GENERATETRACEHACKERMISSION ) {
+			 NumberGenerator::RandomNumber (100) < g_WorldConfig.probGenerateTraceHackerMission ) {
 
 			MissionGenerator::Generate_TraceHacker ( mission, person );
 
@@ -581,7 +582,7 @@ void ConsequenceGenerator::MissionCompleted_ChangeAccount ( Mission *mission, Pe
 	UplinkAssert (person);
 
 	if ( person == game->GetWorld ()->GetPlayer () ||
-		 NumberGenerator::RandomNumber (100) < PROB_GENERATETRACEHACKERMISSION ) {
+		 NumberGenerator::RandomNumber (100) < g_WorldConfig.probGenerateTraceHackerMission ) {
 
 		// Extract values from the mission
 

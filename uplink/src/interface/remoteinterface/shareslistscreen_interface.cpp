@@ -3,9 +3,7 @@
 #include <windows.h>
 #endif
 
-#include <GL/gl.h>
 
-#include <GL/glu.h>
 
 #include "eclipse.h"
 #include "gucci.h"
@@ -93,26 +91,24 @@ void SharesListScreenInterface::ShareDraw ( Button *button, bool highlighted, bo
 
 		if ( shareindex % 2 == 0 ) {
 
-			glBegin ( GL_QUADS );
-				glColor3ub ( 8, 20, 80 );		glVertex2i ( button->x, button->y );
-				glColor3ub ( 8, 20, 0 );		glVertex2i ( button->x + button->width, button->y );
-				glColor3ub ( 8, 20, 80 );		glVertex2i ( button->x + button->width, button->y + button->height );
-				glColor3ub ( 8, 20, 0 );		glVertex2i ( button->x, button->y + button->height );
-			glEnd ();
+			Gfx2d_FillGradientRect ( button->x, button->y, button->width, button->height,
+			    /*tl=*/Gfx2dColor{8/255.0f, 20/255.0f, 80/255.0f, 1.0f},
+			    /*tr=*/Gfx2dColor{8/255.0f, 20/255.0f, 0/255.0f, 1.0f},
+			    /*br=*/Gfx2dColor{8/255.0f, 20/255.0f, 80/255.0f, 1.0f},
+			    /*bl=*/Gfx2dColor{8/255.0f, 20/255.0f, 0/255.0f, 1.0f} );
 
 		}
 		else {
 
-			glBegin ( GL_QUADS );
-				glColor3ub ( 8, 20, 0 );		glVertex2i ( button->x, button->y );
-				glColor3ub ( 8, 20, 80 );		glVertex2i ( button->x + button->width, button->y );
-				glColor3ub ( 8, 20, 0 );		glVertex2i ( button->x + button->width, button->y + button->height );
-				glColor3ub ( 8, 20, 80 );		glVertex2i ( button->x, button->y + button->height );
-			glEnd ();
+			Gfx2d_FillGradientRect ( button->x, button->y, button->width, button->height,
+			    /*tl=*/Gfx2dColor{8/255.0f, 20/255.0f, 0/255.0f, 1.0f},
+			    /*tr=*/Gfx2dColor{8/255.0f, 20/255.0f, 80/255.0f, 1.0f},
+			    /*br=*/Gfx2dColor{8/255.0f, 20/255.0f, 0/255.0f, 1.0f},
+			    /*bl=*/Gfx2dColor{8/255.0f, 20/255.0f, 80/255.0f, 1.0f} );
 
 		}
 
-		glColor4f ( 1.0f, 1.0f, 1.0f, 1.0f );
+		Gfx2d_SetColor ( 1.0f, 1.0f, 1.0f, 1.0f );
 
 		char currentprice [16];
 		UplinkSnprintf ( currentprice, sizeof ( currentprice ), "%d c", company->GetSharePrice () );
@@ -135,14 +131,14 @@ void SharesListScreenInterface::ShareDraw ( Button *button, bool highlighted, bo
 		GciDrawText ( button->x + 20, button->y + 10, company->name );
 		GciDrawText ( button->x + 200, button->y + 10, currentprice );
 
-		if ( company->GetShareChange () < 0 ) glColor4f ( 1.0f, 0.0f, 0.0f, 1.0f );
+		if ( company->GetShareChange () < 0 ) Gfx2d_SetColor ( 1.0f, 0.0f, 0.0f, 1.0f );
 		GciDrawText ( button->x + 300, button->y + 10, changeinprice );
 
 		// Draw a bounding box
 
 		if ( highlighted ) {
 
-			glColor4f ( 1.0f, 1.0f, 1.0f, 1.0f );
+			Gfx2d_SetColor ( 1.0f, 1.0f, 1.0f, 1.0f );
 			border_draw ( button );
 
 		}
@@ -196,7 +192,7 @@ void SharesListScreenInterface::FilterDraw ( Button *button, bool highlighted, b
 
 	textbutton_draw ( button, highlighted, clicked );
 
-	glColor3f ( 1.0f, 1.0f, 1.0f );
+	Gfx2d_SetColor ( 1.0f, 1.0f, 1.0f );
 	border_draw ( button );
 
 }

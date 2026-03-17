@@ -3,265 +3,183 @@
 #endif
 
 #include <stdio.h>
-
-#include <GL/gl.h>
-
-//#define USE_FTGL
-//#define USE_GLTT
-
+#include <math.h>
 #include <map>
+
+#include <SDL2/SDL.h>
+#include <SDL2/SDL_ttf.h>
 
 #include "gucci.h"
 #include "gucci_internal.h"
+#include "gfx2d.h"
 #include "tosser.h"
 
-#ifdef USE_FTGL
-#  ifdef WIN32
-#include <FTFace.h>
-#include <FTGLBitmapFont.h>
-//#include <FTGLPixmapFont.h>
-#  else
-#include <ftgl/FTGLBitmapFont.h>
-//#include <ftgl/FTGLPixmapFont.h>
-// FTFace was removed in FTGL 2.1.3; use compat stub
-#include <ftgl/FTFace.h>
-#  endif
-
-static std::map<int, FTGLBitmapFont *> fonts;
-//static std::map<int, FTGLPixmapFont *> fonts;
-#endif // USE_FTGL
-
-#ifdef USE_GLTT
-#  ifdef WIN32
-#include <FTFace.h>
-#include <FTEngine.h>
-#include <GLTTBitmapFont.h>
-#  else
-#include <gltt/FTFace.h>
-#include <gltt/FTEngine.h>
-#include <gltt/GLTTBitmapFont.h>
-#  endif
-
-static std::map<int, GLTTBitmapFont *> fonts;
-#endif // USE_GLTT
-
-#include <math.h>
+extern SDL_Renderer *g_sdlRenderer;
 
 using namespace std;
 
 #include "mmgr.h"
 
-static BTree<FTFace *> faces;
+
+static map<int, TTF_Font *> fonts;
+static bool s_ttfInited = false;
 
 int  gci_defaultfont = HELVETICA_12;
 bool gci_truetypeenabled = false;
 
+
 void GciSetDefaultFont ( int STYLE )
 {
-
-	gci_defaultfont = STYLE;
-
+    gci_defaultfont = STYLE;
 }
 
 void GciDrawText ( int x, int y, char *text )
 {
-
-	GciDrawText ( x, y, text, gci_defaultfont );
-
+    GciDrawText ( x, y, text, gci_defaultfont );
 }
 
 int GciTextWidth ( char *text )
 {
-	
-	return GciTextWidth ( text, gci_defaultfont );
-
+    return GciTextWidth ( text, gci_defaultfont );
 }
 
 void GciEnableTrueTypeSupport ()
 {
-
-	gci_truetypeenabled = true;
-
+    if ( !s_ttfInited ) {
+        if ( TTF_Init() != 0 ) {
+            printf ( "TTF_Init failed: %s\n", TTF_GetError() );
+            return;
+        }
+        s_ttfInited = true;
+    }
+    gci_truetypeenabled = true;
 }
 
 void GciDisableTrueTypeSupport ()
 {
-
-	gci_truetypeenabled = false;
-
+    gci_truetypeenabled = false;
 }
 
-bool GciRegisterTrueTypeFont( const char *filename )
+bool GciRegisterTrueTypeFont ( const char *filename )
 {
     return true;
 }
 
-bool GciUnregisterTrueTypeFont( const char *filename )
+bool GciUnregisterTrueTypeFont ( const char *filename )
 {
     return true;
 }
-
-static FTFace * RegisterFace( const char *familyname, const char *filename )
-{
-    if (faces.GetData(familyname))
-        return faces.GetData(familyname);
-    
-    FTFace *face;
-#ifdef USE_GLTT
-	face = new FTFace();
-    if (!face->open(filename)) {
-        delete face;
-        return NULL;
-    }
-#endif // USE_GLTT
-#ifdef USE_FTGL
-	face = new FTFace(filename);
-    if (face->Error() != 0) {
-        delete face;
-        return NULL;
-    }
-#endif // USE_GLTT
-    faces.PutData(familyname, face);
-    return face;
-}
-
-static void UnregisterFace( const char *familyname )
-{
-    FTFace *face = faces.GetData(familyname);
-    if (face) {
-        faces.RemoveData(familyname);
-        delete face;
-    }
-}
-
 
 void GciDrawText ( int x, int y, char *text, int STYLE )
 {
+    if ( !text || !text[0] ) return;
 
-    if ( gci_truetypeenabled && fonts[STYLE] ) {
-            
-        // Use true type fonts
-#ifdef USE_GLTT        
-        GLTTBitmapFont *font = fonts[STYLE];
-        font->output( x, y, text );
-#endif // USE_GLTT
-#ifdef USE_FTGL
-		FTGLBitmapFont *font = fonts[STYLE];
-		//FTGLPixmapFont *font = fonts[STYLE];
-        glRasterPos2i(x, y);
-		font->Render(text);
-#endif // USE_FTGL
-
-        }
-    else {
-      GciFallbackDrawText( x, y, text, STYLE );
+    if ( !gci_truetypeenabled || !fonts[STYLE] ) {
+        GciFallbackDrawText ( x, y, text, STYLE );
+        return;
     }
+
+    TTF_Font *font = fonts[STYLE];
+    Gfx2dColor col = Gfx2d_GetCurrentColor();
+    SDL_Color sdlCol = {
+        (Uint8)( col.r * 255.0f ),
+        (Uint8)( col.g * 255.0f ),
+        (Uint8)( col.b * 255.0f ),
+        255
+    };
+
+    SDL_Surface *surf = TTF_RenderUTF8_Blended ( font, text, sdlCol );
+    if ( !surf ) {
+        GciFallbackDrawText ( x, y, text, STYLE );
+        return;
+    }
+
+    int tw = surf->w;
+    int th = surf->h;
+
+    SDL_Texture *tex = SDL_CreateTextureFromSurface ( g_sdlRenderer, surf );
+    SDL_FreeSurface ( surf );
+    if ( !tex ) {
+        GciFallbackDrawText ( x, y, text, STYLE );
+        return;
+    }
+
+    SDL_SetTextureBlendMode ( tex, SDL_BLENDMODE_BLEND );
+    SDL_SetTextureScaleMode ( tex, SDL_ScaleModeNearest );
+
+    // Baseline at screen (x, y); ascenders go upward (smaller y in top-down coords).
+    // The font was loaded at pointSize*scale, so divide the texture dimensions back
+    // to logical coords — SDL's upscale to the drawable cancels it out perfectly.
+    float scale  = GciGetRenderScale();
+    int ascent   = TTF_FontAscent ( font );
+    int ytop     = y - (int)( ascent / scale + 0.5f );
+    int dstW     = (int)( tw / scale + 0.5f );
+    int dstH     = (int)( th / scale + 0.5f );
+
+    SDL_Rect dst = { x, ytop, dstW, dstH };
+    SDL_RenderCopy ( g_sdlRenderer, tex, NULL, &dst );
+
+    SDL_DestroyTexture ( tex );
+
+    // Restore SDL draw colour to match s_color (SDL_RenderCopy doesn't change it)
+    SDL_SetRenderDrawColor ( g_sdlRenderer,
+        (Uint8)(col.r * 255.0f), (Uint8)(col.g * 255.0f),
+        (Uint8)(col.b * 255.0f), (Uint8)(col.a * 255.0f) );
 }
 
 int GciTextWidth ( char *text, int STYLE )
 {
-  if (fonts[STYLE]) {
-#ifdef USE_GLTT
-        return fonts[STYLE]->getWidth(text);
-#endif
-#ifdef USE_FTGL
-    float llx, lly, llz, urx, ury, urz;
-    fonts[STYLE]->BBox( text, llx, lly, llz, urx, ury, urz );
-    return (int)(fabs(llx - urx) + 0.5);
-#endif
-  }
-    else 
-    return GciFallbackTextWidth( text, STYLE );
+    if ( !text || !text[0] ) return 0;
+    if ( fonts[STYLE] ) {
+        int w = 0, h = 0;
+        TTF_SizeUTF8 ( fonts[STYLE], text, &w, &h );
+        // Font was loaded at physical scale; convert back to logical coords
+        return (int)( w / GciGetRenderScale() + 0.5f );
+    }
+    return GciFallbackTextWidth ( text, STYLE );
 }
 
 bool GciLoadTrueTypeFont ( int index, char *fontname, char *filename, int size )
 {
-
-    if (gci_truetypeenabled) {
-        FTFace *face = RegisterFace( fontname, filename );
-        
-        if (!face)
-            return false;
-        
-#ifdef USE_GLTT
-        int pointSize = int (size * 72.0 / 96.0 + 0.5);
-        
-        GLTTBitmapFont *font = new GLTTBitmapFont(face);
-
-        if (!font->create(pointSize)) {
-            delete font;
-            return false;
-        }
-#endif // USE_GLTT
-#ifdef USE_FTGL
-        int pointSize = int (size * 72.0 / 96.0 + 0.5);
-        
-        FTGLBitmapFont *font = new FTGLBitmapFont(filename);
-        //FTGLPixmapFont *font = new FTGLPixmapFont(filename);
-        if (font->Error() != 0 || !font->FaceSize(pointSize, 96)) {
-            delete font;
-            return false;
-        }
-#endif // USE_FTGL
-            
-        GciDeleteTrueTypeFont(index);
-        fonts[index] = font;
-
-        return true;
-    }
-    else {
+    if ( !gci_truetypeenabled ) {
         printf ( "GciLoadTrueTypeFont called, but truetypes are not enabled\n" );
         return false;
     }
+
+    // Render at physical pixel density so text is crisp after SDL's logical scaling.
+    float scale   = GciGetRenderScale();
+    int pointSize = int ( size * scale * 72.0 / 96.0 + 0.5 );
+    TTF_Font *font = TTF_OpenFont ( filename, pointSize );
+    if ( !font ) {
+        printf ( "TTF_OpenFont(%s, %d) failed: %s\n", filename, pointSize, TTF_GetError() );
+        return false;
+    }
+
+    GciDeleteTrueTypeFont ( index );
+    fonts[index] = font;
+    return true;
 }
 
 void GciDeleteTrueTypeFont ( int index )
 {
-#ifdef USE_FTGL
-    if (fonts[index]) 
-        delete fonts[index];
-#endif
-
-#ifdef USE_GLTT
-  // FTGL's destructor hangs, for some reason!
-    delete fonts[index];
-#endif
-    fonts[index] = NULL;
+    if ( fonts[index] ) {
+        TTF_CloseFont ( fonts[index] );
+        fonts[index] = NULL;
+    }
 }
 
 void GciDeleteAllTrueTypeFonts ()
 {
-    // Delete all the frickin' fonts
-#ifdef USE_GLTT    
-    for (map<int, GLTTBitmapFont *>::iterator x = fonts.begin(); x != fonts.end(); x++)
-        GciDeleteTrueTypeFont(x->first);
-#else
-    for (map<int, FTGLBitmapFont *>::iterator x = fonts.begin(); x != fonts.end(); x++)
-    //for (map<int, FTGLPixmapFont *>::iterator x = fonts.begin(); x != fonts.end(); x++)
-        GciDeleteTrueTypeFont(x->first);
-#endif
-    // Delete all the frickin' faces
-
-    DArray <FTFace *> *thefaces = faces.ConvertToDArray ();
-    
-    for ( int id = 0; id < thefaces->Size (); ++id ) {
-        if ( thefaces->ValidIndex (id) ) {
-
-            FTFace *theface = thefaces->GetData (id);
-            delete theface;
-
+    for ( auto &kv : fonts ) {
+        if ( kv.second ) {
+            TTF_CloseFont ( kv.second );
+            kv.second = NULL;
         }
     }
+    fonts.clear();
 
-    // Delete the structures
-
-    delete thefaces;
-    faces.Empty ();
-    fonts.clear ();
-
-#ifdef USE_GLTT
-	// Added to kill the remaining memory leaks, not needed, could be removed if a updated library come and this function is not in.
-	//FTEngine::destroyStaticEngine();
-#endif
-
+    if ( s_ttfInited ) {
+        TTF_Quit();
+        s_ttfInited = false;
+    }
 }

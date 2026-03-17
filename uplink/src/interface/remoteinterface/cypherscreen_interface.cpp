@@ -3,8 +3,6 @@
 #include "windows.h"
 #endif
 
-#include <GL/gl.h>
-#include <GL/glu.h>
 
 
 #include "gucci.h"
@@ -61,9 +59,7 @@ void CypherScreenInterface::DrawCypher ( Button *button, bool highlighted, bool 
 	CypherScreenInterface *thisint = (CypherScreenInterface *) game->GetInterface ()->GetRemoteInterface ()->GetInterfaceScreen ();
 	UplinkAssert (thisint);
 
-	int screenheight = app->GetOptions ()->GetOptionValue ( "graphics_screenheight" );
-	glScissor ( button->x, screenheight - (button->y + button->height), button->width, button->height );	
-	glEnable ( GL_SCISSOR_TEST );
+	Gfx2d_SetClipRect ( button->x, button->y, button->width, button->height );
 
 
 	clear_draw ( button->x, button->y, button->width, button->height );
@@ -80,23 +76,18 @@ void CypherScreenInterface::DrawCypher ( Button *button, bool highlighted, bool 
 			if ( thisint->cypherlock[i][j] ) {
 				
 				float shade = 0.2f + (float) (thisint->cypher [i][j] - '0') / 10.0f;
-				glColor4f ( shade, shade, shade, 1.0f );
+				Gfx2d_SetColor ( shade, shade, shade, 1.0f );
 
 				int cubeW = (button->width / CYPHER_WIDTH) + 1;
 				int cubeH = (button->height / CYPHER_HEIGHT) + 1;
 
-				glBegin ( GL_QUADS );
-					glVertex2i ( xpos, ypos - 10 );
-					glVertex2i ( xpos + cubeW, ypos - 10 );
-					glVertex2i ( xpos + cubeW, ypos + cubeH - 10 );
-					glVertex2i ( xpos, ypos + cubeH - 10 );
-				glEnd ();
+				Gfx2d_FillRect ( xpos, ypos - 10, cubeW, (ypos + cubeH - 10) - (ypos - 10) );
 
-				glColor4f ( 1.0f, 1.0f, 1.0f, 1.0f );
+				Gfx2d_SetColor ( 1.0f, 1.0f, 1.0f, 1.0f );
 
 			}
 			else
-				glColor4f ( 0.6f, 0.6f, 0.6f, 1.0f );
+				Gfx2d_SetColor ( 0.6f, 0.6f, 0.6f, 1.0f );
 
 			GciDrawText ( xpos, ypos, text, HELVETICA_12 );
 
@@ -104,11 +95,11 @@ void CypherScreenInterface::DrawCypher ( Button *button, bool highlighted, bool 
 	}
 
 	if ( clicked || highlighted ) {
-		glColor4f ( 1.0f, 1.0f, 1.0f, 1.0f );
+		Gfx2d_SetColor ( 1.0f, 1.0f, 1.0f, 1.0f );
 		border_draw ( button );
 	}
 
-	glDisable ( GL_SCISSOR_TEST );
+	Gfx2d_ClearClipRect ();
 
 }
 

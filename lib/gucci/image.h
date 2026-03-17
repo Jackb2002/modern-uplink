@@ -12,7 +12,7 @@
 */
 
 
-class Image  
+class Image
 {
 
 protected:
@@ -20,12 +20,15 @@ protected:
 	int width, height;
 	char alpha;
         unsigned char *rgb_pixels;
+	void *sdl_texture;			// SDL_Texture* — opaque to avoid pulling SDL.h into all includers
 
 	void SetAlphaBorderRec ( int x, int y, unsigned char a, unsigned char r, unsigned char g, unsigned char b );
+	void EnsureTexture ();
+	void InvalidateTexture ();
 
 public:
-	
-	unsigned char *pixels;	
+
+	unsigned char *pixels;
 
 	Image();
 	Image( const Image& img );
@@ -49,6 +52,7 @@ public:
 	void ScaleToOpenGL ();							// Resizes to valid OGL sizes (powers of 2)
 
 	void Draw ( int x, int y );
+	void Draw ( int x, int y, int destw, int desth );	// scaled
 	void DrawBlend ( int x, int y );
 
 	void CreateErrorBitmap ();						// Makes the image into an error cross

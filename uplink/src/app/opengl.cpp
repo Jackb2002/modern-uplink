@@ -8,10 +8,6 @@
 
 #include "stdafx.h"
 
-#include <GL/gl.h>
-
-#include <GL/glu.h>
-
 #include <SDL2/SDL.h>
 
 #include "tosser.h"
@@ -58,6 +54,9 @@ static bool IsDebuggerAttached ()
     sysctl(mib, 4, &info, &size, nullptr, 0);
     return (info.kp_proc.p_flag & P_TRACED) != 0;
 }
+#elif defined(WIN32)
+#include <windows.h>
+static bool IsDebuggerAttached () { return IsDebuggerPresent() != FALSE; }
 #else
 static bool IsDebuggerAttached () { return false; }
 #endif
@@ -152,6 +151,8 @@ void opengl_initialise (int argc, char **argv)
 		UplinkAbort ( errorMessageInit );
 	}
 
+	Gfx2d_SetScreenSize ( screenWidth, screenHeight );
+
 	if ( debugging ) printf ( "Initialising OpenGL...\n" );
 	init();
 	if ( debugging ) printf ( "Finished initialising OpenGL.\n" );
@@ -238,67 +239,6 @@ bool opengl_setSoftwareRendering ( bool softwareRendering )
 
 local void init(void)
 {
-
-/*
-	// First things first - show the OpenGL version in use
-	printf ( "\n" );
-	printf ( "OpenGL Driver Information\n" );
-	printf ( "Vendor   : %s\n", glGetString ( GL_VENDOR ) );
-	printf ( "Renderer : %s\n", glGetString ( GL_RENDERER ) );
-	printf ( "Version  : %s\n", glGetString ( GL_VERSION ) );
-	printf ( "GL Utils : %s\n", gluGetString ( (GLenum) GLU_VERSION ) );
-	printf ( "\n" );
-*/
-
-	glClearColor(0.0, 0.0, 0.0, 0.0);
-
-	// ====================================================================== 
-	// Fix for Riva TNT cards (these don't automatically clear the background
-	// UPDATE : Should now 	be covered by the GLUT_NORMAL_DAMAGED code in display()
-	// int screenwidth = app->GetOptions ()->GetOptionValue ( "graphics_screenwidth" );
-	// int screenheight = app->GetOptions ()->GetOptionValue ( "graphics_screenheight" );
-	// clear_draw ( 0, 0, screenwidth, screenheight );
-	// ======================================================================
-
-//	glEnable(GL_DEPTH_TEST);
-	glDisable ( GL_DEPTH_TEST );
-		
-	glMatrixMode(GL_MODELVIEW);
-
-	glTexEnvf ( GL_TEXTURE_ENV, GL_TEXTURE_ENV_MODE, GL_MODULATE );	
-
-        glDisable(GL_ALPHA_TEST);        
-        glDisable(GL_FOG);        
-		glDisable(GL_LIGHTING);
-        glDisable(GL_LOGIC_OP);        
-		glDisable(GL_STENCIL_TEST);
-        glDisable(GL_TEXTURE_1D);      
-		glDisable(GL_TEXTURE_2D);
-		glDisable(GL_BLEND);
-		
-        glPixelTransferi(GL_MAP_COLOR, GL_FALSE);
-        glPixelTransferi(GL_RED_SCALE, 1);
-        glPixelTransferi(GL_RED_BIAS, 0);
-        glPixelTransferi(GL_GREEN_SCALE, 1);
-        glPixelTransferi(GL_GREEN_BIAS, 0);
-        glPixelTransferi(GL_BLUE_SCALE, 1);
-        glPixelTransferi(GL_BLUE_BIAS, 0);
-        glPixelTransferi(GL_ALPHA_SCALE, 1);
-        glPixelTransferi(GL_ALPHA_BIAS, 0);
-
-	GLuint texName;
-	glGenTextures( 1, &texName );
-	glBindTexture ( GL_TEXTURE_2D, texName );	
-
-	glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_REPEAT);
-	glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_REPEAT);
-	glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
-	glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
-
-	glHint ( GL_POLYGON_SMOOTH_HINT, GL_NICEST );
-	glHint ( GL_LINE_SMOOTH_HINT,	 GL_NICEST );
-	glHint ( GL_POINT_SMOOTH_HINT,	 GL_NICEST );
-
     EclReset ( app->GetOptions ()->GetOptionValue ("graphics_screenwidth"),
 			   app->GetOptions ()->GetOptionValue ("graphics_screenheight") );
 	EclRegisterClearDrawFunction      ( clear_draw );
@@ -368,40 +308,12 @@ void display(void)
 
 		//  Draw the Eclipse buttons
 
-		////For speed testing
-		//static int counter = 0;
-		//int inter1, inter2;
-		//inter1 = (int) ( EclGetAccurateTime () * 100 );
-
-		glPushMatrix ();
-		glLoadIdentity ();
-		glMatrixMode ( GL_PROJECTION );
-		glPushMatrix ();
-		glLoadIdentity ();
-		glPushAttrib ( GL_ALL_ATTRIB_BITS );
-        
-		glOrtho ( 0.0, app->GetOptions ()->GetOptionValue ( "graphics_screenwidth" ), 
-					   app->GetOptions ()->GetOptionValue ( "graphics_screenheight" ), 0.0, -1.0, 1.0 );
-
-		glTranslatef ( 0.375f, 0.375f, 0.0f );
-
-		// Added by Fran�ois for testing new display
-		EclClearRectangle ( 0, 0, app->GetOptions ()->GetOptionValue ( "graphics_screenwidth" ), 
+		EclClearRectangle ( 0, 0, app->GetOptions ()->GetOptionValue ( "graphics_screenwidth" ),
 								  app->GetOptions ()->GetOptionValue ( "graphics_screenheight" ) );
-        
+
 		EclDrawAllButtons ();
 
-		glPopAttrib ();
-		glPopMatrix ();
-		glMatrixMode ( GL_MODELVIEW );
-		glPopMatrix ();
-
-		//  Swap the buffers, do it all again to the new back-buffer
 		GciSwapBuffers();
-	/*
-	}
-	*/
-	glFinish();
 
 	////For speed testing
 	//inter2 = (int) ( EclGetAccurateTime () * 100 );
@@ -509,7 +421,8 @@ void specialkeyboard (int key, int x, int y)
 		case GCI_KEY_F1:							// Cheat menu
 
 #ifdef CHEATMODES_ENABLED
-            game->GetInterface ()->GetLocalInterface ()->RunScreen ( SCREEN_CHEATS );
+            if ( game->IsRunning () )
+                game->GetInterface ()->GetLocalInterface ()->RunScreen ( SCREEN_CHEATS );
 #else
 	#ifndef DEMOGAME
 		#ifndef WAREZRELEASE								// Prevent cheats from working in the warez release
@@ -643,22 +556,12 @@ local void mousedraw ( Button *button, bool highlighted, bool clicked )
 
 	UplinkAssert (button);
 
-	glColor4f ( 1.0f, 1.0f, 1.0f, 1.0f );
-
-	glBegin ( GL_LINES );
-
-		glLineWidth ( 1.0 );
-		glVertex2i ( button->x, button->y );
-		glVertex2i ( button->x + button->width - 1, button->y + button->height - 1 );
-		
-		glVertex2i ( button->x, button->y );
-		glVertex2i ( (int) ( button->x + button->width/1.5 ), button->y );
-
-		glVertex2i ( button->x, button->y );
-		glVertex2i ( button->x, (int) ( button->y + button->height/1.5 ) );
-	glEnd ();
-
-	glLineWidth ( 1.0 );
+	Gfx2d_SetColor ( 1.0f, 1.0f, 1.0f, 1.0f );
+	Gfx2d_SetLineWidth ( 1.0 );
+	Gfx2d_DrawLine ( button->x, button->y, button->x + button->width - 1, button->y + button->height - 1 );
+	Gfx2d_DrawLine ( button->x, button->y, (int) ( button->x + button->width/1.5 ), button->y );
+	Gfx2d_DrawLine ( button->x, button->y, button->x, (int) ( button->y + button->height/1.5 ) );
+	Gfx2d_SetLineWidth ( 1.0 );
 
 }
 
@@ -761,20 +664,8 @@ int get_mouseY ()
 
 void resize(int width, int height)
 {
-
-	if (height == 0) height = 1;
-	
-	glMatrixMode(GL_PROJECTION);
-	glLoadIdentity();
-
-	/* note we divide our width by our height to get the aspect ratio */
-	gluPerspective(45.0, width / height, 1.0, 400.0);
-
-	/* set initial position */
-	glTranslatef(0.0, -5.0, -150.0);
-
-	glMatrixMode(GL_MODELVIEW);
-
+	// SDL_Renderer handles the viewport automatically — nothing to do here.
+	(void)width; (void)height;
 }
 
 void setcallbacks ()

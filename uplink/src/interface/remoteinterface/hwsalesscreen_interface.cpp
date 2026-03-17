@@ -3,9 +3,7 @@
 #include <windows.h>
 #endif
 
-#include <GL/gl.h>
 
-#include <GL/glu.h>
 
 #include <stdio.h>
 
@@ -18,8 +16,11 @@
 #include "app/miscutils.h"
 #include "app/opengl_interface.h"
 
+#include "options/options.h"
+
 #include "game/game.h"
 #include "game/data/data.h"
+#include "game/data/worldconfig.h"
 
 #include "world/computer/computerscreen/genericscreen.h"
 
@@ -146,12 +147,11 @@ void HWSalesScreenInterface::DrawHWButton ( Button *button, bool highlighted, bo
 		
 		if ( index == currentselect ) {
 
-			glBegin ( GL_QUADS );
-				SetColour ( "PanelHighlightA" );        glVertex2i ( button->x, button->y );
-				SetColour ( "PanelHighlightB" );        glVertex2i ( button->x + button->width, button->y );
-				SetColour ( "PanelHighlightA" );        glVertex2i ( button->x + button->width, button->y + button->height );
-				SetColour ( "PanelHighlightB" );        glVertex2i ( button->x, button->y + button->height );
-			glEnd ();
+			Gfx2d_FillGradientRect ( button->x, button->y, button->width, button->height,
+			    /*tl=*/[&](){auto*_c=app->GetOptions()->GetColour("PanelHighlightA");return _c?Gfx2dColor{_c->r,_c->g,_c->b,1.0f}:Gfx2dColor{0,0,0,1}; }(),
+			    /*tr=*/[&](){auto*_c=app->GetOptions()->GetColour("PanelHighlightB");return _c?Gfx2dColor{_c->r,_c->g,_c->b,1.0f}:Gfx2dColor{0,0,0,1}; }(),
+			    /*br=*/[&](){auto*_c=app->GetOptions()->GetColour("PanelHighlightA");return _c?Gfx2dColor{_c->r,_c->g,_c->b,1.0f}:Gfx2dColor{0,0,0,1}; }(),
+			    /*bl=*/[&](){auto*_c=app->GetOptions()->GetColour("PanelHighlightB");return _c?Gfx2dColor{_c->r,_c->g,_c->b,1.0f}:Gfx2dColor{0,0,0,1}; }() );
 
 		}
 
@@ -181,12 +181,11 @@ void HWSalesScreenInterface::DrawHWButton ( Button *button, bool highlighted, bo
 void HWSalesScreenInterface::DrawDetails ( Button *button, bool highlighted, bool clicked )
 {
 
-	glBegin ( GL_QUADS );
-		SetColour ( "PanelBackgroundA" );       glVertex2i ( button->x, button->y + button->height );
-		SetColour ( "PanelBackgroundB" );       glVertex2i ( button->x, button->y );
-		SetColour ( "PanelBackgroundA" );       glVertex2i ( button->x + button->width, button->y );
-		SetColour ( "PanelBackgroundB" );       glVertex2i ( button->x + button->width, button->y + button->height );
-	glEnd ();
+	Gfx2d_FillGradientRect ( button->x, button->y, button->width, button->height,
+	    /*tl=*/[&](){auto*_c=app->GetOptions()->GetColour("PanelBackgroundB");return _c?Gfx2dColor{_c->r,_c->g,_c->b,1.0f}:Gfx2dColor{0,0,0,1}; }(),
+	    /*tr=*/[&](){auto*_c=app->GetOptions()->GetColour("PanelBackgroundA");return _c?Gfx2dColor{_c->r,_c->g,_c->b,1.0f}:Gfx2dColor{0,0,0,1}; }(),
+	    /*br=*/[&](){auto*_c=app->GetOptions()->GetColour("PanelBackgroundB");return _c?Gfx2dColor{_c->r,_c->g,_c->b,1.0f}:Gfx2dColor{0,0,0,1}; }(),
+	    /*bl=*/[&](){auto*_c=app->GetOptions()->GetColour("PanelBackgroundA");return _c?Gfx2dColor{_c->r,_c->g,_c->b,1.0f}:Gfx2dColor{0,0,0,1}; }() );
 
 	SetColour ( "PanelBorder" );
 	border_draw ( button );
@@ -353,11 +352,11 @@ void HWSalesScreenInterface::AcceptClick ( Button *button )
 
 		Date duedate;
 		duedate.SetDate ( &(game->GetWorld ()->date) );			
-		duedate.AdvanceMinute ( TIME_TOINSTALLHARDWARE );
+		duedate.AdvanceMinute ( g_WorldConfig.timeToInstallHardware );
 		
 		Date warningdate;
 		warningdate.SetDate ( &duedate );
-		warningdate.AdvanceMinute ( TIME_TOINSTALLHARDWARE_WARNING * -1 );
+		warningdate.AdvanceMinute ( g_WorldConfig.timeToInstallHardwareWarning * -1 );
 
 		InstallHardwareEvent *event = new InstallHardwareEvent ();
 		event->SetRunDate ( &duedate );

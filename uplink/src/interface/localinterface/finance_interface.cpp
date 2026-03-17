@@ -6,9 +6,7 @@
 #include <windows.h>
 #endif
 
-#include <GL/gl.h>
 
-#include <GL/glu.h>
 
 #include "eclipse.h"
 #include "soundgarden.h"
@@ -109,10 +107,7 @@ void FinanceInterface::DrawAccountsTitle ( Button *button, bool highlighted, boo
 
 	SetColour ( "TitleText" );
 
-	glBegin ( GL_LINES );
-		glVertex2i ( button->x, button->y + button->height );
-		glVertex2i ( button->x + button->width, button->y + button->height );
-	glEnd ();
+	Gfx2d_DrawLine ( button->x, button->y + button->height, button->x + button->width, button->y + button->height );
 
 }
 
@@ -128,12 +123,12 @@ void FinanceInterface::DrawAccountButton ( Button *button, bool highlighted, boo
 
 	if ( index == game->GetWorld ()->GetPlayer ()->currentaccount ) {
 		
-		glBegin ( GL_QUADS );
-			glColor4f ( 0.6f, 0.6f, 0.6f, ALPHA );		glVertex2i ( button->x, button->y );
-			glColor4f ( 0.4f, 0.4f, 0.4f, ALPHA );		glVertex2i ( button->x + button->width, button->y );
-			glColor4f ( 0.6f, 0.6f, 0.6f, ALPHA );		glVertex2i ( button->x + button->width, button->y + button->height );
-			glColor4f ( 0.4f, 0.4f, 0.4f, ALPHA );		glVertex2i ( button->x, button->y + button->height );
-		glEnd ();		
+		Gfx2d_FillGradientRect ( button->x, button->y, button->width, button->height,
+		    /*tl=*/Gfx2dColor{0.6f, 0.6f, 0.6f, ALPHA},
+		    /*tr=*/Gfx2dColor{0.4f, 0.4f, 0.4f, ALPHA},
+		    /*br=*/Gfx2dColor{0.6f, 0.6f, 0.6f, ALPHA},
+		    /*bl=*/Gfx2dColor{0.4f, 0.4f, 0.4f, ALPHA} );
+		
 
 	}
 	else {
@@ -148,7 +143,7 @@ void FinanceInterface::DrawAccountButton ( Button *button, bool highlighted, boo
 
 	if ( highlighted || clicked ) {
 
-		glColor4f ( 1.0f, 1.0f, 1.0f, 1.0f );
+		Gfx2d_SetColor ( 1.0f, 1.0f, 1.0f, 1.0f );
 		border_draw ( button );	
 
 	}

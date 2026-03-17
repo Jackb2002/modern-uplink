@@ -3,9 +3,7 @@
 #include <windows.h>
 #endif
 
-#include <GL/gl.h>
 
-#include <GL/glu.h> /*_glu_extention_library_*/
 
 #include <string.h>
 #include <stdio.h>
@@ -21,6 +19,7 @@
 
 #include "game/game.h"
 #include "game/data/data.h"
+#include "game/data/worldconfig.h"
 
 #include "interface/interface.h"
 #include "interface/taskmanager/taskmanager.h"
@@ -156,7 +155,7 @@ void PasswordBreaker::SetTarget ( UplinkObject *uo, char *uos, int uoi )
 			int security;
 			sscanf ( recSecurity, "%d", &security );
 
-			difficulty = (int) ( HACKDIFFICULTY_SECURITYMODIFIER [security] * uid->difficulty );
+			difficulty = (int) ( g_WorldConfig.hackSecurityModifier [security] * uid->difficulty );
 
 			length = (int) strlen ( passwd );
 			
@@ -216,7 +215,7 @@ void PasswordBreaker::SetTarget ( UplinkObject *uo, char *uos, int uoi )
     EclDirtyButton ( fillname );
 
     if ( difficulty == -1 )     numticksrequired = -1;
-    else                	    numticksrequired = NumberGenerator::ApplyVariance ( difficulty, (int) ( HACKDIFFICULTY_VARIANCE * 100 ) );
+    else                	    numticksrequired = NumberGenerator::ApplyVariance ( difficulty, (int) ( g_WorldConfig.hackVariance * 100 ) );
 
 	progress = 0;
 
@@ -269,11 +268,11 @@ void PasswordBreaker::Tick ( int n )
 						SgPlaySound ( RsArchiveFileOpen ( "sounds/done.wav" ), "sounds/done.wav" );
 
 						// Work out when the next one will be discovered
-						//int timetonextletter = NumberGenerator::ApplyVariance ( difficulty, HACKDIFFICULTY_VARIANCE * 100 );
+						//int timetonextletter = NumberGenerator::ApplyVariance ( difficulty, g_WorldConfig.hackVariance * 100 );
 						//nextletter.SetDate ( &(game->GetWorld ()->date) );
 						//nextletter.AdvanceSecond ( timetonextletter );
 
-						numticksrequired = NumberGenerator::ApplyVariance ( difficulty, (int) ( HACKDIFFICULTY_VARIANCE * 100 ) );
+						numticksrequired = NumberGenerator::ApplyVariance ( difficulty, (int) ( g_WorldConfig.hackVariance * 100 ) );
 						progress = 0;
 
 					}
@@ -325,40 +324,22 @@ void PasswordBreaker::Tick ( int n )
 void PasswordBreaker::PasswordDraw ( Button *button, bool highlighted, bool clicked )
 {
 
-    /*
+#if 0
 
-	glBegin ( GL_QUADS );
+	Gfx2d_FillGradientRect ( button->x, button->y, button->width, button->height,
+	    /*tl=*/clicked ? Gfx2dColor{0.5f, 0.5f, 1.0f, ALPHA} : highlighted ? Gfx2dColor{0.2f, 0.2f, 0.9f, ALPHA} : Gfx2dColor{0.0f, 0.0f, 0.5f, ALPHA},
+	    /*tr=*/clicked ? Gfx2dColor{0.7f, 0.7f, 1.0f, ALPHA} : highlighted ? Gfx2dColor{0.5f, 0.5f, 1.0f, ALPHA} : Gfx2dColor{0.0f, 0.0f, 0.7f, ALPHA},
+	    /*br=*/clicked ? Gfx2dColor{0.5f, 0.5f, 1.0f, ALPHA} : highlighted ? Gfx2dColor{0.2f, 0.2f, 0.9f, ALPHA} : Gfx2dColor{0.0f, 0.0f, 0.5f, ALPHA},
+	    /*bl=*/clicked ? Gfx2dColor{0.7f, 0.7f, 1.0f, ALPHA} : highlighted ? Gfx2dColor{0.5f, 0.5f, 1.0f, ALPHA} : Gfx2dColor{0.0f, 0.0f, 0.7f, ALPHA} );
 
-		if      ( clicked )		glColor4f ( 0.5f, 0.5f, 1.0f, ALPHA );
-		else if ( highlighted ) glColor4f ( 0.2f, 0.2f, 0.9f, ALPHA );
-		else					glColor4f ( 0.0f, 0.0f, 0.5f, ALPHA );
-		glVertex2i ( button->x, button->y );
-
-		if		( clicked )		glColor4f ( 0.7f, 0.7f, 1.0f, ALPHA );
-		else if ( highlighted ) glColor4f ( 0.5f, 0.5f, 1.0f, ALPHA );
-		else					glColor4f ( 0.0f, 0.0f, 0.7f, ALPHA );
-		glVertex2i ( button->x + button->width, button->y );
-
-		if		( clicked )		glColor4f ( 0.5f, 0.5f, 1.0f, ALPHA );
-		else if ( highlighted ) glColor4f ( 0.2f, 0.2f, 0.9f, ALPHA );
-		else					glColor4f ( 0.0f, 0.0f, 0.5f, ALPHA );
-		glVertex2i ( button->x + button->width, button->y + button->height );
-
-		if		( clicked )		glColor4f ( 0.7f, 0.7f, 1.0f, ALPHA );
-		else if ( highlighted ) glColor4f ( 0.5f, 0.5f, 1.0f, ALPHA );
-		else					glColor4f ( 0.0f, 0.0f, 0.7f, ALPHA );
-		glVertex2i ( button->x, button->y + button->height );
-
-	glEnd ();
-
-    */
+#endif
 
     BackgroundDraw ( button, highlighted, clicked );
 
 	int xpos = button->x + 10;
 	int ypos = button->y + 18;
 		
-	glColor4f ( 1.0f, 1.0f, 1.0f, 0.8f );    
+	Gfx2d_SetColor ( 1.0f, 1.0f, 1.0f, 0.8f );    
     
 	if ( strcmp ( button->caption, "Select target" ) != 0 ) {
 
@@ -402,14 +383,13 @@ void PasswordBreaker::CloseClick ( Button *button )
 void PasswordBreaker::BackgroundDraw ( Button *button, bool highlighted, bool clicked )
 {
 
-	glBegin ( GL_QUADS );		
-		glColor3ub ( 8, 20, 0 );		glVertex2i ( button->x, button->y + button->height );
-		glColor3ub ( 8, 20, 124 );		glVertex2i ( button->x, button->y );
-		glColor3ub ( 8, 20, 0 );		glVertex2i ( button->x + button->width, button->y );
-		glColor3ub ( 8, 20, 124 );		glVertex2i ( button->x + button->width, button->y + button->height );
-	glEnd ();
+	Gfx2d_FillGradientRect ( button->x, button->y, button->width, button->height,
+	    /*tl=*/Gfx2dColor{8/255.0f, 20/255.0f, 124/255.0f, 1.0f},
+	    /*tr=*/Gfx2dColor{8/255.0f, 20/255.0f, 0/255.0f, 1.0f},
+	    /*br=*/Gfx2dColor{8/255.0f, 20/255.0f, 124/255.0f, 1.0f},
+	    /*bl=*/Gfx2dColor{8/255.0f, 20/255.0f, 0/255.0f, 1.0f} );
 
-	glColor3ub ( 81, 138, 215 );
+	Gfx2d_SetColor ( 81/255.0f, 138/255.0f, 215/255.0f );
 	border_draw ( button );
 	
 }

@@ -60,7 +60,7 @@
 //#define	DOCLABRELEASE									    // This version designed for DOC labs
 //#define	WAREZRELEASE                                        // Purity Control
 
-//#define	CHEATMODES_ENABLED									// Eg all-links, all-software, password-bypass etc
+#define	CHEATMODES_ENABLED									// Eg all-links, all-software, password-bypass etc
 #if defined(FULLGAME)
 // Remove code card check for all builds
 //#define     CODECARD_ENABLED                                    // Do the code card lookup thingy at the start
@@ -84,9 +84,11 @@
 
 //#define     MULTIMONITOR_SUPPORT                              // Is the multi-monitor support is enabled
 
-#if defined(FULLGAME) && !defined(WAREZRELEASE)
-#define VERIFY_UPLINK_LEGIT                                     // Verify if a standard patch is put on the warez or steam version.
-#endif
+// VERIFY_UPLINK_LEGIT disabled: checks were written for the retail CD world.dat
+// (hardcoded byte offsets + exact file size 14400792) and don't match Steam.
+//#if defined(FULLGAME) && !defined(WAREZRELEASE)
+//#define VERIFY_UPLINK_LEGIT
+//#endif
 
 #endif  // _included_globals_defines_h
 

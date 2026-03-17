@@ -52,20 +52,33 @@ LIBS = \
 	-lfreetype \
 	-ltiff \
 	-ljpeg \
-	-lz 
+	-lz
 #	-lgltt \
 #	-lttf \
 
-CXX = apg++
-CC = apgcc
+ifeq ($(shell uname), Darwin)
+  CXX = g++
+  CC  = gcc
+  CXXFLAGS += -O2 -g -DUSE_SDL \
+    -I/opt/homebrew/include \
+    -Wno-deprecated-declarations
+  LIBS_INCLUDES += -L/opt/homebrew/lib
+  LIBS := $(filter-out -lGL -lGLU -lSDL -lSDL_mixer -lftgl, $(LIBS)) \
+    -lSDL2 -lSDL2_mixer -lSDL2_ttf \
+    -framework Cocoa
+else
+  CXX = apg++
+  CC  = apgcc
+endif
+
 LINK = $(CXX)
 
 CXXFLAGS += -O2 -g
-STRIP = strip 
+STRIP = strip
 
 NM = nm
 
-CXXFLAGS += $(INCLUDES) -w -D_REENTRANT 
+CXXFLAGS += $(INCLUDES) -Wall -Wno-unused-variable -Wno-unused-function -Wno-unused-parameter -D_REENTRANT
 
 # To produce the source list, use:
 # find . -name '*.cpp' | sed 's%^\./\(.*\)%\1 \\%'
@@ -89,6 +102,7 @@ interface/interface.cpp \
 interface/interfacescreen.cpp \
 interface/localinterface/analyser_interface.cpp \
 interface/localinterface/cheat_interface.cpp \
+interface/localinterface/screentour.cpp \
 interface/localinterface/email_interface.cpp \
 interface/localinterface/evtqueue_interface.cpp \
 interface/localinterface/finance_interface.cpp \
@@ -296,9 +310,10 @@ all: uplink.full
 
 uplink.full version.full: $(FULL_OBJECTS)
 	@echo -n "Linking... "
-	@$(LINK) $(LIBS_INCLUDES) $+ $(LIBS) -o $@ 
+	@$(LINK) $(LIBS_INCLUDES) $+ $(LIBS) -o $@
 	@$(CXX) $(FULL_CPPFLAGS) $(CPPFLAGS) $(CXXFLAGS) version.cpp -o version.full
 	@echo done.
+	@cp uplink.full lib/uplink.full
 
 #uplink.complete version.complete: $(COMPLETE_OBJECTS)
 #	@echo -n "Linking... "
