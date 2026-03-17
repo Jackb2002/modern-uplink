@@ -37,14 +37,9 @@ int RadioTransmitterScreenInterface::frequencyMhz = 0;
 void RadioTransmitterScreenInterface::BackgroundDraw ( Button *button, bool highlighted, bool clicked )
 {
 
-    glColor3f ( 0.0f, 0.0f, 0.0f );
+    Gfx2d_SetColor ( 0.0f, 0.0f, 0.0f );
 
-	glBegin ( GL_QUADS );		
-		glVertex2i ( button->x, button->y + button->height );
-		glVertex2i ( button->x, button->y );
-		glVertex2i ( button->x + button->width, button->y );
-		glVertex2i ( button->x + button->width, button->y + button->height );
-	glEnd ();
+	Gfx2d_FillRect ( button->x, button->y, button->width, button->height );
 
 	SetColour ( "PanelBorder" );
 	border_draw ( button );

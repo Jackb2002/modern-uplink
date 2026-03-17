@@ -37,14 +37,11 @@
 void GatewayNuke::TitleDraw ( Button *button, bool highlighted, bool clicked )
 {
 
-	glBegin ( GL_QUADS );
-
-		glColor4f ( 0.2f, 0.2f, 0.4f, ALPHA );			glVertex2i ( button->x, button->y );
-		glColor4f ( 0.3f, 0.3f, 0.5f, ALPHA );			glVertex2i ( button->x + button->width, button->y );
-		glColor4f ( 0.2f, 0.2f, 0.4f, ALPHA );			glVertex2i ( button->x + button->width, button->y + button->height );
-		glColor4f ( 0.3f, 0.3f, 0.5f, ALPHA );			glVertex2i ( button->x, button->y + button->height );
-
-	glEnd ();
+	Gfx2d_FillGradientRect ( button->x, button->y, button->width, button->height,
+	    /*tl=*/Gfx2dColor{0.2f, 0.2f, 0.4f, ALPHA},
+	    /*tr=*/Gfx2dColor{0.3f, 0.3f, 0.5f, ALPHA},
+	    /*br=*/Gfx2dColor{0.2f, 0.2f, 0.4f, ALPHA},
+	    /*bl=*/Gfx2dColor{0.3f, 0.3f, 0.5f, ALPHA} );
 
 	text_draw ( button, highlighted, clicked );
 

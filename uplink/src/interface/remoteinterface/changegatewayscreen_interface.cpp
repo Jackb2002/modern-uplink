@@ -15,6 +15,8 @@
 #include "app/miscutils.h"
 #include "app/opengl_interface.h"
 
+#include "options/options.h"
+
 #include "game/game.h"
 #include "game/data/data.h"
 #include "game/data/worldconfig.h"
@@ -74,13 +76,14 @@ void ChangeGatewayScreenInterface::GatewayButtonDraw ( Button *button, bool high
 //	if ( index == thisint->currentselect ) {
 //
 //		glBegin ( GL_QUADS );
-//			glColor4f ( 0.6f, 0.6f, 0.6f, ALPHA );		glVertex2i ( button->x, button->y );
-//			glColor4f ( 0.4f, 0.4f, 0.4f, ALPHA );		glVertex2i ( button->x + button->width, button->y );
-//			glColor4f ( 0.6f, 0.6f, 0.6f, ALPHA );		glVertex2i ( button->x + button->width, button->y + button->height );
-//			glColor4f ( 0.4f, 0.4f, 0.4f, ALPHA );		glVertex2i ( button->x, button->y + button->height );
+
+//			Gfx2d_SetColor ( 0.6f, 0.6f, 0.6f, ALPHA );		glVertex2i ( button->x, button->y );
+//			Gfx2d_SetColor ( 0.4f, 0.4f, 0.4f, ALPHA );		glVertex2i ( button->x + button->width, button->y );
+//			Gfx2d_SetColor ( 0.6f, 0.6f, 0.6f, ALPHA );		glVertex2i ( button->x + button->width, button->y + button->height );
+//			Gfx2d_SetColor ( 0.4f, 0.4f, 0.4f, ALPHA );		glVertex2i ( button->x, button->y + button->height );
 //		glEnd ();
 //
-//  	glColor3ub ( 81, 138, 215 );
+//  	Gfx2d_SetColor ( 81/255.0f, 138/255.0f, 215/255.0f );
 //	    border_draw ( button );
 //
 //	}
@@ -88,22 +91,20 @@ void ChangeGatewayScreenInterface::GatewayButtonDraw ( Button *button, bool high
 
 		if ( index % 2 == 0 ) {
 
-			glBegin ( GL_QUADS );
-				SetColour ( "DarkPanelA" );     glVertex2i ( button->x, button->y + button->height );
-				SetColour ( "DarkPanelB" );     glVertex2i ( button->x, button->y );
-				SetColour ( "DarkPanelA" );     glVertex2i ( button->x + button->width, button->y );
-				SetColour ( "DarkPanelB" );     glVertex2i ( button->x + button->width, button->y + button->height );
-			glEnd ();
+			Gfx2d_FillGradientRect ( button->x, button->y, button->width, button->height,
+			    /*tl=*/[&](){auto*_c=app->GetOptions()->GetColour("DarkPanelB");return _c?Gfx2dColor{_c->r,_c->g,_c->b,1.0f}:Gfx2dColor{0,0,0,1}; }(),
+			    /*tr=*/[&](){auto*_c=app->GetOptions()->GetColour("DarkPanelA");return _c?Gfx2dColor{_c->r,_c->g,_c->b,1.0f}:Gfx2dColor{0,0,0,1}; }(),
+			    /*br=*/[&](){auto*_c=app->GetOptions()->GetColour("DarkPanelB");return _c?Gfx2dColor{_c->r,_c->g,_c->b,1.0f}:Gfx2dColor{0,0,0,1}; }(),
+			    /*bl=*/[&](){auto*_c=app->GetOptions()->GetColour("DarkPanelA");return _c?Gfx2dColor{_c->r,_c->g,_c->b,1.0f}:Gfx2dColor{0,0,0,1}; }() );
 
 		}
 		else {
 
-			glBegin ( GL_QUADS );
-				SetColour ( "DarkPanelB" );     glVertex2i ( button->x, button->y + button->height );
-				SetColour ( "DarkPanelA" );     glVertex2i ( button->x, button->y );
-				SetColour ( "DarkPanelB" );     glVertex2i ( button->x + button->width, button->y );
-				SetColour ( "DarkPanelA" );     glVertex2i ( button->x + button->width, button->y + button->height );
-			glEnd ();
+			Gfx2d_FillGradientRect ( button->x, button->y, button->width, button->height,
+			    /*tl=*/[&](){auto*_c=app->GetOptions()->GetColour("DarkPanelA");return _c?Gfx2dColor{_c->r,_c->g,_c->b,1.0f}:Gfx2dColor{0,0,0,1}; }(),
+			    /*tr=*/[&](){auto*_c=app->GetOptions()->GetColour("DarkPanelB");return _c?Gfx2dColor{_c->r,_c->g,_c->b,1.0f}:Gfx2dColor{0,0,0,1}; }(),
+			    /*br=*/[&](){auto*_c=app->GetOptions()->GetColour("DarkPanelA");return _c?Gfx2dColor{_c->r,_c->g,_c->b,1.0f}:Gfx2dColor{0,0,0,1}; }(),
+			    /*bl=*/[&](){auto*_c=app->GetOptions()->GetColour("DarkPanelB");return _c?Gfx2dColor{_c->r,_c->g,_c->b,1.0f}:Gfx2dColor{0,0,0,1}; }() );
 
 		}
 
@@ -282,12 +283,12 @@ void ChangeGatewayScreenInterface::GatewayPictureDraw ( Button *button, bool hig
 	ChangeGatewayScreenInterface *thisint = (ChangeGatewayScreenInterface *) game->GetInterface ()->GetRemoteInterface ()->GetInterfaceScreen ();
 	UplinkAssert (thisint);
 
-    glColor3f ( 1.0f, 1.0f, 1.0f );
+    Gfx2d_SetColor ( 1.0f, 1.0f, 1.0f );
     border_draw ( button );
 
 #ifdef DEMOGAME
     if ( thisint->currentselect > DEMO_MAXGATEWAY ) {
-        glColor3f ( 1.0f, 1.0f, 1.0f );
+        Gfx2d_SetColor ( 1.0f, 1.0f, 1.0f );
         GciDrawText ( button->x + 50, button->y + button->height/2, "NOT AVAILABLE IN DEMO" );
     }
 #endif

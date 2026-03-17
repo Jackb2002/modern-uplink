@@ -38,9 +38,7 @@ RemoteInterfaceScreen::~RemoteInterfaceScreen()
 void RemoteInterfaceScreen::DrawMainTitle ( Button *button, bool highlighted, bool clicked )
 {
 
-	int screenheight = app->GetOptions ()->GetOptionValue ( "graphics_screenheight" );
-	glScissor ( button->x, screenheight - (button->y + button->height), button->width, button->height );	
-	glEnable ( GL_SCISSOR_TEST );
+	Gfx2d_SetClipRect ( button->x, button->y, button->width, button->height );
 
 
     SetColour ( "MenuText" );
@@ -48,16 +46,14 @@ void RemoteInterfaceScreen::DrawMainTitle ( Button *button, bool highlighted, bo
 	GciDrawText ( button->x, ypos, button->caption, HELVETICA_18 );
 
 
-	glDisable ( GL_SCISSOR_TEST );
+	Gfx2d_ClearClipRect ();
 
 }
 
 void RemoteInterfaceScreen::DrawSubTitle ( Button *button, bool highlighted, bool clicked )
 {
 
-	int screenheight = app->GetOptions ()->GetOptionValue ( "graphics_screenheight" );
-	glScissor ( button->x, screenheight - (button->y + button->height), button->width, button->height );	
-	glEnable ( GL_SCISSOR_TEST );
+	Gfx2d_SetClipRect ( button->x, button->y, button->width, button->height );
 
 	
 	SetColour ( "DefaultText" );
@@ -65,7 +61,7 @@ void RemoteInterfaceScreen::DrawSubTitle ( Button *button, bool highlighted, boo
 	GciDrawText ( button->x, ypos, button->caption, HELVETICA_12 );
 
 
-	glDisable ( GL_SCISSOR_TEST );
+	Gfx2d_ClearClipRect ();
 
 }
 

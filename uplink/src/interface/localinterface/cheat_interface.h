@@ -31,6 +31,7 @@ public:
 	static void EventQueueClick		( Button *button );
     static void RevelationClick     ( Button *button );
 	static void ShowLANClick		( Button *button );
+	static void ScreenTourClick		( Button *button );
 
 public:
 

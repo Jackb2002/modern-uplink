@@ -96,9 +96,7 @@ void EventQueueInterface::EventDraw ( Button *button, bool highlighted, bool cli
 
 		button_draw ( button, highlighted, clicked );
 
-		int screenheight = app->GetOptions ()->GetOptionValue ( "graphics_screenheight" );
-		glScissor ( button->x, screenheight - (button->y + button->height), button->width, button->height );	
-		glEnable ( GL_SCISSOR_TEST );
+		Gfx2d_SetClipRect ( button->x, button->y, button->width, button->height );
 
 		// Print the date
 
@@ -111,7 +109,7 @@ void EventQueueInterface::EventDraw ( Button *button, bool highlighted, bool cli
 		GciDrawText ( button->x + 5, button->y + 24, shortdesc, HELVETICA_10 );
 		delete [] shortdesc;
 
-		glDisable ( GL_SCISSOR_TEST );
+		Gfx2d_ClearClipRect ();
 
 	}
 	else {

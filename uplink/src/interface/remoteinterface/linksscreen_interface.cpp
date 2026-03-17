@@ -171,22 +171,20 @@ void LinksScreenInterface::LinkDraw ( Button *button, bool highlighted, bool cli
 
 		if ( linkindex % 2 == 0 ) {
 
-			glBegin ( GL_QUADS );
-				SetColour ( "DarkPanelB" );   glVertex2i ( button->x, button->y );
-				SetColour ( "DarkPanelA" );   glVertex2i ( button->x + button->width, button->y );
-				SetColour ( "DarkPanelB" );   glVertex2i ( button->x + button->width, button->y + button->height );
-				SetColour ( "DarkPanelA" );   glVertex2i ( button->x, button->y + button->height );
-			glEnd ();
+			Gfx2d_FillGradientRect ( button->x, button->y, button->width, button->height,
+			    /*tl=*/[&](){auto*_c=app->GetOptions()->GetColour("DarkPanelB");return _c?Gfx2dColor{_c->r,_c->g,_c->b,1.0f}:Gfx2dColor{0,0,0,1}; }(),
+			    /*tr=*/[&](){auto*_c=app->GetOptions()->GetColour("DarkPanelA");return _c?Gfx2dColor{_c->r,_c->g,_c->b,1.0f}:Gfx2dColor{0,0,0,1}; }(),
+			    /*br=*/[&](){auto*_c=app->GetOptions()->GetColour("DarkPanelB");return _c?Gfx2dColor{_c->r,_c->g,_c->b,1.0f}:Gfx2dColor{0,0,0,1}; }(),
+			    /*bl=*/[&](){auto*_c=app->GetOptions()->GetColour("DarkPanelA");return _c?Gfx2dColor{_c->r,_c->g,_c->b,1.0f}:Gfx2dColor{0,0,0,1}; }() );
 
 		}
 		else {
 
-			glBegin ( GL_QUADS );
-				SetColour ( "DarkPanelA" );   glVertex2i ( button->x, button->y );
-				SetColour ( "DarkPanelB" );   glVertex2i ( button->x + button->width, button->y );
-				SetColour ( "DarkPanelA" );   glVertex2i ( button->x + button->width, button->y + button->height );
-				SetColour ( "DarkPanelB" );   glVertex2i ( button->x, button->y + button->height );
-			glEnd ();
+			Gfx2d_FillGradientRect ( button->x, button->y, button->width, button->height,
+			    /*tl=*/[&](){auto*_c=app->GetOptions()->GetColour("DarkPanelA");return _c?Gfx2dColor{_c->r,_c->g,_c->b,1.0f}:Gfx2dColor{0,0,0,1}; }(),
+			    /*tr=*/[&](){auto*_c=app->GetOptions()->GetColour("DarkPanelB");return _c?Gfx2dColor{_c->r,_c->g,_c->b,1.0f}:Gfx2dColor{0,0,0,1}; }(),
+			    /*br=*/[&](){auto*_c=app->GetOptions()->GetColour("DarkPanelA");return _c?Gfx2dColor{_c->r,_c->g,_c->b,1.0f}:Gfx2dColor{0,0,0,1}; }(),
+			    /*bl=*/[&](){auto*_c=app->GetOptions()->GetColour("DarkPanelB");return _c?Gfx2dColor{_c->r,_c->g,_c->b,1.0f}:Gfx2dColor{0,0,0,1}; }() );
 
 		}
 
@@ -480,7 +478,7 @@ void LinksScreenInterface::FilterDraw ( Button *button, bool highlighted, bool c
 
 	textbutton_draw ( button, highlighted, clicked );
 
-	glColor3f ( 1.0f, 1.0f, 1.0f );
+	Gfx2d_SetColor ( 1.0f, 1.0f, 1.0f );
 	border_draw ( button );
 
 }

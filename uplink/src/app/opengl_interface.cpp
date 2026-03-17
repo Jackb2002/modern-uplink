@@ -70,7 +70,7 @@ void clear_draw ( int x, int y, int w, int h )
 
 	glPushAttrib ( GL_ALL_ATTRIB_BITS );
 
-	glColor4f ( 1.0f, 1.0f, 1.0f, 1.0f );
+	Gfx2d_SetColor ( 1.0f, 1.0f, 1.0f, 1.0f );
 	glEnable ( GL_TEXTURE_2D );
 
 	glBindTexture ( GL_TEXTURE_2D, 1 );
@@ -81,7 +81,8 @@ void clear_draw ( int x, int y, int w, int h )
 	float scaleW = (float) w / 640.0;
 	float scaleH = (float) h / 480.0;
 
-	glBegin(GL_QUADS);
+	glBegin ( GL_QUADS );
+
 		glTexCoord2f(scaleX, scaleY);						glVertex2f(x, y);
 		glTexCoord2f(scaleX + scaleW, scaleY);				glVertex2f(x + w, y);
 		glTexCoord2f(scaleX + scaleW, scaleY + scaleH);		glVertex2f(x + w, y + h);
@@ -94,14 +95,7 @@ void clear_draw ( int x, int y, int w, int h )
 
     SetColour ( "Background" );
 
-	glBegin ( GL_QUADS );
-
-		glVertex2i ( x,		y	  );
-		glVertex2i ( x + w, y	  );
-		glVertex2i ( x + w, y + h );
-		glVertex2i ( x,		y + h );
-
-	glEnd ();
+	Gfx2d_FillRect ( x, y, w, h );
 
 #endif
 
@@ -121,7 +115,7 @@ void button_draw ( Button *button, bool highlighted, bool clicked )
 
 	glPushAttrib ( GL_ALL_ATTRIB_BITS );
 
-	glColor4f ( 1.0f, 1.0f, 1.0f, 1.0f );
+	Gfx2d_SetColor ( 1.0f, 1.0f, 1.0f, 1.0f );
 	glEnable ( GL_TEXTURE_2D );
 
 	glBindTexture ( GL_TEXTURE_2D, 1 );
@@ -132,7 +126,8 @@ void button_draw ( Button *button, bool highlighted, bool clicked )
 	float scaleW = (float) button->width / 640.0;
 	float scaleH = (float) button->height / 480.0;
 
-	glBegin(GL_QUADS);
+	glBegin ( GL_QUADS );
+
 		glTexCoord2f(scaleX, scaleY);						glVertex2f(button->x, button->y);
 		glTexCoord2f(scaleX + scaleW, scaleY);				glVertex2f(button->x + button->width, button->y);
 		glTexCoord2f(scaleX + scaleW, scaleY + scaleH);		glVertex2f(button->x + button->width, button->y + button->height);
@@ -145,35 +140,15 @@ void button_draw ( Button *button, bool highlighted, bool clicked )
 
 #else
 	
-	int screenheight = app->GetOptions ()->GetOptionValue ( "graphics_screenheight" );
- 	glScissor ( button->x, screenheight - (button->y + button->height), button->width, button->height );	
- 	glEnable ( GL_SCISSOR_TEST );
+	Gfx2d_SetClipRect ( button->x, button->y, button->width, button->height );
 
 	// Draw the button
 	
-	glBegin ( GL_QUADS );
-
-		if		( clicked )		SetColour ( "ButtonClickedA" );
-		else if ( highlighted ) SetColour ( "ButtonHighlightedA" );
-		else					SetColour ( "ButtonNormalA" );
-		glVertex2i ( button->x, button->y + button->height );
-
-		if      ( clicked )		SetColour ( "ButtonClickedB" );
-		else if ( highlighted ) SetColour ( "ButtonHighlightedB" );
-		else					SetColour ( "ButtonNormalB" );
-		glVertex2i ( button->x, button->y );
-
-		if		( clicked )		SetColour ( "ButtonClickedA" );
-		else if ( highlighted ) SetColour ( "ButtonHighlightedA" );
-		else					SetColour ( "ButtonNormalA" );
-		glVertex2i ( button->x + button->width, button->y );
-
-		if		( clicked )		SetColour ( "ButtonClickedB" );
-		else if ( highlighted ) SetColour ( "ButtonHighlightedB" );
-		else					SetColour ( "ButtonNormalB" );
-		glVertex2i ( button->x + button->width, button->y + button->height );
-
-	glEnd ();
+	Gfx2d_FillGradientRect ( button->x, button->y, button->width, button->height,
+	    /*tl=*/clicked ? [&](){auto*_c=app->GetOptions()->GetColour("ButtonClickedB");return _c?Gfx2dColor{_c->r,_c->g,_c->b,1.0f}:Gfx2dColor{0,0,0,1};}() : highlighted ? [&](){auto*_c=app->GetOptions()->GetColour("ButtonHighlightedB");return _c?Gfx2dColor{_c->r,_c->g,_c->b,1.0f}:Gfx2dColor{0,0,0,1};}() : [&](){auto*_c=app->GetOptions()->GetColour("ButtonNormalB");return _c?Gfx2dColor{_c->r,_c->g,_c->b,1.0f}:Gfx2dColor{0,0,0,1};}(),
+	    /*tr=*/clicked ? [&](){auto*_c=app->GetOptions()->GetColour("ButtonClickedA");return _c?Gfx2dColor{_c->r,_c->g,_c->b,1.0f}:Gfx2dColor{0,0,0,1};}() : highlighted ? [&](){auto*_c=app->GetOptions()->GetColour("ButtonHighlightedA");return _c?Gfx2dColor{_c->r,_c->g,_c->b,1.0f}:Gfx2dColor{0,0,0,1};}() : [&](){auto*_c=app->GetOptions()->GetColour("ButtonNormalA");return _c?Gfx2dColor{_c->r,_c->g,_c->b,1.0f}:Gfx2dColor{0,0,0,1};}(),
+	    /*br=*/clicked ? [&](){auto*_c=app->GetOptions()->GetColour("ButtonClickedB");return _c?Gfx2dColor{_c->r,_c->g,_c->b,1.0f}:Gfx2dColor{0,0,0,1};}() : highlighted ? [&](){auto*_c=app->GetOptions()->GetColour("ButtonHighlightedB");return _c?Gfx2dColor{_c->r,_c->g,_c->b,1.0f}:Gfx2dColor{0,0,0,1};}() : [&](){auto*_c=app->GetOptions()->GetColour("ButtonNormalB");return _c?Gfx2dColor{_c->r,_c->g,_c->b,1.0f}:Gfx2dColor{0,0,0,1};}(),
+	    /*bl=*/clicked ? [&](){auto*_c=app->GetOptions()->GetColour("ButtonClickedA");return _c?Gfx2dColor{_c->r,_c->g,_c->b,1.0f}:Gfx2dColor{0,0,0,1};}() : highlighted ? [&](){auto*_c=app->GetOptions()->GetColour("ButtonHighlightedA");return _c?Gfx2dColor{_c->r,_c->g,_c->b,1.0f}:Gfx2dColor{0,0,0,1};}() : [&](){auto*_c=app->GetOptions()->GetColour("ButtonNormalA");return _c?Gfx2dColor{_c->r,_c->g,_c->b,1.0f}:Gfx2dColor{0,0,0,1};}() );
 	
 #endif
 
@@ -184,15 +159,13 @@ void button_draw ( Button *button, bool highlighted, bool clicked )
     SetColour ( "DefaultText" );
     GciDrawText ( xpos, ypos, button->caption );
 
- 	glDisable ( GL_SCISSOR_TEST );
+ 	Gfx2d_ClearClipRect ();
 }
 
 void imagebutton_draw ( Button *button, bool highlighted, bool clicked )
 {
 
-	int screenheight = app->GetOptions ()->GetOptionValue ( "graphics_screenheight" );
-	glScissor ( button->x, screenheight - (button->y + button->height), button->width, button->height );	
-	glEnable ( GL_SCISSOR_TEST );
+	Gfx2d_SetClipRect ( button->x, button->y, button->width, button->height );
 
 	UplinkAssert (button);
 	
@@ -207,16 +180,14 @@ void imagebutton_draw ( Button *button, bool highlighted, bool clicked )
 		button->image_standard->Draw ( button->x, button->y );
 	}
 
-	glDisable ( GL_SCISSOR_TEST );
+	Gfx2d_ClearClipRect ();
 
 }
 
 void imagebutton_draw ( Button *button, bool highlighted, bool clicked, Image *standard_i_ref, Image *highlighted_i_ref, Image *clicked_i_ref )
 {
 
-	int screenheight = app->GetOptions ()->GetOptionValue ( "graphics_screenheight" );
-	glScissor ( button->x, screenheight - (button->y + button->height), button->width, button->height );	
-	glEnable ( GL_SCISSOR_TEST );
+	Gfx2d_SetClipRect ( button->x, button->y, button->width, button->height );
 
 	UplinkAssert (button);
 	
@@ -230,16 +201,14 @@ void imagebutton_draw ( Button *button, bool highlighted, bool clicked, Image *s
 		standard_i_ref->Draw ( button->x, button->y );
 	}
 
-	glDisable ( GL_SCISSOR_TEST );
+	Gfx2d_ClearClipRect ();
 
 }
 
 void imagebutton_draw_blend ( Button *button, bool highlighted, bool clicked )
 {
 
-	int screenheight = app->GetOptions ()->GetOptionValue ( "graphics_screenheight" );
-	glScissor ( button->x, screenheight - (button->y + button->height), button->width, button->height );	
-	glEnable ( GL_SCISSOR_TEST );
+	Gfx2d_SetClipRect ( button->x, button->y, button->width, button->height );
 
 	UplinkAssert (button);
 	
@@ -256,7 +225,7 @@ void imagebutton_draw_blend ( Button *button, bool highlighted, bool clicked )
 		button->image_standard->DrawBlend ( button->x, button->y );
 	}
 
-	glDisable ( GL_SCISSOR_TEST );
+	Gfx2d_ClearClipRect ();
 
 }
 
@@ -275,7 +244,7 @@ void imagebutton_drawtextured ( Button *button, bool highlighted, bool clicked )
 
 	glPushAttrib ( GL_ALL_ATTRIB_BITS );
 
-	glColor4f ( 1.0f, 1.0f, 1.0f, 1.0f );
+	Gfx2d_SetColor ( 1.0f, 1.0f, 1.0f, 1.0f );
 	glEnable ( GL_TEXTURE_2D );
 	glEnable ( GL_BLEND );
 	glBlendFunc ( GL_ONE, GL_ZERO );
@@ -289,7 +258,8 @@ void imagebutton_drawtextured ( Button *button, bool highlighted, bool clicked )
 	float scaleW = 0.8;
 	float scaleH = 0.5;
 
-	glBegin(GL_QUADS);
+	glBegin ( GL_QUADS );
+
 		glTexCoord2f(scaleX, scaleY);						glVertex2f(button->x, button->y);
 		glTexCoord2f(scaleX + scaleW, scaleY);				glVertex2f(button->x + button->width, button->y);
 		glTexCoord2f(scaleX + scaleW, scaleY + scaleH);		glVertex2f(button->x + button->width, button->y + button->height);
@@ -298,9 +268,7 @@ void imagebutton_drawtextured ( Button *button, bool highlighted, bool clicked )
 
 	// ============================================================
 
-	int screenheight = app->GetOptions ()->GetOptionValue ( "graphics_screenheight" );
-	glScissor ( button->x, screenheight - (button->y + button->height), button->width, button->height );	
-	glEnable ( GL_SCISSOR_TEST );
+	Gfx2d_SetClipRect ( button->x, button->y, button->width, button->height );
 	glBlendFunc ( GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA );
 	UplinkAssert (button);
 	
@@ -325,14 +293,15 @@ void imagebutton_drawtextured ( Button *button, bool highlighted, bool clicked )
 
 	// Scale the image to fit the button size
 
-	glBegin(GL_QUADS);
+	glBegin ( GL_QUADS );
+
 		glTexCoord2f(0.0, 1.0);		glVertex2f(button->x, button->y);
 		glTexCoord2f(1.0, 1.0);		glVertex2f(button->x + button->width, button->y);
 		glTexCoord2f(1.0, 0.0);		glVertex2f(button->x + button->width, button->y + button->height);
 		glTexCoord2f(0.0, 0.0);		glVertex2f(button->x, button->y + button->height);
 	glEnd ();
 
-	glDisable ( GL_SCISSOR_TEST );
+	Gfx2d_ClearClipRect ();
 
 	glPopAttrib ();
 
@@ -341,11 +310,9 @@ void imagebutton_drawtextured ( Button *button, bool highlighted, bool clicked )
 
 	glPushAttrib ( GL_ALL_ATTRIB_BITS );
 
-	int screenheight = app->GetOptions ()->GetOptionValue ( "graphics_screenheight" );
-	glScissor ( button->x, screenheight - (button->y + button->height), button->width, button->height );	
-	glEnable ( GL_SCISSOR_TEST );
+	Gfx2d_SetClipRect ( button->x, button->y, button->width, button->height );
 
-	glColor4f ( 1.0f, 1.0f, 1.0f, 1.0f );
+	Gfx2d_SetColor ( 1.0f, 1.0f, 1.0f, 1.0f );
 
 	glEnable ( GL_TEXTURE_2D );
 	
@@ -372,14 +339,15 @@ void imagebutton_drawtextured ( Button *button, bool highlighted, bool clicked )
 
 	// Scale the image to fit the button size
 
-	glBegin(GL_QUADS);
+	glBegin ( GL_QUADS );
+
 		glTexCoord2f(0.0f, 1.0f);		glVertex2i(button->x, button->y);
 		glTexCoord2f(1.0f, 1.0f);		glVertex2i(button->x + button->width, button->y);
 		glTexCoord2f(1.0f, 0.0f);		glVertex2i(button->x + button->width, button->y + button->height);
 		glTexCoord2f(0.0f, 0.0f);		glVertex2i(button->x, button->y + button->height);
 	glEnd ();
 
-	glDisable ( GL_SCISSOR_TEST );
+	Gfx2d_ClearClipRect ();
 
 	glPopAttrib ();
 
@@ -390,14 +358,7 @@ void imagebutton_drawtextured ( Button *button, bool highlighted, bool clicked )
 void border_draw ( Button *button )
 {
 
-	glBegin ( GL_LINE_LOOP );
-
-		glVertex2i ( button->x,						button->y );
-		glVertex2i ( button->x + button->width - 1, button->y );
-		glVertex2i ( button->x + button->width - 1, button->y + button->height - 1 );
-		glVertex2i ( button->x,						button->y + button->height - 1 );
-
-	glEnd ();
+	Gfx2d_DrawRect ( button->x, button->y, button->width - 1, button->height - 1 );
 
 }
 
@@ -520,9 +481,7 @@ void text_draw ( Button *button, bool highlighted, bool clicked )
 
 	UplinkAssert (button);
 
-	int screenheight = app->GetOptions ()->GetOptionValue ( "graphics_screenheight" );
-	glScissor ( button->x, screenheight - (button->y + button->height), button->width, button->height );	
-	glEnable ( GL_SCISSOR_TEST );
+	Gfx2d_SetClipRect ( button->x, button->y, button->width, button->height );
 
 	SetColour ( "DefaultText" );    
 
@@ -582,7 +541,7 @@ void text_draw ( Button *button, bool highlighted, bool clicked )
 
 	}
 
-	glDisable ( GL_SCISSOR_TEST );
+	Gfx2d_ClearClipRect ();
 
 }
 
@@ -591,9 +550,7 @@ void textbutton_draw  ( Button *button, bool highlighted, bool clicked )
 
 	UplinkAssert (button);
 
-	int screenheight = app->GetOptions ()->GetOptionValue ( "graphics_screenheight" );
-	glScissor ( button->x, screenheight - (button->y + button->height), button->width, button->height );	
-	glEnable ( GL_SCISSOR_TEST );
+	Gfx2d_SetClipRect ( button->x, button->y, button->width, button->height );
 
 	// Black out the background
 	clear_draw ( button->x, button->y, button->width, button->height );
@@ -609,7 +566,7 @@ void textbutton_draw  ( Button *button, bool highlighted, bool clicked )
 
 	}
 
-	glDisable ( GL_SCISSOR_TEST );
+	Gfx2d_ClearClipRect ();
 
 }
 
@@ -666,35 +623,15 @@ void textbox_draw ( Button *button, bool highlighted, bool clicked )
 
 	UplinkAssert (  button );
 
-	int screenheight = app->GetOptions ()->GetOptionValue ( "graphics_screenheight" );
-	glScissor ( button->x, screenheight - (button->y + button->height), button->width, button->height );	
-	glEnable ( GL_SCISSOR_TEST );
+	Gfx2d_SetClipRect ( button->x, button->y, button->width, button->height );
 
 	// Draw the background
 
-	glBegin ( GL_QUADS );
-
-		if		( clicked )		SetColour ( "ButtonClickedA" );
-		else if ( highlighted ) SetColour ( "ButtonHighlightedA" );
-		else					SetColour ( "ButtonNormalA" );
-		glVertex2i ( button->x, button->y + button->height );
-
-		if      ( clicked )		SetColour ( "ButtonClickedB" );
-		else if ( highlighted ) SetColour ( "ButtonHighlightedB" );
-		else					SetColour ( "ButtonNormalB" );
-		glVertex2i ( button->x, button->y );
-
-		if		( clicked )		SetColour ( "ButtonClickedA" );
-		else if ( highlighted ) SetColour ( "ButtonHighlightedA" );
-		else					SetColour ( "ButtonNormalA" );
-		glVertex2i ( button->x + button->width, button->y );
-
-		if		( clicked )		SetColour ( "ButtonClickedB" );
-		else if ( highlighted ) SetColour ( "ButtonHighlightedB" );
-		else					SetColour ( "ButtonNormalB" );
-		glVertex2i ( button->x + button->width, button->y + button->height );
-
-	glEnd ();
+	Gfx2d_FillGradientRect ( button->x, button->y, button->width, button->height,
+	    /*tl=*/clicked ? [&](){auto*_c=app->GetOptions()->GetColour("ButtonClickedB");return _c?Gfx2dColor{_c->r,_c->g,_c->b,1.0f}:Gfx2dColor{0,0,0,1};}() : highlighted ? [&](){auto*_c=app->GetOptions()->GetColour("ButtonHighlightedB");return _c?Gfx2dColor{_c->r,_c->g,_c->b,1.0f}:Gfx2dColor{0,0,0,1};}() : [&](){auto*_c=app->GetOptions()->GetColour("ButtonNormalB");return _c?Gfx2dColor{_c->r,_c->g,_c->b,1.0f}:Gfx2dColor{0,0,0,1};}(),
+	    /*tr=*/clicked ? [&](){auto*_c=app->GetOptions()->GetColour("ButtonClickedA");return _c?Gfx2dColor{_c->r,_c->g,_c->b,1.0f}:Gfx2dColor{0,0,0,1};}() : highlighted ? [&](){auto*_c=app->GetOptions()->GetColour("ButtonHighlightedA");return _c?Gfx2dColor{_c->r,_c->g,_c->b,1.0f}:Gfx2dColor{0,0,0,1};}() : [&](){auto*_c=app->GetOptions()->GetColour("ButtonNormalA");return _c?Gfx2dColor{_c->r,_c->g,_c->b,1.0f}:Gfx2dColor{0,0,0,1};}(),
+	    /*br=*/clicked ? [&](){auto*_c=app->GetOptions()->GetColour("ButtonClickedB");return _c?Gfx2dColor{_c->r,_c->g,_c->b,1.0f}:Gfx2dColor{0,0,0,1};}() : highlighted ? [&](){auto*_c=app->GetOptions()->GetColour("ButtonHighlightedB");return _c?Gfx2dColor{_c->r,_c->g,_c->b,1.0f}:Gfx2dColor{0,0,0,1};}() : [&](){auto*_c=app->GetOptions()->GetColour("ButtonNormalB");return _c?Gfx2dColor{_c->r,_c->g,_c->b,1.0f}:Gfx2dColor{0,0,0,1};}(),
+	    /*bl=*/clicked ? [&](){auto*_c=app->GetOptions()->GetColour("ButtonClickedA");return _c?Gfx2dColor{_c->r,_c->g,_c->b,1.0f}:Gfx2dColor{0,0,0,1};}() : highlighted ? [&](){auto*_c=app->GetOptions()->GetColour("ButtonHighlightedA");return _c?Gfx2dColor{_c->r,_c->g,_c->b,1.0f}:Gfx2dColor{0,0,0,1};}() : [&](){auto*_c=app->GetOptions()->GetColour("ButtonNormalA");return _c?Gfx2dColor{_c->r,_c->g,_c->b,1.0f}:Gfx2dColor{0,0,0,1};}() );
 
 	// Draw the text
 			
@@ -704,24 +641,21 @@ void textbox_draw ( Button *button, bool highlighted, bool clicked )
 	if ( highlighted || clicked ) 
 		border_draw ( button );
 
-	glDisable ( GL_SCISSOR_TEST );
+	Gfx2d_ClearClipRect ();
 
 }
 
 void buttonborder_draw ( Button *button, bool highlighted, bool clicked )
 {
 
-	glBegin ( GL_QUADS );
-
-		glColor4f ( 0.2f, 0.2f, 0.4f, ALPHA );			glVertex2i ( button->x, button->y );
-		glColor4f ( 0.3f, 0.3f, 0.5f, ALPHA );			glVertex2i ( button->x + button->width, button->y );
-		glColor4f ( 0.2f, 0.2f, 0.4f, ALPHA );			glVertex2i ( button->x + button->width, button->y + button->height );
-		glColor4f ( 0.3f, 0.3f, 0.5f, ALPHA );			glVertex2i ( button->x, button->y + button->height );
-
-	glEnd ();
+	Gfx2d_FillGradientRect ( button->x, button->y, button->width, button->height,
+	    /*tl=*/Gfx2dColor{0.2f, 0.2f, 0.4f, ALPHA},
+	    /*tr=*/Gfx2dColor{0.3f, 0.3f, 0.5f, ALPHA},
+	    /*br=*/Gfx2dColor{0.2f, 0.2f, 0.4f, ALPHA},
+	    /*bl=*/Gfx2dColor{0.3f, 0.3f, 0.5f, ALPHA} );
 
 }
-/*
+#if 0
 void superhighlight_draw ( Button *button, bool highlighted, bool clicked )
 {
 
@@ -729,57 +663,46 @@ void superhighlight_draw ( Button *button, bool highlighted, bool clicked )
 
 	if ( time(NULL) >= (superhighlight_flash-1) ) {
 
-		glBegin ( GL_QUADS );
-
-			// Top
-			glColor4f ( 0.0f, 0.0f, 0.0f, ALPHA );		glVertex2i ( button->x, button->y - 5 );
-			glColor4f ( 0.0f, 0.0f, 0.0f, ALPHA );		glVertex2i ( button->x + button->width, button->y - 5 );
-			glColor4f ( 1.0f, 1.0f, 0.5f, ALPHA );		glVertex2i ( button->x + button->width, button->y );
-			glColor4f ( 1.0f, 1.0f, 0.5f, ALPHA );		glVertex2i ( button->x, button->y );
-
-			// Right
-			glColor4f ( 0.0f, 0.0f, 0.0f, ALPHA );		glVertex2i ( button->x + button->width + 5, button->y );
-			glColor4f ( 0.0f, 0.0f, 0.0f, ALPHA );		glVertex2i ( button->x + button->width + 5, button->y + button->height );
-			glColor4f ( 1.0f, 1.0f, 0.5f, ALPHA );		glVertex2i ( button->x + button->width, button->y + button->height );
-			glColor4f ( 1.0f, 1.0f, 0.5f, ALPHA );		glVertex2i ( button->x + button->width, button->y );
-	
-			// Bottom
-			glColor4f ( 0.0f, 0.0f, 0.0f, ALPHA );		glVertex2i ( button->x, button->y + button->height + 5 );
-			glColor4f ( 0.0f, 0.0f, 0.0f, ALPHA );		glVertex2i ( button->x + button->width, button->y + button->height + 5 );
-			glColor4f ( 1.0f, 1.0f, 0.5f, ALPHA );		glVertex2i ( button->x + button->width, button->y + button->height );
-			glColor4f ( 1.0f, 1.0f, 0.5f, ALPHA );		glVertex2i ( button->x, button->y + button->height );
-
-			// Left
-			glColor4f ( 0.0f, 0.0f, 0.0f, ALPHA );		glVertex2i ( button->x - 5, button->y );
-			glColor4f ( 0.0f, 0.0f, 0.0f, ALPHA );		glVertex2i ( button->x - 5, button->y + button->height );
-			glColor4f ( 1.0f, 1.0f, 0.5f, ALPHA );		glVertex2i ( button->x, button->y + button->height );
-			glColor4f ( 1.0f, 1.0f, 0.5f, ALPHA );		glVertex2i ( button->x, button->y );
-	
-			// Top left			
-			glColor4f ( 0.0f, 0.0f, 0.0f, ALPHA );		glVertex2i ( button->x - 5, button->y - 5 );
-			glColor4f ( 0.0f, 0.0f, 0.0f, ALPHA );		glVertex2i ( button->x - 5, button->y );
-			glColor4f ( 1.0f, 1.0f, 0.5f, ALPHA );		glVertex2i ( button->x, button->y );
-			glColor4f ( 0.0f, 0.0f, 0.0f, ALPHA );		glVertex2i ( button->x, button->y - 5 );
-
-			// Top right			
-			glColor4f ( 0.0f, 0.0f, 0.0f, ALPHA );		glVertex2i ( button->x + button->width + 5, button->y - 5 );			
-			glColor4f ( 0.0f, 0.0f, 0.0f, ALPHA );		glVertex2i ( button->x + button->width + 5, button->y );
-			glColor4f ( 1.0f, 1.0f, 0.5f, ALPHA );		glVertex2i ( button->x + button->width, button->y );
-			glColor4f ( 0.0f, 0.0f, 0.0f, ALPHA );		glVertex2i ( button->x + button->width, button->y - 5 );
-
-			// Bottom right					
-			glColor4f ( 0.0f, 0.0f, 0.0f, ALPHA );		glVertex2i ( button->x + button->width + 5, button->y + button->height + 5 );
-			glColor4f ( 0.0f, 0.0f, 0.0f, ALPHA );		glVertex2i ( button->x + button->width, button->y + button->height + 5 );
-			glColor4f ( 1.0f, 1.0f, 0.5f, ALPHA );		glVertex2i ( button->x + button->width, button->y + button->height );
-			glColor4f ( 0.0f, 0.0f, 0.0f, ALPHA );		glVertex2i ( button->x + button->width + 5, button->y + button->height );
-
-			// Bottom left								
-			glColor4f ( 0.0f, 0.0f, 0.0f, ALPHA );		glVertex2i ( button->x - 5, button->y + button->height + 5 );			
-			glColor4f ( 0.0f, 0.0f, 0.0f, ALPHA );		glVertex2i ( button->x, button->y + button->height + 5 );
-			glColor4f ( 1.0f, 1.0f, 0.5f, ALPHA );		glVertex2i ( button->x, button->y + button->height );
-			glColor4f ( 0.0f, 0.0f, 0.0f, ALPHA );		glVertex2i ( button->x - 5, button->y + button->height );
-
-		glEnd ();
+		Gfx2d_FillGradientRect ( button->x, button->y, button->width, - 5,
+		    /*tl=*/Gfx2dColor{1.0f, 1.0f, 0.5f, ALPHA},
+		    /*tr=*/Gfx2dColor{1.0f, 1.0f, 0.5f, ALPHA},
+		    /*br=*/Gfx2dColor{0.0f, 0.0f, 0.0f, ALPHA},
+		    /*bl=*/Gfx2dColor{0.0f, 0.0f, 0.0f, ALPHA} );
+		Gfx2d_FillGradientRect ( button->x + button->width, button->y, 5, button->height,
+		    /*tl=*/Gfx2dColor{1.0f, 1.0f, 0.5f, ALPHA},
+		    /*tr=*/Gfx2dColor{0.0f, 0.0f, 0.0f, ALPHA},
+		    /*br=*/Gfx2dColor{0.0f, 0.0f, 0.0f, ALPHA},
+		    /*bl=*/Gfx2dColor{1.0f, 1.0f, 0.5f, ALPHA} );
+		Gfx2d_FillGradientRect ( button->x, button->y + button->height, button->width, 5,
+		    /*tl=*/Gfx2dColor{1.0f, 1.0f, 0.5f, ALPHA},
+		    /*tr=*/Gfx2dColor{1.0f, 1.0f, 0.5f, ALPHA},
+		    /*br=*/Gfx2dColor{0.0f, 0.0f, 0.0f, ALPHA},
+		    /*bl=*/Gfx2dColor{0.0f, 0.0f, 0.0f, ALPHA} );
+		Gfx2d_FillGradientRect ( button->x, button->y, - 5, button->height,
+		    /*tl=*/Gfx2dColor{1.0f, 1.0f, 0.5f, ALPHA},
+		    /*tr=*/Gfx2dColor{0.0f, 0.0f, 0.0f, ALPHA},
+		    /*br=*/Gfx2dColor{0.0f, 0.0f, 0.0f, ALPHA},
+		    /*bl=*/Gfx2dColor{1.0f, 1.0f, 0.5f, ALPHA} );
+		Gfx2d_FillGradientRect ( button->x, button->y, - 5, - 5,
+		    /*tl=*/Gfx2dColor{1.0f, 1.0f, 0.5f, ALPHA},
+		    /*tr=*/Gfx2dColor{0.0f, 0.0f, 0.0f, ALPHA},
+		    /*br=*/Gfx2dColor{0.0f, 0.0f, 0.0f, ALPHA},
+		    /*bl=*/Gfx2dColor{0.0f, 0.0f, 0.0f, ALPHA} );
+		Gfx2d_FillGradientRect ( button->x + button->width, button->y, 5, - 5,
+		    /*tl=*/Gfx2dColor{1.0f, 1.0f, 0.5f, ALPHA},
+		    /*tr=*/Gfx2dColor{0.0f, 0.0f, 0.0f, ALPHA},
+		    /*br=*/Gfx2dColor{0.0f, 0.0f, 0.0f, ALPHA},
+		    /*bl=*/Gfx2dColor{0.0f, 0.0f, 0.0f, ALPHA} );
+		Gfx2d_FillGradientRect ( button->x + button->width, button->y + button->height, 5, 5,
+		    /*tl=*/Gfx2dColor{1.0f, 1.0f, 0.5f, ALPHA},
+		    /*tr=*/Gfx2dColor{0.0f, 0.0f, 0.0f, ALPHA},
+		    /*br=*/Gfx2dColor{0.0f, 0.0f, 0.0f, ALPHA},
+		    /*bl=*/Gfx2dColor{0.0f, 0.0f, 0.0f, ALPHA} );
+		Gfx2d_FillGradientRect ( button->x, button->y + button->height, - 5, 5,
+		    /*tl=*/Gfx2dColor{1.0f, 1.0f, 0.5f, ALPHA},
+		    /*tr=*/Gfx2dColor{0.0f, 0.0f, 0.0f, ALPHA},
+		    /*br=*/Gfx2dColor{0.0f, 0.0f, 0.0f, ALPHA},
+		    /*bl=*/Gfx2dColor{0.0f, 0.0f, 0.0f, ALPHA} );
 
 		if ( time (NULL) >= superhighlight_flash )
 			superhighlight_flash = time(NULL) + 2;
@@ -787,74 +710,58 @@ void superhighlight_draw ( Button *button, bool highlighted, bool clicked )
 	}
 
 }
-*/
+#endif
 void superhighlight_draw ( Button *button, bool highlighted, bool clicked )
 {
 
 	UplinkAssert (  button );
 
-	glBegin ( GL_QUADS );
+	int border = 3;
+	float timediff = (float) (superhighlight_flash - EclGetAccurateTime ()) / 1000.0f;
+	float fraction;
+	if ( timediff <= 1.0f )
+		fraction = timediff;
+	else if ( timediff <= 2.0f )
+		fraction = 2.0f - timediff;
+	else
+		fraction = 0.0f;
 
-		int border = 3;
-
-        float timediff = (float) (superhighlight_flash - EclGetAccurateTime ()) / 1000.0f;
-        float fraction;
-        if ( timediff <= 1.0f ) 
-            fraction = timediff;
-        else if ( timediff <= 2.0f )
-            fraction = 2.0f - timediff;
-        else
-            fraction = 0.0f;
-
-		// Top
-		glColor4f ( 0.0f, 0.0f, 0.0f, ALPHA );		                    glVertex2i ( button->x + border, button->y );
-		glColor4f ( 0.0f, 0.0f, 0.0f, ALPHA );		                    glVertex2i ( button->x + button->width - border, button->y );
-		glColor4f ( fraction, fraction, fraction/2.0f, ALPHA );		glVertex2i ( button->x + button->width - border, button->y + border );
-		glColor4f ( fraction, fraction, fraction/2.0f, ALPHA );		glVertex2i ( button->x + border, button->y + border );
-
-		// Right
-		glColor4f ( 0.0f, 0.0f, 0.0f, ALPHA );		                    glVertex2i ( button->x + button->width, button->y + border );
-		glColor4f ( 0.0f, 0.0f, 0.0f, ALPHA );		                    glVertex2i ( button->x + button->width, button->y + button->height - border );
-		glColor4f ( fraction, fraction, fraction/2.0f, ALPHA );		glVertex2i ( button->x + button->width - border, button->y + button->height - border );
-		glColor4f ( fraction, fraction, fraction/2.0f, ALPHA );		glVertex2i ( button->x + button->width - border, button->y + border );			
-
-		// Bottom
-		glColor4f ( 0.0f, 0.0f, 0.0f, ALPHA );		                    glVertex2i ( button->x + border, button->y + button->height );
-		glColor4f ( 0.0f, 0.0f, 0.0f, ALPHA );		                    glVertex2i ( button->x + button->width - border, button->y + button->height );
-		glColor4f ( fraction, fraction, fraction/2.0f, ALPHA );		glVertex2i ( button->x + button->width - border, button->y + button->height - border );
-		glColor4f ( fraction, fraction, fraction/2.0f, ALPHA );		glVertex2i ( button->x + border, button->y + button->height - border );
-
-		// Left
-		glColor4f ( 0.0f, 0.0f, 0.0f, ALPHA );		                    glVertex2i ( button->x, button->y + border );
-		glColor4f ( 0.0f, 0.0f, 0.0f, ALPHA );		                    glVertex2i ( button->x, button->y + button->height - border );
-		glColor4f ( fraction, fraction, fraction/2.0f, ALPHA );		glVertex2i ( button->x + border, button->y + button->height - border );
-		glColor4f ( fraction, fraction, fraction/2.0f, ALPHA );		glVertex2i ( button->x + border, button->y + border );
-
-		// Top left			
-		glColor4f ( 0.0f, 0.0f, 0.0f, ALPHA );		                    glVertex2i ( button->x + border/2, button->y + border/2 );
-		glColor4f ( 0.0f, 0.0f, 0.0f, ALPHA );		                    glVertex2i ( button->x + border, button->y );
-		glColor4f ( fraction, fraction, fraction/2.0f, ALPHA );		glVertex2i ( button->x + border, button->y + border );
-		glColor4f ( 0.0f, 0.0f, 0.0f, ALPHA );		                    glVertex2i ( button->x, button->y + border );
-
-		// Top right			
-		glColor4f ( fraction, fraction, fraction/2.0f, ALPHA );		glVertex2i ( button->x + button->width - border, button->y + border );			
-		glColor4f ( 0.0f, 0.0f, 0.0f, ALPHA );		                    glVertex2i ( button->x + button->width - border, button->y );
-		glColor4f ( 0.0f, 0.0f, 0.0f, ALPHA );		                    glVertex2i ( button->x + button->width - border/2, button->y + border/2 );
-		glColor4f ( 0.0f, 0.0f, 0.0f, ALPHA );		                    glVertex2i ( button->x + button->width, button->y + border );
-
-		// Bottom right					
-		glColor4f ( fraction, fraction, fraction/2.0f, ALPHA );		glVertex2i ( button->x + button->width - border, button->y + button->height - border );
-		glColor4f ( 0.0f, 0.0f, 0.0f, ALPHA );		                    glVertex2i ( button->x + button->width, button->y + button->height - border );
-		glColor4f ( 0.0f, 0.0f, 0.0f, ALPHA );		                    glVertex2i ( button->x + button->width - border/2, button->y + button->height - border/2 );
-		glColor4f ( 0.0f, 0.0f, 0.0f, ALPHA );		                    glVertex2i ( button->x + button->width - border, button->y + button->height );
-
-		// Bottom left								
-		glColor4f ( fraction, fraction, fraction/2.0f, ALPHA );		glVertex2i ( button->x + border, button->y + button->height - border );			
-		glColor4f ( 0.0f, 0.0f, 0.0f, ALPHA );		                    glVertex2i ( button->x + border, button->y + button->height );
-		glColor4f ( 0.0f, 0.0f, 0.0f, ALPHA );		                    glVertex2i ( button->x + border/2, button->y + button->height - border/2 );
-		glColor4f ( 0.0f, 0.0f, 0.0f, ALPHA );		                    glVertex2i ( button->x, button->y + button->height - border );
-
-	glEnd ();
+	Gfx2d_FillGradientRect ( button->x + border, button->y, (button->x + button->width - border) - (button->x + border), border,
+	    /*tl=*/Gfx2dColor{0.0f, 0.0f, 0.0f, ALPHA},
+	    /*tr=*/Gfx2dColor{0.0f, 0.0f, 0.0f, ALPHA},
+	    /*br=*/Gfx2dColor{fraction, fraction, fraction/2.0f, ALPHA},
+	    /*bl=*/Gfx2dColor{fraction, fraction, fraction/2.0f, ALPHA} );
+	Gfx2d_FillGradientRect ( button->x + button->width, button->y + border, - border, (button->y + button->height - border) - (button->y + border),
+	    /*tl=*/Gfx2dColor{0.0f, 0.0f, 0.0f, ALPHA},
+	    /*tr=*/Gfx2dColor{fraction, fraction, fraction/2.0f, ALPHA},
+	    /*br=*/Gfx2dColor{fraction, fraction, fraction/2.0f, ALPHA},
+	    /*bl=*/Gfx2dColor{0.0f, 0.0f, 0.0f, ALPHA} );
+	Gfx2d_FillGradientRect ( button->x + border, button->y + button->height, (button->x + button->width - border) - (button->x + border), - border,
+	    /*tl=*/Gfx2dColor{0.0f, 0.0f, 0.0f, ALPHA},
+	    /*tr=*/Gfx2dColor{0.0f, 0.0f, 0.0f, ALPHA},
+	    /*br=*/Gfx2dColor{fraction, fraction, fraction/2.0f, ALPHA},
+	    /*bl=*/Gfx2dColor{fraction, fraction, fraction/2.0f, ALPHA} );
+	Gfx2d_FillGradientRect ( button->x, button->y + border, border, (button->y + button->height - border) - (button->y + border),
+	    /*tl=*/Gfx2dColor{0.0f, 0.0f, 0.0f, ALPHA},
+	    /*tr=*/Gfx2dColor{fraction, fraction, fraction/2.0f, ALPHA},
+	    /*br=*/Gfx2dColor{fraction, fraction, fraction/2.0f, ALPHA},
+	    /*bl=*/Gfx2dColor{0.0f, 0.0f, 0.0f, ALPHA} );
+	{
+		Gfx2dColor cBright = { fraction, fraction, fraction/2.0f, ALPHA };
+		Gfx2dColor cBlack  = { 0.0f, 0.0f, 0.0f, ALPHA };
+		// top-left corner notch
+		Gfx2d_FillGradientRect ( button->x, button->y, border, border,
+			/*tl=*/cBlack, /*tr=*/cBlack, /*br=*/cBright, /*bl=*/cBlack );
+		// top-right corner notch
+		Gfx2d_FillGradientRect ( button->x + button->width - border, button->y, border, border,
+			/*tl=*/cBlack, /*tr=*/cBlack, /*br=*/cBlack, /*bl=*/cBright );
+		// bottom-right corner notch
+		Gfx2d_FillGradientRect ( button->x + button->width - border, button->y + button->height - border, border, border,
+			/*tl=*/cBright, /*tr=*/cBlack, /*br=*/cBlack, /*bl=*/cBlack );
+		// bottom-left corner notch
+		Gfx2d_FillGradientRect ( button->x, button->y + button->height - border, border, border,
+			/*tl=*/cBlack, /*tr=*/cBright, /*br=*/cBlack, /*bl=*/cBlack );
+	}
 
 	if ( EclGetAccurateTime () >= superhighlight_flash )
 		superhighlight_flash = (int) ( EclGetAccurateTime () + 2000 );
@@ -1187,9 +1094,7 @@ void draw_stextbox ( Button *button, bool highlighted, bool clicked )
 
 	UplinkAssert (button);
 
-	int screenheight = app->GetOptions ()->GetOptionValue ( "graphics_screenheight" );
-	glScissor ( button->x, screenheight - (button->y + button->height), button->width, button->height );	
-	glEnable ( GL_SCISSOR_TEST );
+	Gfx2d_SetClipRect ( button->x, button->y, button->width, button->height );
 
 	// Get the offset
 
@@ -1202,29 +1107,11 @@ void draw_stextbox ( Button *button, bool highlighted, bool clicked )
 
 	// Draw the button
 
-	glBegin ( GL_QUADS );
-
-		if		( clicked )		SetColour ( "ButtonClickedA" );
-		else if ( highlighted ) SetColour ( "ButtonHighlightedA" );
-		else					SetColour ( "ButtonNormalA" );
-		glVertex2i ( button->x, button->y + button->height );
-
-		if      ( clicked )		SetColour ( "ButtonClickedB" );
-		else if ( highlighted ) SetColour ( "ButtonHighlightedB" );
-		else					SetColour ( "ButtonNormalB" );
-		glVertex2i ( button->x, button->y );
-
-		if		( clicked )		SetColour ( "ButtonClickedA" );
-		else if ( highlighted ) SetColour ( "ButtonHighlightedA" );
-		else					SetColour ( "ButtonNormalA" );
-		glVertex2i ( button->x + button->width, button->y );
-
-		if		( clicked )		SetColour ( "ButtonClickedB" );
-		else if ( highlighted ) SetColour ( "ButtonHighlightedB" );
-		else					SetColour ( "ButtonNormalB" );
-		glVertex2i ( button->x + button->width, button->y + button->height );
-
-	glEnd ();
+	Gfx2d_FillGradientRect ( button->x, button->y, button->width, button->height,
+	    /*tl=*/clicked ? [&](){auto*_c=app->GetOptions()->GetColour("ButtonClickedB");return _c?Gfx2dColor{_c->r,_c->g,_c->b,1.0f}:Gfx2dColor{0,0,0,1};}() : highlighted ? [&](){auto*_c=app->GetOptions()->GetColour("ButtonHighlightedB");return _c?Gfx2dColor{_c->r,_c->g,_c->b,1.0f}:Gfx2dColor{0,0,0,1};}() : [&](){auto*_c=app->GetOptions()->GetColour("ButtonNormalB");return _c?Gfx2dColor{_c->r,_c->g,_c->b,1.0f}:Gfx2dColor{0,0,0,1};}(),
+	    /*tr=*/clicked ? [&](){auto*_c=app->GetOptions()->GetColour("ButtonClickedA");return _c?Gfx2dColor{_c->r,_c->g,_c->b,1.0f}:Gfx2dColor{0,0,0,1};}() : highlighted ? [&](){auto*_c=app->GetOptions()->GetColour("ButtonHighlightedA");return _c?Gfx2dColor{_c->r,_c->g,_c->b,1.0f}:Gfx2dColor{0,0,0,1};}() : [&](){auto*_c=app->GetOptions()->GetColour("ButtonNormalA");return _c?Gfx2dColor{_c->r,_c->g,_c->b,1.0f}:Gfx2dColor{0,0,0,1};}(),
+	    /*br=*/clicked ? [&](){auto*_c=app->GetOptions()->GetColour("ButtonClickedB");return _c?Gfx2dColor{_c->r,_c->g,_c->b,1.0f}:Gfx2dColor{0,0,0,1};}() : highlighted ? [&](){auto*_c=app->GetOptions()->GetColour("ButtonHighlightedB");return _c?Gfx2dColor{_c->r,_c->g,_c->b,1.0f}:Gfx2dColor{0,0,0,1};}() : [&](){auto*_c=app->GetOptions()->GetColour("ButtonNormalB");return _c?Gfx2dColor{_c->r,_c->g,_c->b,1.0f}:Gfx2dColor{0,0,0,1};}(),
+	    /*bl=*/clicked ? [&](){auto*_c=app->GetOptions()->GetColour("ButtonClickedA");return _c?Gfx2dColor{_c->r,_c->g,_c->b,1.0f}:Gfx2dColor{0,0,0,1};}() : highlighted ? [&](){auto*_c=app->GetOptions()->GetColour("ButtonHighlightedA");return _c?Gfx2dColor{_c->r,_c->g,_c->b,1.0f}:Gfx2dColor{0,0,0,1};}() : [&](){auto*_c=app->GetOptions()->GetColour("ButtonNormalA");return _c?Gfx2dColor{_c->r,_c->g,_c->b,1.0f}:Gfx2dColor{0,0,0,1};}() );
 
 	// Draw a border if highlighted
 
@@ -1260,36 +1147,18 @@ void draw_stextbox ( Button *button, bool highlighted, bool clicked )
 
 	}
 
-	glDisable ( GL_SCISSOR_TEST );
+	Gfx2d_ClearClipRect ();
 
 }
 
 void draw_scrollbox  ( Button *button, bool highlighted, bool clicked )
 {
 
-	glBegin ( GL_QUADS );
-
-		if		( clicked )		SetColour ( "ButtonClickedA" );
-		else if ( highlighted ) SetColour ( "ButtonHighlightedA" );
-		else					SetColour ( "ButtonNormalA" );
-		glVertex2i ( button->x, button->y + button->height );
-
-		if      ( clicked )		SetColour ( "ButtonClickedB" );
-		else if ( highlighted ) SetColour ( "ButtonHighlightedB" );
-		else					SetColour ( "ButtonNormalB" );
-		glVertex2i ( button->x, button->y );
-
-		if		( clicked )		SetColour ( "ButtonClickedA" );
-		else if ( highlighted ) SetColour ( "ButtonHighlightedA" );
-		else					SetColour ( "ButtonNormalA" );
-		glVertex2i ( button->x + button->width, button->y );
-
-		if		( clicked )		SetColour ( "ButtonClickedB" );
-		else if ( highlighted ) SetColour ( "ButtonHighlightedB" );
-		else					SetColour ( "ButtonNormalB" );
-		glVertex2i ( button->x + button->width, button->y + button->height );
-
-	glEnd ();
+	Gfx2d_FillGradientRect ( button->x, button->y, button->width, button->height,
+	    /*tl=*/clicked ? [&](){auto*_c=app->GetOptions()->GetColour("ButtonClickedB");return _c?Gfx2dColor{_c->r,_c->g,_c->b,1.0f}:Gfx2dColor{0,0,0,1};}() : highlighted ? [&](){auto*_c=app->GetOptions()->GetColour("ButtonHighlightedB");return _c?Gfx2dColor{_c->r,_c->g,_c->b,1.0f}:Gfx2dColor{0,0,0,1};}() : [&](){auto*_c=app->GetOptions()->GetColour("ButtonNormalB");return _c?Gfx2dColor{_c->r,_c->g,_c->b,1.0f}:Gfx2dColor{0,0,0,1};}(),
+	    /*tr=*/clicked ? [&](){auto*_c=app->GetOptions()->GetColour("ButtonClickedA");return _c?Gfx2dColor{_c->r,_c->g,_c->b,1.0f}:Gfx2dColor{0,0,0,1};}() : highlighted ? [&](){auto*_c=app->GetOptions()->GetColour("ButtonHighlightedA");return _c?Gfx2dColor{_c->r,_c->g,_c->b,1.0f}:Gfx2dColor{0,0,0,1};}() : [&](){auto*_c=app->GetOptions()->GetColour("ButtonNormalA");return _c?Gfx2dColor{_c->r,_c->g,_c->b,1.0f}:Gfx2dColor{0,0,0,1};}(),
+	    /*br=*/clicked ? [&](){auto*_c=app->GetOptions()->GetColour("ButtonClickedB");return _c?Gfx2dColor{_c->r,_c->g,_c->b,1.0f}:Gfx2dColor{0,0,0,1};}() : highlighted ? [&](){auto*_c=app->GetOptions()->GetColour("ButtonHighlightedB");return _c?Gfx2dColor{_c->r,_c->g,_c->b,1.0f}:Gfx2dColor{0,0,0,1};}() : [&](){auto*_c=app->GetOptions()->GetColour("ButtonNormalB");return _c?Gfx2dColor{_c->r,_c->g,_c->b,1.0f}:Gfx2dColor{0,0,0,1};}(),
+	    /*bl=*/clicked ? [&](){auto*_c=app->GetOptions()->GetColour("ButtonClickedA");return _c?Gfx2dColor{_c->r,_c->g,_c->b,1.0f}:Gfx2dColor{0,0,0,1};}() : highlighted ? [&](){auto*_c=app->GetOptions()->GetColour("ButtonHighlightedA");return _c?Gfx2dColor{_c->r,_c->g,_c->b,1.0f}:Gfx2dColor{0,0,0,1};}() : [&](){auto*_c=app->GetOptions()->GetColour("ButtonNormalA");return _c?Gfx2dColor{_c->r,_c->g,_c->b,1.0f}:Gfx2dColor{0,0,0,1};}() );
 
 }
 
@@ -1308,14 +1177,9 @@ void draw_msgboxbackground ( Button *button, bool highlighted, bool clicked )
 	glBlendFunc ( GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA );
 	glEnable ( GL_BLEND );
 	
-	glColor4f ( 0.0f, 0.0f, 0.0f, 0.5f );
+	Gfx2d_SetColor ( 0.0f, 0.0f, 0.0f, 0.5f );
 
-	glBegin ( GL_QUADS );
-		glVertex2i ( button->x, button->y );
-		glVertex2i ( button->x + button->width, button->y );
-		glVertex2i ( button->x + button->width, button->y + button->height );
-		glVertex2i ( button->x, button->y + button->height );
-	glEnd ();
+	Gfx2d_FillRect ( button->x, button->y, button->width, button->height );
 	
 	glDisable ( GL_BLEND );
 */
@@ -1325,12 +1189,11 @@ void draw_msgboxbackground ( Button *button, bool highlighted, bool clicked )
 void draw_msgboxbox ( Button *button, bool highlighted, bool clicked )
 {
 
-	glBegin ( GL_QUADS );
-		SetColour ( "PanelBackgroundA" );		glVertex2i ( button->x, button->y + button->height );
-		SetColour ( "PanelBackgroundB" );		glVertex2i ( button->x, button->y );
-		SetColour ( "PanelBackgroundA" );		glVertex2i ( button->x + button->width, button->y );
-		SetColour ( "PanelBackgroundB" );		glVertex2i ( button->x + button->width, button->y + button->height );
-	glEnd ();
+	Gfx2d_FillGradientRect ( button->x, button->y, button->width, button->height,
+	    /*tl=*/[&](){auto*_c=app->GetOptions()->GetColour("PanelBackgroundB");return _c?Gfx2dColor{_c->r,_c->g,_c->b,1.0f}:Gfx2dColor{0,0,0,1}; }(),
+	    /*tr=*/[&](){auto*_c=app->GetOptions()->GetColour("PanelBackgroundA");return _c?Gfx2dColor{_c->r,_c->g,_c->b,1.0f}:Gfx2dColor{0,0,0,1}; }(),
+	    /*br=*/[&](){auto*_c=app->GetOptions()->GetColour("PanelBackgroundB");return _c?Gfx2dColor{_c->r,_c->g,_c->b,1.0f}:Gfx2dColor{0,0,0,1}; }(),
+	    /*bl=*/[&](){auto*_c=app->GetOptions()->GetColour("PanelBackgroundA");return _c?Gfx2dColor{_c->r,_c->g,_c->b,1.0f}:Gfx2dColor{0,0,0,1}; }() );
 
 	SetColour ( "PanelBorder" );
 	border_draw ( button );

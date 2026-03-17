@@ -52,14 +52,13 @@ ClientStatusInterface::~ClientStatusInterface()
 void ClientStatusInterface::BackgroundDraw ( Button *button, bool highlighted, bool clicked )
 {
 	
-	glBegin ( GL_QUADS );		
-		glColor3ub ( 8, 20, 0 );		glVertex2i ( button->x, button->y + button->height );
-		glColor3ub ( 8, 20, 124 );		glVertex2i ( button->x, button->y );
-		glColor3ub ( 8, 20, 0 );		glVertex2i ( button->x + button->width, button->y );
-		glColor3ub ( 8, 20, 124 );		glVertex2i ( button->x + button->width, button->y + button->height );
-	glEnd ();
+	Gfx2d_FillGradientRect ( button->x, button->y, button->width, button->height,
+	    /*tl=*/Gfx2dColor{8/255.0f, 20/255.0f, 124/255.0f, 1.0f},
+	    /*tr=*/Gfx2dColor{8/255.0f, 20/255.0f, 0/255.0f, 1.0f},
+	    /*br=*/Gfx2dColor{8/255.0f, 20/255.0f, 124/255.0f, 1.0f},
+	    /*bl=*/Gfx2dColor{8/255.0f, 20/255.0f, 0/255.0f, 1.0f} );
 
-	glColor3ub ( 81, 138, 215 );
+	Gfx2d_SetColor ( 81/255.0f, 138/255.0f, 215/255.0f );
 	border_draw ( button );
 
 }
@@ -67,9 +66,7 @@ void ClientStatusInterface::BackgroundDraw ( Button *button, bool highlighted, b
 void ClientStatusInterface::GatewayPanelDraw ( Button *button, bool highlighted, bool clicked )
 {
 
-	int screenheight = app->GetOptions ()->GetOptionValue ( "graphics_screenheight" );
-	glScissor ( button->x, screenheight - (button->y + button->height), button->width, button->height );	
-	glEnable ( GL_SCISSOR_TEST );
+	Gfx2d_SetClipRect ( button->x, button->y, button->width, button->height );
 
 
 	ClientStatusInterface *thisint = (ClientStatusInterface *) app->GetNetwork ()->GetClient ()->GetNetworkScreen ();
@@ -80,7 +77,7 @@ void ClientStatusInterface::GatewayPanelDraw ( Button *button, bool highlighted,
 	int x = button->x;
 	int y = button->y;
 
-	glColor4f ( 1.0f, 1.0f, 1.0f, 1.0f );
+	Gfx2d_SetColor ( 1.0f, 1.0f, 1.0f, 1.0f );
 
 	GciDrawText ( x + 55, y + 40, "Hardware", HELVETICA_18 );
 	text_draw ( x + 20, y + 70, thisint->hardware, button->width );
@@ -91,16 +88,14 @@ void ClientStatusInterface::GatewayPanelDraw ( Button *button, bool highlighted,
 	GciDrawText ( x + 50, y + 300, "Connection", HELVETICA_18 );
 	text_draw ( x + 20, y + 330, thisint->connection, button->width );
 	
-	glDisable ( GL_SCISSOR_TEST );
+	Gfx2d_ClearClipRect ();
 
 }
 
 void ClientStatusInterface::PersonalPanelDraw ( Button *button, bool highlighted, bool clicked )
 {
 
-	int screenheight = app->GetOptions ()->GetOptionValue ( "graphics_screenheight" );
-	glScissor ( button->x, screenheight - (button->y + button->height), button->width, button->height );	
-	glEnable ( GL_SCISSOR_TEST );
+	Gfx2d_SetClipRect ( button->x, button->y, button->width, button->height );
 
 
 	ClientStatusInterface *thisint = (ClientStatusInterface *) app->GetNetwork ()->GetClient ()->GetNetworkScreen ();
@@ -111,7 +106,7 @@ void ClientStatusInterface::PersonalPanelDraw ( Button *button, bool highlighted
 	int x = button->x;
 	int y = button->y;
 
-	glColor4f ( 1.0f, 1.0f, 1.0f, 1.0f );
+	Gfx2d_SetColor ( 1.0f, 1.0f, 1.0f, 1.0f );
 
 	GciDrawText ( x + 50, y + 40, "Ratings", HELVETICA_18 );
 	text_draw ( x + 20, y + 70, thisint->ratings, button->width );
@@ -122,16 +117,14 @@ void ClientStatusInterface::PersonalPanelDraw ( Button *button, bool highlighted
 	GciDrawText ( x + 50, y + 280, "Financial", HELVETICA_18 );
 	text_draw ( x + 20, y + 310, thisint->financial, button->width );
 
-	glDisable ( GL_SCISSOR_TEST );
+	Gfx2d_ClearClipRect ();
 
 }
 
 void ClientStatusInterface::WorldPanelDraw ( Button *button, bool highlighted, bool clicked )
 {
 
-	int screenheight = app->GetOptions ()->GetOptionValue ( "graphics_screenheight" );
-	glScissor ( button->x, screenheight - (button->y + button->height), button->width, button->height );	
-	glEnable ( GL_SCISSOR_TEST );
+	Gfx2d_SetClipRect ( button->x, button->y, button->width, button->height );
 
 
 	ClientStatusInterface *thisint = (ClientStatusInterface *) app->GetNetwork ()->GetClient ()->GetNetworkScreen ();
@@ -142,7 +135,7 @@ void ClientStatusInterface::WorldPanelDraw ( Button *button, bool highlighted, b
 	int x = button->x;
 	int y = button->y;
 
-	glColor4f ( 1.0f, 1.0f, 1.0f, 1.0f );
+	Gfx2d_SetColor ( 1.0f, 1.0f, 1.0f, 1.0f );
 
 	GciDrawText ( x + 50, y + 40, "Headlines", HELVETICA_18 );
 
@@ -157,7 +150,7 @@ void ClientStatusInterface::WorldPanelDraw ( Button *button, bool highlighted, b
 		}
 	}
 
-	glDisable ( GL_SCISSOR_TEST );
+	Gfx2d_ClearClipRect ();
 
 }
 

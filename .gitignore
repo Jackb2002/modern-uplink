@@ -39,6 +39,9 @@ uplink/src/UpgradeLog.htm
 contrib/SDL2/
 contrib/SDL2_mixer/
 
+# Runtime temp files
+uplink/src/lib/temp/
+
 # Claude internal
 .claude/
 *.dat
@@ -47,5 +50,6 @@ contrib/SDL2_mixer/
 .vscode/c_cpp_properties.json
 .vscode/launch.json
 .vscode/settings.json
+.vscode/tasks.json
 uplink/.DS_Store
 uplink/src/.DS_Store

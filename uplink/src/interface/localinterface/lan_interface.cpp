@@ -105,12 +105,10 @@ void LanInterface::TitleClick ( Button *button )
 void LanInterface::LanBackgroundDraw ( Button *button, bool highlighted, bool clicked )
 {
 
-	int screenheight = app->GetOptions ()->GetOptionValue ( "graphics_screenheight" );
-	glScissor ( button->x, screenheight - (button->y + button->height), button->width, button->height );	
-	glEnable ( GL_SCISSOR_TEST );
+	Gfx2d_SetClipRect ( button->x, button->y, button->width, button->height );
 
     clear_draw ( button->x, button->y, button->width, button->height );
-	glColor3ub ( 81, 138, 215 );
+	Gfx2d_SetColor ( 81/255.0f, 138/255.0f, 215/255.0f );
 	border_draw ( button );
 
 
@@ -128,7 +126,7 @@ void LanInterface::LanBackgroundDraw ( Button *button, bool highlighted, bool cl
 
     if ( comp->TYPE != COMPUTER_TYPE_LAN ) {
 
-        glColor3f ( 1.0f, 1.0f, 1.0f );
+        Gfx2d_SetColor ( 1.0f, 1.0f, 1.0f );
         char message[] = "No Local Area Network (LAN) detected.";
         GciDrawText ( (background->x + background->width / 2) - (GciTextWidth(message) / 2), 
                       background->y + background->height / 2, message );
@@ -155,20 +153,14 @@ void LanInterface::LanBackgroundDraw ( Button *button, bool highlighted, bool cl
 		int width = intObj->width;
 		int height = intObj->height;
     
-        glColor4f ( 1.0f, 1.0f, 1.0f, 1.0f ); 
-        glLineWidth ( 2 );
-		glLineStipple ( 2, stipplepattern );
-		glEnable ( GL_LINE_STIPPLE );
+        Gfx2d_SetColor ( 1.0f, 1.0f, 1.0f, 1.0f ); 
+        Gfx2d_SetLineWidth ( 2 );
+		Gfx2d_EnableLineStipple ( 2, stipplepattern );
 
-		glBegin ( GL_LINE_LOOP );
-			glVertex2i ( x - 4, y - 4 );
-			glVertex2i ( x + width + 4, y - 4 );
-			glVertex2i ( x + width + 4, y + height + 4 );
-			glVertex2i ( x - 4, y + height + 4 );
-		glEnd ();
+		Gfx2d_DrawRect ( x - 4, y - 4, (x + width + 4) - (x - 4), (y + height + 4) - (y - 4) );
 
-		glLineWidth ( 1 );
-		glDisable ( GL_LINE_STIPPLE );
+		Gfx2d_SetLineWidth ( 1 );
+		Gfx2d_DisableLineStipple ();
 
 	}
 
@@ -188,31 +180,21 @@ void LanInterface::LanBackgroundDraw ( Button *button, bool highlighted, bool cl
 		int width = intObj->width;
 		int height = intObj->height;
 
-		glColor4f ( 0.7f, 0.7f, 1.0f, 1.0f );
+		Gfx2d_SetColor ( 0.7f, 0.7f, 1.0f, 1.0f );
 
-		glBegin ( GL_LINE_LOOP );
-			glVertex2i ( x - 5, y - 5 );
-			glVertex2i ( x + width + 5, y - 5 );
-			glVertex2i ( x + width + 5, y + height + 5 );
-			glVertex2i ( x - 5, y + height + 5 );
-		glEnd ();
+		Gfx2d_DrawRect ( x - 5, y - 5, (x + width + 5) - (x - 5), (y + height + 5) - (y - 5) );
 
-		glBegin ( GL_LINE_LOOP );
-			glVertex2i ( x - 3, y - 3 );
-			glVertex2i ( x + width + 3, y - 3 );
-			glVertex2i ( x + width + 3, y + height + 3 );
-			glVertex2i ( x - 3, y + height + 3 );
-		glEnd ();
+		Gfx2d_DrawRect ( x - 3, y - 3, (x + width + 3) - (x - 3), (y + height + 3) - (y - 3) );
 
-		glDisable ( GL_LINE_STIPPLE );
+		Gfx2d_DisableLineStipple ();
 
 	}
 
 	//
 	// Draw connecting lines
 
-    glLineWidth ( 2.0f );
-    glColor4f ( 0.0f, 0.5f, 0.6f, 1.0f );   
+    Gfx2d_SetLineWidth ( 2.0f );
+    Gfx2d_SetColor ( 0.0f, 0.5f, 0.6f, 1.0f );   
 
     for ( int i = 0; i < lanComp->links.Size(); ++i ) {
         if ( lanComp->links.ValidIndex(i) ) {
@@ -248,12 +230,7 @@ void LanInterface::LanBackgroundDraw ( Button *button, bool highlighted, bool cl
 				if ( link->visible == LANLINKVISIBLE_FROMAWARE ||
 					 link->visible >= LANLINKVISIBLE_AWARE ) {
 
-					glBegin ( GL_QUADS );
-						glVertex2i ( fromX - 2, fromY - 2 );
-						glVertex2i ( fromX + 2, fromY - 2 );
-						glVertex2i ( fromX + 2, fromY + 2 );
-						glVertex2i ( fromX - 2, fromY + 2 );
-					glEnd ();
+					Gfx2d_FillRect ( fromX - 2, fromY - 2, (fromX + 2) - (fromX - 2), (fromY + 2) - (fromY - 2) );
 
 				}
 
@@ -263,12 +240,7 @@ void LanInterface::LanBackgroundDraw ( Button *button, bool highlighted, bool cl
 				if ( link->visible == LANLINKVISIBLE_TOAWARE ||
 					 link->visible >= LANLINKVISIBLE_AWARE ) {
 
-					glBegin ( GL_QUADS );
-						glVertex2i ( toX - 2, toY - 2 );
-						glVertex2i ( toX + 2, toY - 2 );
-						glVertex2i ( toX + 2, toY + 2 );
-						glVertex2i ( toX - 2, toY + 2 );
-					glEnd ();
+					Gfx2d_FillRect ( toX - 2, toY - 2, (toX + 2) - (toX - 2), (toY + 2) - (toY - 2) );
 
 				}
 
@@ -277,9 +249,9 @@ void LanInterface::LanBackgroundDraw ( Button *button, bool highlighted, bool cl
 
 				if ( link->visible >= LANLINKVISIBLE_AWARE ) {
 
-                    glLineWidth ( 2.0 );
+                    Gfx2d_SetLineWidth ( 2.0 );
 					DrawLink ( link, (float) fromX, (float) fromY, (float) toX, (float) toY );
-                    glLineWidth ( 1.0 );
+                    Gfx2d_SetLineWidth ( 1.0 );
 
                     int toIndex = LanMonitor::GetNodeIndex( link->to );
                     int fromIndex = LanMonitor::GetNodeIndex( link->from );
@@ -288,26 +260,25 @@ void LanInterface::LanBackgroundDraw ( Button *button, bool highlighted, bool cl
 					if ( toIndex != -1 && fromIndex != -1 && 
                          ( toIndex == fromIndex - 1 || fromIndex == toIndex - 1 ) ) {
 												
-						glEnable ( GL_LINE_STIPPLE );
-                        glLineStipple ( 2, stipplepattern );
-                        
-                        glColor4f ( 0.3f, 0.3f, 0.9f, 1.0f );
-                        glLineWidth ( 4.0 );
+						Gfx2d_EnableLineStipple ( 2, stipplepattern );
+
+                        Gfx2d_SetColor ( 0.3f, 0.3f, 0.9f, 1.0f );
+                        Gfx2d_SetLineWidth ( 4.0 );
                         DrawLink ( link, (float) fromX, (float) fromY, (float) toX, (float) toY );
-                        
+
                         if ( ( sysAdminIndex >= toIndex && toIndex >= fromIndex ) ||
                              ( sysAdminIndex >= fromIndex && fromIndex >= toIndex ) )
-                            glColor4f ( 1.0f, 0.0f, 0.0f, 1.0f );
+                            Gfx2d_SetColor ( 1.0f, 0.0f, 0.0f, 1.0f );
 
                         else
-                            glColor4f ( 1.0f, 1.0f, 1.0f, 1.0f );                           
+                            Gfx2d_SetColor ( 1.0f, 1.0f, 1.0f, 1.0f );
 
-                        glLineWidth ( 2.0 );
+                        Gfx2d_SetLineWidth ( 2.0 );
                         DrawLink ( link, (float) fromX, (float) fromY, (float) toX, (float) toY );
-                        
-                        glColor4f ( 0.0f, 0.5f, 0.6f, 1.0f );   
-		                glDisable ( GL_LINE_STIPPLE );
-                        glLineWidth ( 1.0 );
+
+                        Gfx2d_SetColor ( 0.0f, 0.5f, 0.6f, 1.0f );
+		                Gfx2d_DisableLineStipple ();
+                        Gfx2d_SetLineWidth ( 1.0 );
 
 					}
 						
@@ -343,20 +314,14 @@ void LanInterface::LanBackgroundDraw ( Button *button, bool highlighted, bool cl
 		    int width = intObj->width;
 		    int height = intObj->height;
     
-            glColor4f ( 0.8f, 0.8f, 0.1f, 1.0f ); 
-            glLineWidth ( 1.0 );
-            glEnable ( GL_LINE_STIPPLE );
-            glLineStipple ( 1, stipplepattern );
+            Gfx2d_SetColor ( 0.8f, 0.8f, 0.1f, 1.0f ); 
+            Gfx2d_SetLineWidth ( 1.0 );
+            Gfx2d_EnableLineStipple ( 1, stipplepattern );
 
-		    glBegin ( GL_LINE_LOOP );
-			    glVertex2i ( x - 3, y - 3 );
-			    glVertex2i ( x + width + 3, y - 3 );
-			    glVertex2i ( x + width + 3, y + height + 3 );
-			    glVertex2i ( x - 3, y + height + 3 );
-		    glEnd ();
+		    Gfx2d_DrawRect ( x - 3, y - 3, (x + width + 3) - (x - 3), (y + height + 3) - (y - 3) );
 
-            glDisable ( GL_LINE_STIPPLE );
-            glLineWidth ( 1.0 );
+            Gfx2d_DisableLineStipple ();
+            Gfx2d_SetLineWidth ( 1.0 );
 
             GciDrawText ( x - 10, y + height + 15, lih->text );
 
@@ -364,7 +329,7 @@ void LanInterface::LanBackgroundDraw ( Button *button, bool highlighted, bool cl
 
     }
 
-    glLineWidth ( 1.0f );
+    Gfx2d_SetLineWidth ( 1.0f );
 
     
     //
@@ -373,7 +338,7 @@ void LanInterface::LanBackgroundDraw ( Button *button, bool highlighted, bool cl
     int xPos = button->x + 20;
     int yPos = button->y + button->height - 15;
     clear_draw ( xPos, yPos, 300, 14 );
-    glColor4f( 1.0f, 0.0f, 0.0f, 1.0f );
+    Gfx2d_SetColor ( 1.0f, 0.0f, 0.0f, 1.0f );
 
     switch ( LanMonitor::sysAdminState )
     {
@@ -397,25 +362,19 @@ void LanInterface::LanBackgroundDraw ( Button *button, bool highlighted, bool cl
 		int width = intObj->width;
 		int height = intObj->height;
     
-        glColor4f ( 1.0f, 0.0f, 0.0f, 1.0f ); 
-        glLineWidth ( 2 );
-		glLineStipple ( 2, stipplepattern );
-		glEnable ( GL_LINE_STIPPLE );
+        Gfx2d_SetColor ( 1.0f, 0.0f, 0.0f, 1.0f ); 
+        Gfx2d_SetLineWidth ( 2 );
+		Gfx2d_EnableLineStipple ( 2, stipplepattern );
 
-		glBegin ( GL_LINE_LOOP );
-			glVertex2i ( x - 4, y - 4 );
-			glVertex2i ( x + width + 4, y - 4 );
-			glVertex2i ( x + width + 4, y + height + 4 );
-			glVertex2i ( x - 4, y + height + 4 );
-		glEnd ();
+		Gfx2d_DrawRect ( x - 4, y - 4, (x + width + 4) - (x - 4), (y + height + 4) - (y - 4) );
 
-		glLineWidth ( 1 );
-		glDisable ( GL_LINE_STIPPLE );
+		Gfx2d_SetLineWidth ( 1 );
+		Gfx2d_DisableLineStipple ();
 
 	}
 
 
-    glDisable ( GL_SCISSOR_TEST );
+    Gfx2d_ClearClipRect ();
 
 }
 
@@ -427,36 +386,38 @@ void LanInterface::DrawLink ( LanComputerLink *link,
     if ( (link->fromY == 1.0 && link->toY == 0.0) ||				  // Bottom to top
 		 (link->fromY == 0.0 && link->toY == 1.0) ) {                 // Top to bottom
 
-		glBegin ( GL_LINE_STRIP );
-			glVertex2f ( fromX, fromY );
+		Gfx2d_BeginPolyLine ();
+
+			Gfx2d_PolyVertex ( fromX, fromY );
 			if ( fromX > toX ) {
-				glVertex2f ( fromX, fromY + (toY - fromY) * link->fromX );
-				glVertex2f ( toX, fromY + (toY - fromY) * link->fromX );
+				Gfx2d_PolyVertex ( fromX, fromY + (toY - fromY) * link->fromX );
+				Gfx2d_PolyVertex ( toX, fromY + (toY - fromY) * link->fromX );
 			}
 			else {
-				glVertex2f ( fromX, fromY + (toY - fromY) * (1.0f - link->fromX) );
-				glVertex2f ( toX, fromY + (toY - fromY) * (1.0f - link->fromX) );
+				Gfx2d_PolyVertex ( fromX, fromY + (toY - fromY) * (1.0f - link->fromX) );
+				Gfx2d_PolyVertex ( toX, fromY + (toY - fromY) * (1.0f - link->fromX) );
 			}
 
-			glVertex2f ( toX, toY );
-		glEnd ();
+			Gfx2d_PolyVertex ( toX, toY );
+				Gfx2d_EndPolyLine ();
 
 	}
 	else if ( (link->fromX == 1.0 && link->toX == 0.0) ||               // Right to left
 			  (link->fromX == 0.0 && link->toX == 1.0) ) {				// Left to right
 
-		glBegin ( GL_LINE_STRIP );
-			glVertex2f ( fromX, fromY );
+		Gfx2d_BeginPolyLine ();
+
+			Gfx2d_PolyVertex ( fromX, fromY );
             if ( fromY > toY ) {
-                glVertex2f ( fromX + (toX - fromX) * link->fromY, fromY );
-                glVertex2f ( fromX + (toX - fromX) * link->fromY, toY );
+                Gfx2d_PolyVertex ( fromX + (toX - fromX) * link->fromY, fromY );
+                Gfx2d_PolyVertex ( fromX + (toX - fromX) * link->fromY, toY );
             }
             else {
-                glVertex2f ( fromX + (toX - fromX) * (1.0f - link->fromY), fromY );
-                glVertex2f ( fromX + (toX - fromX) * (1.0f - link->fromY), toY );
+                Gfx2d_PolyVertex ( fromX + (toX - fromX) * (1.0f - link->fromY), fromY );
+                Gfx2d_PolyVertex ( fromX + (toX - fromX) * (1.0f - link->fromY), toY );
             }                
-			glVertex2f ( toX, toY );
-		glEnd ();
+			Gfx2d_PolyVertex ( toX, toY );
+				Gfx2d_EndPolyLine ();
 
 	}
 	else if ( (link->fromY == 0 && link->toX == 0) ||				// Top to left
@@ -464,11 +425,12 @@ void LanInterface::DrawLink ( LanComputerLink *link,
 			  (link->fromY == 1 && link->toX == 0) ||				// Bottom to left
 			  (link->fromY == 0 && link->toX == 1) ) {				// Top to right
 
-		glBegin ( GL_LINE_STRIP );
-			glVertex2f ( fromX, fromY );
-			glVertex2f ( fromX, toY );
-			glVertex2f ( toX, toY );
-		glEnd ();
+		Gfx2d_BeginPolyLine ();
+
+			Gfx2d_PolyVertex ( fromX, fromY );
+			Gfx2d_PolyVertex ( fromX, toY );
+			Gfx2d_PolyVertex ( toX, toY );
+				Gfx2d_EndPolyLine ();
 
 	}
 	else if ( (link->fromX == 1 && link->toY == 0) ||					// Right to top
@@ -476,20 +438,22 @@ void LanInterface::DrawLink ( LanComputerLink *link,
 			  (link->fromX == 0 && link->toY == 0) ||					// Left to top
 			  (link->fromX == 1 && link->toY == 1) ) {					// Right to bottom
 
-		glBegin ( GL_LINE_STRIP );
-			glVertex2f ( fromX, fromY );
-			glVertex2f ( toX, fromY );
-			glVertex2f ( toX, toY );
-		glEnd ();
+		Gfx2d_BeginPolyLine ();
+
+			Gfx2d_PolyVertex ( fromX, fromY );
+			Gfx2d_PolyVertex ( toX, fromY );
+			Gfx2d_PolyVertex ( toX, toY );
+				Gfx2d_EndPolyLine ();
 
 	}
 	else {																// Fuck knows
 
-		glBegin ( GL_LINE_STRIP );
-			glVertex2f ( fromX, fromY );
-			glVertex2f ( toX, fromY );
-			glVertex2f ( toX, toY );
-		glEnd ();
+		Gfx2d_BeginPolyLine ();
+
+			Gfx2d_PolyVertex ( fromX, fromY );
+			Gfx2d_PolyVertex ( toX, fromY );
+			Gfx2d_PolyVertex ( toX, toY );
+				Gfx2d_EndPolyLine ();
 
 	}
 
@@ -504,9 +468,7 @@ void LanInterface::LanSystemDraw ( Button *button, bool highlighted, bool clicke
 
     Button *background = EclGetButton ( "lan_background" );
     UplinkAssert (background);
-	int screenheight = app->GetOptions ()->GetOptionValue ( "graphics_screenheight" );
-	glScissor ( background->x, screenheight - (background->y + background->height), background->width - 2, background->height );	
-	glEnable ( GL_SCISSOR_TEST );
+	Gfx2d_SetClipRect ( background->x, background->y, background->width - 2, background->height );
 
 
     //
@@ -540,7 +502,7 @@ void LanInterface::LanSystemDraw ( Button *button, bool highlighted, bool clicke
         case LANSYSTEMVISIBLE_AWARE:
 
             clear_draw ( button->x, button->y, button->width, button->height );
-            glColor3ub ( 187, 207, 247 );
+            Gfx2d_SetColor ( 187/255.0f, 207/255.0f, 247/255.0f );
             border_draw ( button );
             break;
 
@@ -556,7 +518,7 @@ void LanInterface::LanSystemDraw ( Button *button, bool highlighted, bool clicke
     //
     // Un scissor
 
-    glDisable ( GL_SCISSOR_TEST );
+    Gfx2d_ClearClipRect ();
 
 }
 
@@ -841,14 +803,9 @@ void LanInterface::TitleDraw ( Button *button, bool highlighted, bool clicked )
 void LanInterface::PanelBackgroundDraw ( Button *button, bool highlighted, bool clicked )
 {
 
-    glColor4f ( 0.0f, 0.0f, 0.0f, 1.0f );
+    Gfx2d_SetColor ( 0.0f, 0.0f, 0.0f, 1.0f );
 
-	glBegin ( GL_QUADS );		
-		glVertex2i ( button->x, button->y + button->height );
-		glVertex2i ( button->x, button->y );
-		glVertex2i ( button->x + button->width, button->y );
-		glVertex2i ( button->x + button->width, button->y + button->height );
-	glEnd ();
+	Gfx2d_FillRect ( button->x, button->y, button->width, button->height );
 
 	SetColour ( "PanelBorder" );
 	border_draw ( button );

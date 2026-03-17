@@ -56,14 +56,9 @@ void NuclearWarScreenInterface::DrawLocation ( Button *button, bool highlighted,
 
 	UplinkAssert (button);
 
-    glColor4f ( 1.0f, 1.0f, 1.0f, 1.0f );
+    Gfx2d_SetColor ( 1.0f, 1.0f, 1.0f, 1.0f );
 
-    glBegin ( GL_QUADS );
-        glVertex2i ( button->x, button->y );
-        glVertex2i ( button->x + 7, button->y );
-        glVertex2i ( button->x + 7, button->y + 7 );
-        glVertex2i ( button->x, button->y +7 );
-    glEnd ();
+    Gfx2d_FillRect ( button->x, button->y, 7, 7 );
 
 	// Write some text
 
@@ -94,7 +89,7 @@ void NuclearWarScreenInterface::DrawMainMap ( Button *button, bool highlighted, 
 
     imagebutton_drawtextured ( button, highlighted, clicked );
 
-	glColor3ub ( 81, 138, 215 );
+	Gfx2d_SetColor ( 81/255.0f, 138/255.0f, 215/255.0f );
 	border_draw ( button );
     
     NuclearWarScreenInterface *nwsi = (NuclearWarScreenInterface *) game->GetInterface ()->GetRemoteInterface ()->GetInterfaceScreen();
@@ -124,12 +119,14 @@ void NuclearWarScreenInterface::DrawMainMap ( Button *button, bool highlighted, 
             int sY = (int) ( nuke->sy + ((nuke->y + button->y) - nuke->sy) * d );
 
             float col = 1.0f - d;            
-            glColor3f ( col, 0.0, 0.0 );
+            Gfx2d_SetColor ( col, 0.0, 0.0 );
 
-            glBegin ( GL_LINE_LOOP );
-                glVertex2i ( sX, sY );
-                glVertex2i ( dX, dY );
-            glEnd ();
+            Gfx2d_BeginPolyLine ();
+
+                Gfx2d_PolyVertex ( sX, sY );
+                Gfx2d_PolyVertex ( dX, dY );
+                        	Gfx2d_PolyVertex ( sX, sY );
+            Gfx2d_EndPolyLine ();
                     
             //
             // Draw the explosion
@@ -142,16 +139,16 @@ void NuclearWarScreenInterface::DrawMainMap ( Button *button, bool highlighted, 
             int height = (int) ( 50 - (50 * d) );
 
             if ( timediff < 3200 )
-                glColor3f ( 1.0f, 0.8f, 0.0f );
+                Gfx2d_SetColor ( 1.0f, 0.8f, 0.0f );
             else
-                glColor3f ( col, 0.0, 0.0 );
+                Gfx2d_SetColor ( col, 0.0, 0.0 );
 
-            glBegin ( GL_QUADS );
-                glVertex2i ( centreX, centreY - height/2 );
-                glVertex2i ( centreX + width/2, centreY );
-                glVertex2i ( centreX, centreY + height/2 );
-                glVertex2i ( centreX - width/2, centreY );
-            glEnd ();
+            Gfx2d_FillTriangle ( centreX, centreY - height/2,
+                                 centreX + width/2, centreY,
+                                 centreX - width/2, centreY );
+            Gfx2d_FillTriangle ( centreX - width/2, centreY,
+                                 centreX + width/2, centreY,
+                                 centreX, centreY + height/2 );
 
             if ( !nuke->sound ) {
                 char explosion [128];
@@ -168,11 +165,13 @@ void NuclearWarScreenInterface::DrawMainMap ( Button *button, bool highlighted, 
             int dY = (int) ( nuke->sy + ((nuke->y + button->y) - nuke->sy) * d );
 
             float col = (float) (timediff) / 3000.0f;
-            glColor3f ( col, col, col );
-            glBegin ( GL_LINE_LOOP );
-                glVertex2i ( nuke->sx, nuke->sy );
-                glVertex2i ( dX, dY );
-            glEnd ();
+            Gfx2d_SetColor ( col, col, col );
+            Gfx2d_BeginPolyLine ();
+
+                Gfx2d_PolyVertex ( nuke->sx, nuke->sy );
+                Gfx2d_PolyVertex ( dX, dY );
+                        	Gfx2d_PolyVertex ( nuke->sx, nuke->sy );
+            Gfx2d_EndPolyLine ();
 
         }
                   

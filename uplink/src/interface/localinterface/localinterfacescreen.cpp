@@ -34,12 +34,11 @@
 void LocalInterfaceScreen::BackgroundDraw ( Button *button, bool highlighted, bool clicked )
 {
    
-	glBegin ( GL_QUADS );		
-		SetColour ( "PanelBackgroundA" );		glVertex2i ( button->x, button->y + button->height );
-		SetColour ( "PanelBackgroundB" );		glVertex2i ( button->x, button->y );
-		SetColour ( "PanelBackgroundA" );		glVertex2i ( button->x + button->width, button->y );
-		SetColour ( "PanelBackgroundB" );		glVertex2i ( button->x + button->width, button->y + button->height );
-	glEnd ();
+	Gfx2d_FillGradientRect ( button->x, button->y, button->width, button->height,
+	    /*tl=*/[&](){auto*_c=app->GetOptions()->GetColour("PanelBackgroundB");return _c?Gfx2dColor{_c->r,_c->g,_c->b,1.0f}:Gfx2dColor{0,0,0,1}; }(),
+	    /*tr=*/[&](){auto*_c=app->GetOptions()->GetColour("PanelBackgroundA");return _c?Gfx2dColor{_c->r,_c->g,_c->b,1.0f}:Gfx2dColor{0,0,0,1}; }(),
+	    /*br=*/[&](){auto*_c=app->GetOptions()->GetColour("PanelBackgroundB");return _c?Gfx2dColor{_c->r,_c->g,_c->b,1.0f}:Gfx2dColor{0,0,0,1}; }(),
+	    /*bl=*/[&](){auto*_c=app->GetOptions()->GetColour("PanelBackgroundA");return _c?Gfx2dColor{_c->r,_c->g,_c->b,1.0f}:Gfx2dColor{0,0,0,1}; }() );
 
 	SetColour ( "PanelBorder" );
 	border_draw ( button );

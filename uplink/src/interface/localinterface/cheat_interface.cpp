@@ -14,6 +14,7 @@
 #include "interface/interface.h"
 #include "interface/localinterface/localinterface.h"
 #include "interface/localinterface/cheat_interface.h"
+#include "interface/localinterface/screentour.h"
 #include "interface/remoteinterface/remoteinterface.h"
 
 #include "world/world.h"
@@ -173,6 +174,11 @@ void CheatInterface::DebugPrintClick ( Button *button )
 #endif
 }
 
+void CheatInterface::ScreenTourClick ( Button *button )
+{
+    ScreenTour_Start ();
+}
+
 void CheatInterface::Create ()
 {
 
@@ -250,6 +256,11 @@ void CheatInterface::Create ()
 		EclRegisterButton ( screenw - panelwidth, paneltop + 270, panelwidth - 7, 15, "Show Local Area Network", "cheat_showlan" );
 		EclRegisterButtonCallback ( "cheat_showlan", ShowLANClick );
 
+		// Screen Tour
+
+		EclRegisterButton ( screenw - panelwidth, paneltop + 295, panelwidth - 7, 15, "Screen Tour (screenshots)", "cheat_screentour" );
+		EclRegisterButtonCallback ( "cheat_screentour", ScreenTourClick );
+
 	}
 
 }
@@ -275,6 +286,7 @@ void CheatInterface::Remove ()
 		EclRemoveButton ( "cheat_eventqueue" );
         EclRemoveButton ( "cheat_revelation" );
 		EclRemoveButton ( "cheat_showlan" );
+		EclRemoveButton ( "cheat_screentour" );
 
 	}
 

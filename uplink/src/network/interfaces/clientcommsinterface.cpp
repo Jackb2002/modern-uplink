@@ -94,21 +94,19 @@ void ClientCommsInterface::LargeMapDraw ( Button *button, bool highlighted, bool
 
 	imagebutton_drawtextured ( button, highlighted, clicked );
 
-    int screenheight = app->GetOptions ()->GetOptionValue ( "graphics_screenheight" );
-    glScissor ( button->x, screenheight - (button->y + button->height), button->width, button->height );	
-    glEnable ( GL_SCISSOR_TEST );
+    Gfx2d_SetClipRect ( button->x, button->y, button->width, button->height );
 
 
-    glLineWidth ( 2.0 );
-    glColor4f ( 1.0f, 1.0f, 1.0f, 1.0f );
+    Gfx2d_SetLineWidth ( 2.0 );
+    Gfx2d_SetColor ( 1.0f, 1.0f, 1.0f, 1.0f );
 
-    glLineStipple ( 2, stipplepattern );
+    Gfx2d_EnableLineStipple ( 2, stipplepattern );
     CycleStipplePattern ();
-    glEnable ( GL_LINE_STIPPLE );
 
     // Draw the dotted lines
 
-    glBegin ( GL_LINE_STRIP );
+    Gfx2d_BeginPolyLine ();
+
 
     for ( int li = 0; li < connection.Size (); ++li ) {
 
@@ -118,26 +116,27 @@ void ClientCommsInterface::LargeMapDraw ( Button *button, bool highlighted, bool
 		
 	if ( vl ) {
 
-	    glVertex2i ( button->x + vl->x, button->y + vl->y );
+	    Gfx2d_PolyVertex ( button->x + vl->x, button->y + vl->y );
 
 	    if ( traceprogress == (locations.Size () - li - 1) ) {
-		glColor4f ( 1.0f, 0.0f, 0.0f, 1.0f );
-		glVertex2i ( button->x + vl->x, button->y + vl->y );				
+		Gfx2d_SetColor ( 1.0f, 0.0f, 0.0f, 1.0f );
+		Gfx2d_PolyVertex ( button->x + vl->x, button->y + vl->y );				
 	    }
 
 	}
 
     }
 
-    glEnd ();
+        Gfx2d_EndPolyLine ();
 
-    glDisable ( GL_LINE_STIPPLE );
+    Gfx2d_DisableLineStipple ();
 
 //     // Draw the dots for each location
 
-//     glColor4f ( 1.0f, 1.0f, 1.0f, 1.0f );
+//     Gfx2d_SetColor ( 1.0f, 1.0f, 1.0f, 1.0f );
 
 //     glBegin ( GL_QUADS );
+
 
 //     for ( int di = 0; di < connection.Size (); ++di ) {
 
@@ -163,7 +162,7 @@ void ClientCommsInterface::LargeMapDraw ( Button *button, bool highlighted, bool
 
 //     // Write any textual information
 
-//     glColor4f ( 1.0f, 1.0f, 1.0f, 1.0f );
+//     Gfx2d_SetColor ( 1.0f, 1.0f, 1.0f, 1.0f );
 
 //     for ( int ti = 0; ti < connection.Size (); ++ti ) {
 
@@ -185,7 +184,7 @@ void ClientCommsInterface::LargeMapDraw ( Button *button, bool highlighted, bool
     
     DrawAllObjects();
 
-    glDisable ( GL_SCISSOR_TEST );
+    Gfx2d_ClearClipRect ();
 
 }
 

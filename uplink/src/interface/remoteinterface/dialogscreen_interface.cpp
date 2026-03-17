@@ -45,13 +45,11 @@ void DialogScreenInterface::PasswordBoxDraw ( Button *button, bool highlighted, 
 
 	UplinkAssert (button);
 
-	int screenheight = app->GetOptions ()->GetOptionValue ( "graphics_screenheight" );
-	glScissor ( button->x, screenheight - (button->y + button->height), button->width, button->height );	
-	glEnable ( GL_SCISSOR_TEST );
+	Gfx2d_SetClipRect ( button->x, button->y, button->width, button->height );
 
 	clear_draw ( button->x, button->y, button->width, button->height );
 
-	glColor4f ( 1.0f, 1.0f, 1.0f, ALPHA );    
+	Gfx2d_SetColor ( 1.0f, 1.0f, 1.0f, ALPHA );    
 
 	// Print the text
 
@@ -69,7 +67,7 @@ void DialogScreenInterface::PasswordBoxDraw ( Button *button, bool highlighted, 
 	if ( highlighted || clicked )
 		border_draw ( button );
 
-    glDisable ( GL_SCISSOR_TEST );
+    Gfx2d_ClearClipRect ();
 
 }
 

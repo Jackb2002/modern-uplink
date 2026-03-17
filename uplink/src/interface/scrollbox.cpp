@@ -17,6 +17,8 @@
 #include "app/opengl_interface.h"
 #include "app/opengl.h"
 
+#include "options/options.h"
+
 #include "interface/scrollbox.h"
 
 #include "mmgr.h"
@@ -94,12 +96,11 @@ void ScrollBox::DrawScrollBar ( Button *button, bool highlighted, bool clicked )
     //
     // Draw the background
 
-	glBegin ( GL_QUADS );		
-		SetColour ( "PanelBackgroundA" );       glVertex2i ( button->x, button->y + button->height );
-		SetColour ( "PanelBackgroundB" );       glVertex2i ( button->x, button->y );
-		SetColour ( "PanelBackgroundA" );       glVertex2i ( button->x + button->width, button->y );
-		SetColour ( "PanelBackgroundB" );       glVertex2i ( button->x + button->width, button->y + button->height );
-	glEnd ();
+	Gfx2d_FillGradientRect ( button->x, button->y, button->width, button->height,
+	    /*tl=*/[&](){auto*_c=app->GetOptions()->GetColour("PanelBackgroundB");return _c?Gfx2dColor{_c->r,_c->g,_c->b,1.0f}:Gfx2dColor{0,0,0,1}; }(),
+	    /*tr=*/[&](){auto*_c=app->GetOptions()->GetColour("PanelBackgroundA");return _c?Gfx2dColor{_c->r,_c->g,_c->b,1.0f}:Gfx2dColor{0,0,0,1}; }(),
+	    /*br=*/[&](){auto*_c=app->GetOptions()->GetColour("PanelBackgroundB");return _c?Gfx2dColor{_c->r,_c->g,_c->b,1.0f}:Gfx2dColor{0,0,0,1}; }(),
+	    /*bl=*/[&](){auto*_c=app->GetOptions()->GetColour("PanelBackgroundA");return _c?Gfx2dColor{_c->r,_c->g,_c->b,1.0f}:Gfx2dColor{0,0,0,1}; }() );
 
     //
     // Draw the selecter, when the crowd say bo
@@ -117,12 +118,11 @@ void ScrollBox::DrawScrollBar ( Button *button, bool highlighted, bool clicked )
         int h = (int) ( ((float) thisBox->windowSize / (float) thisBox->numItems) * (thisBox->h - 30) );
         if ( h > button->height ) h = button->height;
 
-	    glBegin ( GL_QUADS );
-		    SetColour ( "ButtonNormalA" );          glVertex2i ( x, y + h );
-		    SetColour ( "ButtonNormalB" );          glVertex2i ( x, y );
-		    SetColour ( "ButtonNormalA" );          glVertex2i ( x + w, y );
-            SetColour ( "ButtonNormalB" );          glVertex2i ( x + w, y + h );
-	    glEnd ();
+	    Gfx2d_FillGradientRect ( x, y, w, h,
+	        /*tl=*/[&](){auto*_c=app->GetOptions()->GetColour("ButtonNormalB");return _c?Gfx2dColor{_c->r,_c->g,_c->b,1.0f}:Gfx2dColor{0,0,0,1}; }(),
+	        /*tr=*/[&](){auto*_c=app->GetOptions()->GetColour("ButtonNormalA");return _c?Gfx2dColor{_c->r,_c->g,_c->b,1.0f}:Gfx2dColor{0,0,0,1}; }(),
+	        /*br=*/[&](){auto*_c=app->GetOptions()->GetColour("ButtonNormalB");return _c?Gfx2dColor{_c->r,_c->g,_c->b,1.0f}:Gfx2dColor{0,0,0,1}; }(),
+	        /*bl=*/[&](){auto*_c=app->GetOptions()->GetColour("ButtonNormalA");return _c?Gfx2dColor{_c->r,_c->g,_c->b,1.0f}:Gfx2dColor{0,0,0,1}; }() );
 
     }
 

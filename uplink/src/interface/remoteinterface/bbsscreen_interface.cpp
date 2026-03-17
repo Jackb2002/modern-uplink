@@ -85,9 +85,7 @@ void BBSScreenInterface::DrawBBSButton ( Button *button, bool highlighted, bool 
 	sscanf ( button->name, "BBmessage %d", &index );
 	index += baseoffset;
 
-	int screenheight = app->GetOptions ()->GetOptionValue ( "graphics_screenheight" );
-	glScissor ( button->x, screenheight - (button->y + button->height), button->width, button->height );	
-	glEnable ( GL_SCISSOR_TEST );
+	Gfx2d_SetClipRect ( button->x, button->y, button->width, button->height );
 
 	clear_draw ( button->x, button->y, button->width, button->height );
 
@@ -102,12 +100,11 @@ void BBSScreenInterface::DrawBBSButton ( Button *button, bool highlighted, bool 
 		
 		if ( index == currentselect ) {
 
-			glBegin ( GL_QUADS );
-				SetColour ( "PanelHighlightA" );        glVertex2i ( button->x, button->y );
-				SetColour ( "PanelHighlightB" );        glVertex2i ( button->x + button->width, button->y );
-				SetColour ( "PanelHighlightA" );        glVertex2i ( button->x + button->width, button->y + button->height );
-				SetColour ( "PanelHighlightB" );        glVertex2i ( button->x, button->y + button->height );
-			glEnd ();
+			Gfx2d_FillGradientRect ( button->x, button->y, button->width, button->height,
+			    /*tl=*/[&](){auto*_c=app->GetOptions()->GetColour("PanelHighlightA");return _c?Gfx2dColor{_c->r,_c->g,_c->b,1.0f}:Gfx2dColor{0,0,0,1}; }(),
+			    /*tr=*/[&](){auto*_c=app->GetOptions()->GetColour("PanelHighlightB");return _c?Gfx2dColor{_c->r,_c->g,_c->b,1.0f}:Gfx2dColor{0,0,0,1}; }(),
+			    /*br=*/[&](){auto*_c=app->GetOptions()->GetColour("PanelHighlightA");return _c?Gfx2dColor{_c->r,_c->g,_c->b,1.0f}:Gfx2dColor{0,0,0,1}; }(),
+			    /*bl=*/[&](){auto*_c=app->GetOptions()->GetColour("PanelHighlightB");return _c?Gfx2dColor{_c->r,_c->g,_c->b,1.0f}:Gfx2dColor{0,0,0,1}; }() );
 
 		}
 
@@ -130,9 +127,9 @@ void BBSScreenInterface::DrawBBSButton ( Button *button, bool highlighted, bool 
 			UplinkStrncpy ( date, mission->createdate.GetShortString (), sizeof ( date ) );
 
 #ifdef DEMOGAME
-            glColor4f ( 1.0f - ratingdif * 0.2f, 1.0f - ratingdif * 0.2f, 1.0f - ratingdif * 0.2f, 1.0f );
+            Gfx2d_SetColor ( 1.0f - ratingdif * 0.2f, 1.0f - ratingdif * 0.2f, 1.0f - ratingdif * 0.2f, 1.0f );
 #else
-			glColor4f ( 1.0f - ratingdif * 0.1f, 1.0f - ratingdif * 0.1f, 1.0f - ratingdif * 0.1f, 1.0f );
+			Gfx2d_SetColor ( 1.0f - ratingdif * 0.1f, 1.0f - ratingdif * 0.1f, 1.0f - ratingdif * 0.1f, 1.0f );
 #endif
 
 		}
@@ -141,7 +138,7 @@ void BBSScreenInterface::DrawBBSButton ( Button *button, bool highlighted, bool 
 			UplinkStrncpy ( subject, "Encrypted (Insufficient Uplink Rating)", sizeof ( subject ) );
 			UplinkStrncpy ( date, "Unknown", sizeof ( date ) );
 
-			glColor4f ( 0.2f, 0.2f, 0.2f, 1.0f );		
+			Gfx2d_SetColor ( 0.2f, 0.2f, 0.2f, 1.0f );		
 
 		}
 
@@ -150,19 +147,18 @@ void BBSScreenInterface::DrawBBSButton ( Button *button, bool highlighted, bool 
 
 	}
 
-	glDisable ( GL_SCISSOR_TEST );
+	Gfx2d_ClearClipRect ();
 
 }
 
 void BBSScreenInterface::DrawDetails ( Button *button, bool highlighted, bool clicked )
 {
 
-	glBegin ( GL_QUADS );
-		SetColour ( "PanelBackgroundA" );       glVertex2i ( button->x, button->y + button->height );
-		SetColour ( "PanelBackgroundB" );       glVertex2i ( button->x, button->y );
-		SetColour ( "PanelBackgroundA" );       glVertex2i ( button->x + button->width, button->y );
-		SetColour ( "PanelBackgroundB" );       glVertex2i ( button->x + button->width, button->y + button->height );
-	glEnd ();
+	Gfx2d_FillGradientRect ( button->x, button->y, button->width, button->height,
+	    /*tl=*/[&](){auto*_c=app->GetOptions()->GetColour("PanelBackgroundB");return _c?Gfx2dColor{_c->r,_c->g,_c->b,1.0f}:Gfx2dColor{0,0,0,1}; }(),
+	    /*tr=*/[&](){auto*_c=app->GetOptions()->GetColour("PanelBackgroundA");return _c?Gfx2dColor{_c->r,_c->g,_c->b,1.0f}:Gfx2dColor{0,0,0,1}; }(),
+	    /*br=*/[&](){auto*_c=app->GetOptions()->GetColour("PanelBackgroundB");return _c?Gfx2dColor{_c->r,_c->g,_c->b,1.0f}:Gfx2dColor{0,0,0,1}; }(),
+	    /*bl=*/[&](){auto*_c=app->GetOptions()->GetColour("PanelBackgroundA");return _c?Gfx2dColor{_c->r,_c->g,_c->b,1.0f}:Gfx2dColor{0,0,0,1}; }() );
 
     SetColour ( "PanelBorder" );
 	border_draw ( button );

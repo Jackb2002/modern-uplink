@@ -369,19 +369,14 @@ void WorldMapInterface::DrawWorldMapSmall ( Button *button, bool highlighted, bo
 
         // Draw a dot to represent the player
 
-        glColor4f ( 1.0f, 1.0f, 1.0f, 1.0f );
+        Gfx2d_SetColor ( 1.0f, 1.0f, 1.0f, 1.0f );
         
         int playerX = game->GetWorld ()->GetPlayer ()->GetLocalHost ()->x;
         int playerY = game->GetWorld ()->GetPlayer ()->GetLocalHost ()->y;
         int scaledX = button->x + GetScaledX ( playerX, WORLDMAP_SMALL );
         int scaledY = button->y + GetScaledY ( playerY, WORLDMAP_SMALL );
         
-        glBegin ( GL_QUADS );
-            glVertex2i ( scaledX - 1, scaledY - 1 );    
-            glVertex2i ( scaledX + 2, scaledY - 1 );
-            glVertex2i ( scaledX + 2, scaledY + 2 );
-            glVertex2i ( scaledX - 1, scaledY + 2 );
-        glEnd ();
+        Gfx2d_FillRect ( scaledX - 1, scaledY - 1, (scaledX + 2) - (scaledX - 1), (scaledY + 2) - (scaledY - 1) );
 
     }
     else {
@@ -390,58 +385,51 @@ void WorldMapInterface::DrawWorldMapSmall ( Button *button, bool highlighted, bo
 
         // Draw the lines
 
-        glColor4f ( 1.0f, 1.0f, 1.0f, 1.0f );
-        glLineWidth ( 2.0 );        
-        glLineStipple ( 1, stipplepattern );    
-        glEnable ( GL_LINE_STIPPLE );
+        Gfx2d_SetColor ( 1.0f, 1.0f, 1.0f, 1.0f );
+        Gfx2d_SetLineWidth ( 2.0 );        
+        Gfx2d_EnableLineStipple ( 1, stipplepattern );
 
-        glBegin ( GL_LINE_STRIP );
+        Gfx2d_BeginPolyLine ();
+
 
             for ( int li = 0; li < connection->vlocations.Size (); ++li ) {
 
                 VLocation *vl = game->GetWorld ()->GetVLocation ( connection->vlocations.GetData (li) );
                 UplinkAssert ( vl );
-                glVertex2i ( button->x + GetScaledX ( vl->x, WORLDMAP_SMALL ), button->y + GetScaledY ( vl->y, WORLDMAP_SMALL ) );
+                Gfx2d_PolyVertex ( button->x + GetScaledX ( vl->x, WORLDMAP_SMALL ), button->y + GetScaledY ( vl->y, WORLDMAP_SMALL ) );
 
                 if ( connection->TraceInProgress () &&
                      connection->traceprogress == (connection->vlocations.Size () - li - 1) &&
                      game->GetWorld ()->GetPlayer ()->gateway.HasHUDUpgrade (HUDUPGRADE_MAPSHOWSTRACE) ) {
-                    glColor4f ( 1.0f, 0.0f, 0.0f, 1.0f );
-                    glVertex2i ( button->x + GetScaledX ( vl->x, WORLDMAP_SMALL ), button->y + GetScaledY ( vl->y, WORLDMAP_SMALL ) );                        
+                    Gfx2d_SetColor ( 1.0f, 0.0f, 0.0f, 1.0f );
+                    Gfx2d_PolyVertex ( button->x + GetScaledX ( vl->x, WORLDMAP_SMALL ), button->y + GetScaledY ( vl->y, WORLDMAP_SMALL ) );
                 }
 
             }
 
-        glEnd ();
+                Gfx2d_EndPolyLine ();
 
-        glLineWidth ( 1.0 );
-        glDisable ( GL_LINE_STIPPLE );
-        glColor4f ( 1.0f, 1.0f, 1.0f, 1.0f );
+        Gfx2d_SetLineWidth ( 1.0 );
+        Gfx2d_DisableLineStipple ();
+        Gfx2d_SetColor ( 1.0f, 1.0f, 1.0f, 1.0f );
 
         // Draw the dots
 
-        glBegin ( GL_QUADS );
+        for ( int di = 0; di < connection->vlocations.Size (); ++di ) {
 
-            for ( int di = 0; di < connection->vlocations.Size (); ++di ) {
+            VLocation *vl = game->GetWorld ()->GetVLocation ( connection->vlocations.GetData (di) );
+            UplinkAssert ( vl );
 
-                VLocation *vl = game->GetWorld ()->GetVLocation ( connection->vlocations.GetData (di) );
-                UplinkAssert ( vl );
+            int x = button->x + GetScaledX ( vl->x, WORLDMAP_SMALL );
+            int y = button->y + GetScaledY ( vl->y, WORLDMAP_SMALL );
 
-                int x = button->x + GetScaledX ( vl->x, WORLDMAP_SMALL );
-                int y = button->y + GetScaledY ( vl->y, WORLDMAP_SMALL );
+            Gfx2d_FillRect ( x - 1, y - 1, (x + 2) - (x - 1), (y + 2) - (y - 1) );
 
-                glVertex2i ( x - 1, y - 1 );
-                glVertex2i ( x + 2, y - 1 );
-                glVertex2i ( x + 2, y + 2 );
-                glVertex2i ( x - 1, y + 2 );
+            if ( connection->traceprogress == (connection->vlocations.Size () - di - 1) &&
+                 game->GetWorld ()->GetPlayer ()->gateway.HasHUDUpgrade (HUDUPGRADE_MAPSHOWSTRACE) )
+                Gfx2d_SetColor ( 1.0f, 0.0f, 0.0f, 1.0f );
 
-                if ( connection->traceprogress == (connection->vlocations.Size () - di - 1) &&
-                     game->GetWorld ()->GetPlayer ()->gateway.HasHUDUpgrade (HUDUPGRADE_MAPSHOWSTRACE) )
-                    glColor4f ( 1.0f, 0.0f, 0.0f, 1.0f );
-
-            }
-
-        glEnd ();
+        }
 
     }
 
@@ -449,41 +437,34 @@ void WorldMapInterface::DrawWorldMapSmall ( Button *button, bool highlighted, bo
     // Draw red circles over computers infected with Revelation
     //
 
-    glBegin ( GL_QUADS );
+    for ( int i = 0; i < game->GetWorld ()->plotgenerator.infected.Size (); ++i ) {
 
-        for ( int i = 0; i < game->GetWorld ()->plotgenerator.infected.Size (); ++i ) {
+        char *ip = game->GetWorld ()->plotgenerator.infected.GetData (i);
+        UplinkAssert (ip);
 
-            char *ip = game->GetWorld ()->plotgenerator.infected.GetData (i);
-            UplinkAssert (ip);
+        VLocation *vl = game->GetWorld ()->GetVLocation (ip);
+        UplinkAssert (vl);
 
-            VLocation *vl = game->GetWorld ()->GetVLocation (ip);
-            UplinkAssert (vl);
-        
-            int x = button->x + GetScaledX ( vl->x, WORLDMAP_SMALL );
-            int y = button->y + GetScaledY ( vl->y, WORLDMAP_SMALL );
+        int x = button->x + GetScaledX ( vl->x, WORLDMAP_SMALL );
+        int y = button->y + GetScaledY ( vl->y, WORLDMAP_SMALL );
 
-            glColor4f ( revelationColour, 0.0f, 0.0f, 1.0f );
-            glVertex2i ( x - 3, y - 3 );
-            glVertex2i ( x + 4, y - 3 );
-            glVertex2i ( x + 4, y + 4 );
-            glVertex2i ( x - 3, y + 4 );
+        Gfx2d_SetColor ( revelationColour, 0.0f, 0.0f, 1.0f );
+        Gfx2d_FillRect ( x - 3, y - 3, (x + 4) - (x - 3), (y + 4) - (y - 3) );
 
-            revelationColour -= 0.09f;
-            if ( revelationColour < 0.0f ) revelationColour = 1.0f;
+        revelationColour -= 0.09f;
+        if ( revelationColour < 0.0f ) revelationColour = 1.0f;
 
-        }
-
-    glEnd ();
+    }
 
     if ( highlighted || clicked ) {
 
-        glColor4f ( 0.4f, 0.4f, 0.8f, 1.0f );
+        Gfx2d_SetColor ( 0.4f, 0.4f, 0.8f, 1.0f );
         border_draw ( button );
 
     }
 	else {
 
-		glColor3ub ( 81, 138, 215 );
+		Gfx2d_SetColor ( 81/255.0f, 138/255.0f, 215/255.0f );
 		border_draw ( button );
 
 	}
@@ -531,7 +512,7 @@ void WorldMapInterface::DrawWorldMapLarge ( Button *button, bool highlighted, bo
     //
 
     /* Draw the image */
-	glColor4f ( 1.0f, 1.0f, 1.0f, 1.0f );
+	Gfx2d_SetColor ( 1.0f, 1.0f, 1.0f, 1.0f );
 	glEnable ( GL_TEXTURE_2D );      
 	Image *image = button->image_standard;	    
     UplinkAssert (image);
@@ -568,7 +549,8 @@ void WorldMapInterface::DrawWorldMapLarge ( Button *button, bool highlighted, bo
     float windowW = 1.0f / zoom;
     float windowH = 1.0f / zoom;
 
-	glBegin(GL_QUADS);
+	glBegin ( GL_QUADS );
+
 		glTexCoord2f(scrollX, 1.0f - scrollY);                       glVertex2i(button->x, button->y);
 		glTexCoord2f(scrollX + windowW, 1.0f - scrollY); 	        glVertex2i(button->x + button->width, button->y);
 		glTexCoord2f(scrollX + windowW, 1.0f - (scrollY + windowH)); glVertex2i(button->x + button->width, button->y + button->height);
@@ -581,15 +563,13 @@ void WorldMapInterface::DrawWorldMapLarge ( Button *button, bool highlighted, bo
     // Gimme a border
     //
 
-	glColor3ub ( 81, 138, 215 );
+	Gfx2d_SetColor ( 81/255.0f, 138/255.0f, 215/255.0f );
 	border_draw ( button );
 
     //
     // Clipping
 
-	int screenheight = app->GetOptions ()->GetOptionValue ( "graphics_screenheight" );
-	glScissor ( button->x, screenheight - (button->y + button->height), button->width, button->height );	
-	glEnable ( GL_SCISSOR_TEST );
+	Gfx2d_SetClipRect ( button->x, button->y, button->width, button->height );
 
     //
     // Draw the text labels, dots etc
@@ -604,32 +584,25 @@ void WorldMapInterface::DrawWorldMapLarge ( Button *button, bool highlighted, bo
     // Draw red circles over computers infected with Revelation
     //
 
-    glBegin ( GL_QUADS );
-
-        for ( int j = 0; j < game->GetWorld ()->plotgenerator.infected.Size (); ++j ) {
+    for ( int j = 0; j < game->GetWorld ()->plotgenerator.infected.Size (); ++j ) {
 
             char *ip = game->GetWorld ()->plotgenerator.infected.GetData (j);
             UplinkAssert (ip);
 
             VLocation *vl = game->GetWorld ()->GetVLocation (ip);
             UplinkAssert (vl);
-        
+
             int x = button->x + GetScaledX ( vl->x, WORLDMAP_LARGE );
             int y = button->y + GetScaledY ( vl->y, WORLDMAP_LARGE );
 
-            glColor4f ( revelationColour, 0.0f, 0.0f, 1.0f );
-            glVertex2i ( x - 6, y - 6 );
-            glVertex2i ( x + 7, y - 7 );
-            glVertex2i ( x + 7, y + 7 );
-            glVertex2i ( x - 6, y + 7 );
+            Gfx2d_SetColor ( revelationColour, 0.0f, 0.0f, 1.0f );
+            Gfx2d_FillRect ( x - 6, y - 7, 13, 14 );
 
             revelationColour -= 0.09f;
-            if ( revelationColour < 0.0f ) 
+            if ( revelationColour < 0.0f )
                 revelationColour = 1.0f;
 
         }
-
-    glEnd ();
 
     //
     // Draw connecting lines over the players connection
@@ -637,13 +610,13 @@ void WorldMapInterface::DrawWorldMapLarge ( Button *button, bool highlighted, bo
 
     Connection *connection = game->GetWorld ()->GetPlayer ()->GetConnection ();
 
-    glLineWidth ( 2.0 );
-    glColor4f ( 1.0f, 1.0f, 1.0f, 1.0f );
+    Gfx2d_SetLineWidth ( 2.0 );
+    Gfx2d_SetColor ( 1.0f, 1.0f, 1.0f, 1.0f );
 
-    glLineStipple ( 2, stipplepattern );
-    glEnable ( GL_LINE_STIPPLE );
+    Gfx2d_EnableLineStipple ( 2, stipplepattern );
 
-    glBegin ( GL_LINE_STRIP );
+    Gfx2d_BeginPolyLine ();
+
 
         for ( int i = 0; i < connection->vlocations.Size (); ++i ) {
 
@@ -653,23 +626,23 @@ void WorldMapInterface::DrawWorldMapLarge ( Button *button, bool highlighted, bo
             int xpos = button->x + GetScaledX ( vl->x, WORLDMAP_LARGE );
             int ypos = button->y + GetScaledY ( vl->y, WORLDMAP_LARGE );
 
-            glVertex2i ( xpos, ypos );
+            Gfx2d_PolyVertex ( xpos, ypos );
 
             if ( connection->TraceInProgress () &&
                  connection->traceprogress == (connection->vlocations.Size () - i - 1) &&
                  game->GetWorld ()->GetPlayer ()->gateway.HasHUDUpgrade (HUDUPGRADE_MAPSHOWSTRACE) ) {
-                glColor4f ( 1.0f, 0.0f, 0.0f, 1.0f );
-                glVertex2i ( xpos, ypos );                
+                Gfx2d_SetColor ( 1.0f, 0.0f, 0.0f, 1.0f );
+                Gfx2d_PolyVertex ( xpos, ypos );
             }
 
         }
 
-    glEnd ();
+        Gfx2d_EndPolyLine ();
 
 
-	glLineWidth ( 1.0 );
-    glDisable ( GL_LINE_STIPPLE );
-    glDisable ( GL_SCISSOR_TEST );
+	Gfx2d_SetLineWidth ( 1.0 );
+    Gfx2d_DisableLineStipple ();
+    Gfx2d_ClearClipRect ();
 
   	glPopAttrib ();
 
@@ -715,24 +688,18 @@ void WorldMapInterface::DrawLocation ( Button *button, bool highlighted, bool cl
         int h = button->height + 3;
         
         if ( accesslevel > 1 ) {
-            glLineStipple ( 1, stipplepattern );        
-            glEnable ( GL_LINE_STIPPLE );
+            Gfx2d_EnableLineStipple ( 1, stipplepattern );
             x -= 1;
             y -= 1;
             w += 2;
             h += 2;
         }
-                        
-        glColor3f ( 1.0f, 1.0f, 1.0f );        
 
-		glBegin ( GL_LINE_LOOP );
-			glVertex2i ( x, y + h );
-			glVertex2i ( x, y );
-			glVertex2i ( x + w, y );
-			glVertex2i ( x + w, y + h );
-		glEnd ();
+        Gfx2d_SetColor ( 1.0f, 1.0f, 1.0f );
 
-        glDisable ( GL_LINE_STIPPLE );
+		Gfx2d_DrawRect ( x, y, w, h );
+
+        Gfx2d_DisableLineStipple ();
 
     }
 
@@ -747,13 +714,7 @@ void WorldMapInterface::DrawLocation ( Button *button, bool highlighted, bool cl
         Button *largemap = EclGetButton ( "worldmap_largemap" );
         UplinkAssert (largemap);
 
-        int screenheight = app->GetOptions ()->GetOptionValue ( "graphics_screenheight" );
-		int scissorX = largemap->x;
-		int scissorY = screenheight - (largemap->y + largemap->height);
-		int scissorW = largemap->width;
-		int scissorH = largemap->height;
-        glScissor ( scissorX, scissorY, scissorW, scissorH );    
-        glEnable ( GL_SCISSOR_TEST );
+        Gfx2d_SetClipRect ( largemap->x, largemap->y, largemap->width, largemap->height );
 
 		// Draw a box behind the text
 
@@ -780,21 +741,15 @@ void WorldMapInterface::DrawLocation ( Button *button, bool highlighted, bool cl
 
 		// Draw the box
 
-		glBegin ( GL_QUADS );		
-			glColor3ub ( 8, 20, 0 );		glVertex2i ( x, y + h );
-			glColor3ub ( 8, 20, 124 );		glVertex2i ( x, y );
-			glColor3ub ( 8, 20, 0 );		glVertex2i ( x + w, y );
-			glColor3ub ( 8, 20, 124 );		glVertex2i ( x + w, y + h );
-		glEnd ();
+		Gfx2d_FillGradientRect ( x, y, w, h,
+		    /*tl=*/Gfx2dColor{8/255.0f, 20/255.0f, 124/255.0f, 1.0f},
+		    /*tr=*/Gfx2dColor{8/255.0f, 20/255.0f, 0/255.0f, 1.0f},
+		    /*br=*/Gfx2dColor{8/255.0f, 20/255.0f, 124/255.0f, 1.0f},
+		    /*bl=*/Gfx2dColor{8/255.0f, 20/255.0f, 0/255.0f, 1.0f} );
 
-		glColor3ub ( 81, 138, 215 );
+		Gfx2d_SetColor ( 81/255.0f, 138/255.0f, 215/255.0f );
 
-		glBegin ( GL_LINE_LOOP );
-			glVertex2i ( x, y + h );
-			glVertex2i ( x, y );
-			glVertex2i ( x + w, y );
-			glVertex2i ( x + w, y + h );
-		glEnd ();
+		Gfx2d_DrawRect ( x, y, w, h );
 		
 
 		// Draw the text
@@ -802,11 +757,11 @@ void WorldMapInterface::DrawLocation ( Button *button, bool highlighted, bool cl
         char line1 [64], line2 [128];
         UplinkSnprintf ( line1, sizeof ( line1 ), "IP: %s", ip );
         UplinkSnprintf ( line2, sizeof ( line2 ), "Owner: %s", comp->companyname );
-        glColor3f ( 1.0f, 1.0f, 1.0f );
+        Gfx2d_SetColor ( 1.0f, 1.0f, 1.0f );
 		GciDrawText ( x + 5, y + 10, line1 );
         GciDrawText ( x + 5, y + 20, line2 );
 
-        glDisable ( GL_SCISSOR_TEST );
+        Gfx2d_ClearClipRect ();
 
     }
 
@@ -886,13 +841,10 @@ void WorldMapInterface::ZoomButtonDraw ( Button *button, bool highlighted, bool 
     // 
     // Zoom bar
 
-    glColor3ub ( 81, 138, 215 );
+    Gfx2d_SetColor ( 81/255.0f, 138/255.0f, 215/255.0f );
 
-    glBegin ( GL_TRIANGLES );
-        glVertex2i ( button->x, button->y + 5 );    
-        glVertex2i ( button->x + button->width, button->y + 5 );
-        glVertex2i ( button->x + button->width, button->y + 10 );
-    glEnd ();
+    // Zoom ramp indicator (originally a triangle; approximated as a rect)
+    Gfx2d_FillRect ( button->x, button->y + 5, button->width, 5 );
     
     WorldMapInterface *thisint = (WorldMapInterface *) &(game->GetInterface ()->GetLocalInterface ()->GetHUD ()->wmi);
     UplinkAssert (thisint);
@@ -900,15 +852,10 @@ void WorldMapInterface::ZoomButtonDraw ( Button *button, bool highlighted, bool 
     //
     // Slider
     
-    glColor3f ( 0.0f, 0.0f, 0.7f );
+    Gfx2d_SetColor ( 0.0f, 0.0f, 0.7f );
     float sliderX = 2 + (button->width-4) * (thisint->zoom - 1.0f) / (MAXZOOM - 1.0f);
     
-    glBegin ( GL_QUADS );
-        glVertex2f ( button->x + sliderX - 1, (float) button->y );    
-        glVertex2f ( button->x + sliderX + 1, (float) button->y );
-        glVertex2f ( button->x + sliderX + 1, (float) ( button->y + button->height ) );
-        glVertex2f ( button->x + sliderX - 1, (float) ( button->y + button->height ) );
-    glEnd ();
+    Gfx2d_FillRect ( (int)(button->x + sliderX - 1), button->y, 2, button->height );
 
 }
 

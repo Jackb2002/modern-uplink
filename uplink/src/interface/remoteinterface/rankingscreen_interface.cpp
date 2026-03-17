@@ -14,6 +14,8 @@
 #include "app/miscutils.h"
 #include "app/opengl_interface.h"
 
+#include "options/options.h"
+
 #include "game/game.h"
 
 #include "world/world.h"
@@ -59,12 +61,14 @@ void RankingScreenInterface::ActiveAgentDraw ( Button *button, bool highlighted,
 void RankingScreenInterface::PlayerDraw ( Button *button, bool highlighted, bool clicked )
 {
 		
-	glBegin ( GL_QUADS );
-		SetColour ( "PanelBackgroundA" );   glVertex2i ( button->x - 1, button->y );
-		SetColour ( "PanelBackgroundB" );   glVertex2i ( button->x + button->width, button->y );
-		SetColour ( "PanelBackgroundA" );   glVertex2i ( button->x + button->width, button->y + button->height );
-		SetColour ( "PanelBackgroundB" );   glVertex2i ( button->x, button->y + button->height );
-	glEnd ();
+	{
+		ColourOption *colA = app->GetOptions ()->GetColour ( "PanelBackgroundA" );
+		ColourOption *colB = app->GetOptions ()->GetColour ( "PanelBackgroundB" );
+		Gfx2dColor cA = { colA->r, colA->g, colA->b, 1.0f };
+		Gfx2dColor cB = { colB->r, colB->g, colB->b, 1.0f };
+		Gfx2d_FillGradientRect ( button->x - 1, button->y, button->width + 1, button->height,
+			/*tl=*/cA, /*tr=*/cB, /*br=*/cA, /*bl=*/cB );
+	}
 
 	SetColour ( "PanelBorder" );
 	border_draw ( button );

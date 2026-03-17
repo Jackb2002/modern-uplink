@@ -40,27 +40,22 @@ void MotionSensor::SensorDraw ( Button *button, bool highlighted, bool clicked )
 	//
 
 	if ( numpeople == 0 )
-		glColor3f ( 0.2f, 0.2f, 0.2f );
+		Gfx2d_SetColor ( 0.2f, 0.2f, 0.2f );
 
 	else if ( numpeople == 1 ) 
-		glColor3f ( 0.9f, 0.9f, 0.2f );
+		Gfx2d_SetColor ( 0.9f, 0.9f, 0.2f );
 
 	else if ( numpeople >= 2 ) 
-		glColor3f ( 1.0f, 0.3f, 0.3f );
+		Gfx2d_SetColor ( 1.0f, 0.3f, 0.3f );
 
-	glBegin ( GL_QUADS );
-		glVertex2d ( button->x, button->y );
-		glVertex2d ( button->x + button->width, button->y );
-		glVertex2d ( button->x + button->width, button->y + button->height );
-		glVertex2d ( button->x, button->y + button->height );
-	glEnd ();
+	Gfx2d_FillRect ( button->x, button->y, button->width, button->height );
 
-	// 
+	//
 	// Border if mouse over
 	//
 
 	if ( highlighted || clicked ) {
-		glColor3d ( 1.0, 1.0, 1.0 );
+		Gfx2d_SetColor ( 1.0f, 1.0f, 1.0f );
 		border_draw ( button );
 	}
 
