@@ -6,9 +6,7 @@
 #include <windows.h>
 #endif
 
-#include <GL/gl.h>
 
-#include <GL/glu.h>
 
 #include "app/app.h"
 #include "app/globals.h"

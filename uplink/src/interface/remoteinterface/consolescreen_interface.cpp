@@ -5,9 +5,7 @@
 
 #include <strstream>
 
-#include <GL/gl.h>
 
-#include <GL/glu.h> /* glu extention library */
 
 #include "game/game.h"
 #include "game/data/data.h"

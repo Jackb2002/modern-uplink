@@ -4,9 +4,7 @@
 #include <windows.h>
 #endif
 
-#include <GL/gl.h>
 
-#include <GL/glu.h>
 
 #include "vanbakel.h"
 

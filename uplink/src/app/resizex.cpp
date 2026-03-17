@@ -11,10 +11,6 @@ void RestoreGlut ( int, int )
 #include <X11/Xlib.h>
 #include <X11/Xutil.h>
 #include <X11/extensions/xf86vmode.h>
-#include <GL/gl.h>
-#include <GL/glut.h>
-#include <GL/glu.h>
-#include <GL/glx.h>
 
 #include "gfx2d.h"
 

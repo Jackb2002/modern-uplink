@@ -28,6 +28,7 @@ public:
     PhoneDialler ();
     ~PhoneDialler ();
 
+	using LocalInterfaceScreen::Create;
 	void Create ( int x, int y );
 	void Remove ();
 	bool UpdateSpecial ();

@@ -5,9 +5,7 @@
 
 #include <strstream>
 
-#include <GL/gl.h>
 
-#include <GL/glu.h> /*_glu_extention_library_*/
 
 
 #include "vanbakel.h"

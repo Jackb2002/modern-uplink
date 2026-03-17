@@ -17,8 +17,6 @@
 #include <strstream>
 #include <time.h>
 
-#include <GL/gl.h>
-#include <GL/glu.h>
 
 #include "eclipse.h"
 

@@ -2,8 +2,6 @@
 #include <windows.h>
 #endif
 
-#include <GL/gl.h>
-#include <GL/glu.h>
 
 #include <math.h>
 #include <stdio.h>

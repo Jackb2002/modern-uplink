@@ -4,9 +4,7 @@
 
 #include "stdafx.h"
 
-#include <GL/gl.h>
 
-#include <GL/glu.h> /* glu extention library */
 
 #include "eclipse.h"
 #include "soundgarden.h"
