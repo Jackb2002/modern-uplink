@@ -152,6 +152,8 @@ void opengl_initialise (int argc, char **argv)
 		UplinkAbort ( errorMessageInit );
 	}
 
+	Gfx2d_SetScreenSize ( screenWidth, screenHeight );
+
 	if ( debugging ) printf ( "Initialising OpenGL...\n" );
 	init();
 	if ( debugging ) printf ( "Finished initialising OpenGL.\n" );
