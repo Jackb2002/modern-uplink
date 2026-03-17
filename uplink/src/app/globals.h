@@ -57,7 +57,7 @@
 	#define  UplinkPrintAssert(x) {											\
 	    if (!(x)) {															\
 	        printf ( "Print Assert: %s ln %d : %s\n",						\
-	                 __FILE__, __LINE__, x );								\
+	                 __FILE__, __LINE__, #x );								\
 	    }																	\
 	}
 
@@ -172,7 +172,7 @@
 						 "An Uplink snprintf Failure has occured\n"									\
 						 "======================================\n"									\
 						 " Location    : %s, line %d\n"												\
-						 " Buffer size : %d\n"														\
+						 " Buffer size : %zu\n"														\
 						 " Format      : %s\n"														\
 						 " Buffer      : %s\n",														\
 						 __FILE__, __LINE__, bufsize, format, buf );								\
@@ -194,7 +194,7 @@
 						 "An Uplink snprintf Failure has occured\n"									\
 						 "======================================\n"									\
 						 " Location    : %s, line %d\n"												\
-						 " Buffer size : %d\n"														\
+						 " Buffer size : %zu\n"														\
 						 " Format      : %s\n"														\
 						 " Buffer      : %s\n",														\
 						 __FILE__, __LINE__, bufsize, format, buf );								\
@@ -221,8 +221,8 @@
 						 "An Uplink strncpy Failure has occured\n"									\
 						 "=====================================\n"									\
 						 " Location    : %s, line %d\n"												\
-						 " Dest. size  : %d\n"														\
-						 " Source size : %d\n"														\
+						 " Dest. size  : %zu\n"														\
+						 " Source size : %zu\n"														\
 						 " Str. Source : %s\n",														\
 						 __FILE__, __LINE__, count, _1377819_retCount, strSource );					\
 				GciRestoreScreenSize ();															\
@@ -244,8 +244,8 @@
 						 "An Uplink strncpy Failure has occured\n"									\
 						 "=====================================\n"									\
 						 " Location    : %s, line %d\n"												\
-						 " Dest. size  : %d\n"														\
-						 " Source size : %d\n"														\
+						 " Dest. size  : %zu\n"														\
+						 " Source size : %zu\n"														\
 						 " Str. Source : %s\n",														\
 						 __FILE__, __LINE__, count, _1377819_retCount, strSource );					\
 				char * nullPtr = NULL; *nullPtr = '\0';												\
@@ -276,9 +276,9 @@
 						 "An Uplink strncat Failure has occured\n"									\
 						 "=====================================\n"									\
 						 " Location         : %s, line %d\n"										\
-						 " Dest. buf. size  : %d\n"													\
-						 " Dest. size       : %d\n"													\
-						 " Source size      : %d\n"													\
+						 " Dest. buf. size  : %zu\n"													\
+						 " Dest. size       : %zu\n"													\
+						 " Source size      : %zu\n"													\
 						 " Str. Dest.       : %s\n"													\
 						 " Str. Source      : %s\n",												\
 						 __FILE__, __LINE__, strDestBufSize, _1377819_strDestSize,					\
@@ -305,9 +305,9 @@
 						 "An Uplink strncat Failure has occured\n"									\
 						 "=====================================\n"									\
 						 " Location         : %s, line %d\n"										\
-						 " Dest. buf. size  : %d\n"													\
-						 " Dest. size       : %d\n"													\
-						 " Source size      : %d\n"													\
+						 " Dest. buf. size  : %zu\n"													\
+						 " Dest. size       : %zu\n"													\
+						 " Source size      : %zu\n"													\
 						 " Str. Dest.       : %s\n"													\
 						 " Str. Source      : %s\n",												\
 						 __FILE__, __LINE__, strDestBufSize, _1377819_strDestSize,					\
