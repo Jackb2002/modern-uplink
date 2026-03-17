@@ -71,6 +71,48 @@ void Gfx2d_DrawLine ( int x1, int y1, int x2, int y2 );
 
 
 // ============================================================================
+// Convenience colour helpers
+
+// Set colour from unsigned-byte components (0-255), matching glColor3ub.
+void Gfx2d_SetColorUB ( unsigned char r, unsigned char g, unsigned char b );
+
+
+// ============================================================================
+// Triangle  (replacement for GL_TRIANGLES with a single triangle)
+void Gfx2d_FillTriangle ( int x1, int y1, int x2, int y2, int x3, int y3 );
+
+// Float-coordinate rect  (replacement for GL_QUADS with glVertex2f)
+void Gfx2d_FillRectF ( float x, float y, float w, float h );
+
+
+// ============================================================================
+// Line stipple  (dashed lines — GL_LINE_STIPPLE)
+// Phase 0: thin wrapper over glLineStipple + glEnable/glDisable.
+// Phase 4: becomes a no-op (SDL_Renderer renders solid lines; acceptable).
+void Gfx2d_EnableLineStipple  ( int factor, unsigned short pattern );
+void Gfx2d_DisableLineStipple ();
+
+
+// ============================================================================
+// Polylines  (replacement for GL_LINE_STRIP and multi-segment GL_LINES)
+//
+// Usage:
+//   Gfx2d_SetColor(...);
+//   Gfx2d_SetLineWidth(...);
+//   Gfx2d_BeginPolyLine();
+//     Gfx2d_PolyVertex(x0, y0);
+//     Gfx2d_PolyVertex(x1, y1);
+//     ...
+//   Gfx2d_EndPolyLine();
+//
+// In Phase 0 this maps directly to glBegin(GL_LINE_STRIP) / glVertex2i / glEnd.
+// In Phase 4 it maps to SDL_RenderGeometry line strips.
+void Gfx2d_BeginPolyLine ();
+void Gfx2d_PolyVertex    ( int x, int y );
+void Gfx2d_EndPolyLine   ();
+
+
+// ============================================================================
 // Clipping
 
 // Restrict subsequent drawing to the given rectangle.

@@ -153,7 +153,7 @@ void Revelation::DrawRevelation ( Button *button, bool highlighted, bool clicked
 
         float shade = (float) difference / 40.0f;
     
-        glColor4f ( shade, shade, shade, 1.0 );
+        Gfx2d_SetColor ( shade, shade, shade, 1.0 );
         GciDrawText ( button->x + 5, button->y + 8, button->caption );
 
     }

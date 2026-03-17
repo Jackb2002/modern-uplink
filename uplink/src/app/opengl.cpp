@@ -645,22 +645,12 @@ local void mousedraw ( Button *button, bool highlighted, bool clicked )
 
 	UplinkAssert (button);
 
-	glColor4f ( 1.0f, 1.0f, 1.0f, 1.0f );
-
-	glBegin ( GL_LINES );
-
-		glLineWidth ( 1.0 );
-		glVertex2i ( button->x, button->y );
-		glVertex2i ( button->x + button->width - 1, button->y + button->height - 1 );
-		
-		glVertex2i ( button->x, button->y );
-		glVertex2i ( (int) ( button->x + button->width/1.5 ), button->y );
-
-		glVertex2i ( button->x, button->y );
-		glVertex2i ( button->x, (int) ( button->y + button->height/1.5 ) );
-	glEnd ();
-
-	glLineWidth ( 1.0 );
+	Gfx2d_SetColor ( 1.0f, 1.0f, 1.0f, 1.0f );
+	Gfx2d_SetLineWidth ( 1.0 );
+	Gfx2d_DrawLine ( button->x, button->y, button->x + button->width - 1, button->y + button->height - 1 );
+	Gfx2d_DrawLine ( button->x, button->y, (int) ( button->x + button->width/1.5 ), button->y );
+	Gfx2d_DrawLine ( button->x, button->y, button->x, (int) ( button->y + button->height/1.5 ) );
+	Gfx2d_SetLineWidth ( 1.0 );
 
 }
 

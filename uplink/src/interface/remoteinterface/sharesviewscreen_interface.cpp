@@ -68,17 +68,12 @@ void SharesViewScreenInterface::DrawPriceGraph ( Button *button, bool highlighte
 
 		// Draw the axis
 
-		glColor4f ( 1.0f, 1.0f, 1.0f, 1.0f );
+		Gfx2d_SetColor ( 1.0f, 1.0f, 1.0f, 1.0f );
 
-		glBegin ( GL_LINES );
-			
-			glVertex2d ( button->x + 25, button->y + button->height - 40 );						// vertical
-			glVertex2d ( button->x + 25, button->y + button->height - 190 );					// price
-
-			glVertex2d ( button->x + 25, button->y + button->height - 40 );						// Horizontal
-			glVertex2d ( button->x + 190, button->y + button->height - 40 );					// time
-				
-		glEnd ();
+		Gfx2d_DrawLine ( button->x + 25, button->y + button->height - 40,
+		                 button->x + 25, button->y + button->height - 190 );		// vertical / price
+		Gfx2d_DrawLine ( button->x + 25, button->y + button->height - 40,
+		                 button->x + 190, button->y + button->height - 40 );		// horizontal / time
 
 		GciDrawText ( 37, button->y + button->height - 40, "0" );
 		GciDrawText ( 32, button->y + button->height - 190, "150" );
@@ -89,10 +84,11 @@ void SharesViewScreenInterface::DrawPriceGraph ( Button *button, bool highlighte
 		int monthnow = thisint->lastmonthset;
 		int yearnow = game->GetWorld ()->date.GetYear ();
 
-		glColor4f ( 0.2f, 0.2f, 1.0f, 1.0f );
-		glLineWidth ( 2 );
+		Gfx2d_SetColor ( 0.2f, 0.2f, 1.0f, 1.0f );
+		Gfx2d_SetLineWidth ( 2 );
 
-		glBegin ( GL_LINE_STRIP );
+		Gfx2d_BeginPolyLine ();
+
 
 		for ( int it = 0; it < 12; ++it ) {
 
@@ -102,13 +98,13 @@ void SharesViewScreenInterface::DrawPriceGraph ( Button *button, bool highlighte
 			char date [32];
 			UplinkSnprintf ( date, sizeof ( date ), "%s, %d", Date::GetMonthName ( month + 1 ), month > monthnow ? yearnow - 1 : yearnow );
 
-			int value = thisint->sharehistory [month];			
-			glVertex2d ( button->x + 190 - ( it * 15 ), button->y + button->height - 40 - value );
+			int value = thisint->sharehistory [month];
+			Gfx2d_PolyVertex ( button->x + 190 - ( it * 15 ), button->y + button->height - 40 - value );
 					
 		}
 
-		glEnd ();
-		glLineWidth ( 1 );
+				Gfx2d_EndPolyLine ();
+		Gfx2d_SetLineWidth ( 1 );
 
 	}
 

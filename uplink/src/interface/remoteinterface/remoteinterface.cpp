@@ -192,14 +192,9 @@ void RemoteInterface::RunNewLocation ()
 local void li_draw ( Button *button, bool highlighted, bool clicked ) 
 {
 
-	glColor4f ( 1.0f, 1.0f, 1.0f, 0.8f );
+	Gfx2d_SetColor ( 1.0f, 1.0f, 1.0f, 0.8f );
 	
-	glBegin ( GL_LINE_LOOP );
-		glVertex2i ( button->x, button->y );
-		glVertex2i ( button->x + button->width, button->y );
-		glVertex2i ( button->x + button->width, button->y + button->height );
-		glVertex2i ( button->x, button->y + button->height );
-	glEnd ();
+	Gfx2d_DrawRect ( button->x, button->y, button->width, button->height );
  
 }
 

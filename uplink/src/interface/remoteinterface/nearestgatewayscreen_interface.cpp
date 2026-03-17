@@ -50,14 +50,9 @@ void NearestGatewayScreenInterface::DrawLocation ( Button *button, bool highligh
 
 	UplinkAssert (button);
 
-    glColor4f ( 1.0f, 1.0f, 1.0f, 1.0f );
+    Gfx2d_SetColor ( 1.0f, 1.0f, 1.0f, 1.0f );
 
-    glBegin ( GL_QUADS );
-        glVertex2i ( button->x, button->y );
-        glVertex2i ( button->x + 7, button->y );
-        glVertex2i ( button->x + 7, button->y + 7 );
-        glVertex2i ( button->x, button->y +7 );
-    glEnd ();
+    Gfx2d_FillRect ( button->x, button->y, 7, 7 );
 
 	// Write some text
 
@@ -88,7 +83,7 @@ void NearestGatewayScreenInterface::DrawMainMap ( Button *button, bool highlight
 
 	imagebutton_drawtextured ( button, highlighted, clicked );
 
-	glColor3ub ( 81, 138, 215 );
+	Gfx2d_SetColor ( 81/255.0f, 138/255.0f, 215/255.0f );
 	border_draw ( button );
 
 }

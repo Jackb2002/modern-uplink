@@ -73,7 +73,7 @@ void MemoryInterface::MemoryBlockDraw ( Button *button, bool highlighted, bool c
 
 		char caption [64];
 		UplinkSnprintf ( caption, sizeof ( caption ), "%03d", index );
-		glColor4f ( 1.0f, 1.0f, 1.0f, 1.0f );
+		Gfx2d_SetColor ( 1.0f, 1.0f, 1.0f, 1.0f );
 		GciDrawText ( button->x, button->y + button->height - 1, caption );	
 
 		// Draw a box, colour coded on the data type
@@ -82,62 +82,51 @@ void MemoryInterface::MemoryBlockDraw ( Button *button, bool highlighted, bool c
 		if ( data ) {
 				
 			if ( data->TYPE == DATATYPE_DATA )
-				glColor4f ( 0.2f, 0.8f, 0.2f, ALPHA );
+				Gfx2d_SetColor ( 0.2f, 0.8f, 0.2f, ALPHA );
 
 			else if ( data->TYPE == DATATYPE_PROGRAM )
-				glColor4f ( 0.8f, 0.2f, 0.2f, ALPHA );
+				Gfx2d_SetColor ( 0.8f, 0.2f, 0.2f, ALPHA );
 				
 			else
-				glColor4f ( 0.4f, 0.4f, 0.4f, ALPHA );
+				Gfx2d_SetColor ( 0.4f, 0.4f, 0.4f, ALPHA );
 
 		}
 		else {
 
-			glColor4f ( 0.3f, 0.3f, 0.5f, ALPHA );
+			Gfx2d_SetColor ( 0.3f, 0.3f, 0.5f, ALPHA );
 
 		}
 
 		// Draw the background colour of the box
-		glBegin ( GL_QUADS );
-			glVertex2i ( button->x + 30, button->y );
-			glVertex2i ( button->x + 30, button->y + button->height );
-
-			if ( highlighted || ( index == specialHighlight ) )
-				glColor4f ( 0.6f, 0.6f, 0.8f, ALPHA );
-
-			else
-				glColor4f ( 0.3f, 0.3f, 0.8f, ALPHA );
-
-			glVertex2i ( button->x + button->width, button->y + button->height );
-			glVertex2i ( button->x + button->width, button->y );			
-		glEnd ();
+		{
+			Gfx2dColor cLeft  = { 0.0f, 0.0f, 0.0f, 0.0f };  // filled below by current gl colour state
+			if ( data ) {
+				if      ( data->TYPE == DATATYPE_DATA )    cLeft = { 0.2f, 0.8f, 0.2f, ALPHA };
+				else if ( data->TYPE == DATATYPE_PROGRAM ) cLeft = { 0.8f, 0.2f, 0.2f, ALPHA };
+				else                                       cLeft = { 0.4f, 0.4f, 0.4f, ALPHA };
+			} else {
+				cLeft = { 0.3f, 0.3f, 0.5f, ALPHA };
+			}
+			Gfx2dColor cRight = ( highlighted || ( index == specialHighlight ) )
+			                    ? Gfx2dColor{ 0.6f, 0.6f, 0.8f, ALPHA }
+			                    : Gfx2dColor{ 0.3f, 0.3f, 0.8f, ALPHA };
+			// TL/BL = cLeft (x+30 side), TR/BR = cRight (x+w side)
+			Gfx2d_FillGradientRect ( button->x + 30, button->y, button->width - 30, button->height,
+				/*tl=*/cLeft, /*tr=*/cRight, /*br=*/cRight, /*bl=*/cLeft );
+		}
 
 
 		// Draw a box if this program is highlighted
 
-		glColor4f ( 1.0f, 1.0f, 1.0f, ALPHA );
+		Gfx2d_SetColor ( 1.0f, 1.0f, 1.0f, ALPHA );
 
 		if ( currentprogramindex != -1 && 
 			 game->GetWorld ()->GetPlayer ()->gateway.databank.GetDataIndex (index) == currentprogramindex ) {
 
-			glBegin ( GL_LINES );
-
-				glVertex2i ( button->x + 30, button->y );
-				glVertex2i ( button->x + 30, button->y + button->height );
-				glVertex2i ( button->x + button->width - 1, button->y );			
-				glVertex2i ( button->x + button->width - 1, button->y + button->height );
-							
-				if ( game->GetWorld ()->GetPlayer ()->gateway.databank.GetDataIndex (index-1) != currentprogramindex ) {
-					glVertex2i ( button->x + 30, button->y );
-					glVertex2i ( button->x + button->width - 1, button->y );
-				}
-
-				if ( game->GetWorld ()->GetPlayer ()->gateway.databank.GetDataIndex (index+1) != currentprogramindex ) {
-					glVertex2i ( button->x + 30, button->y + button->height - 1 );
-					glVertex2i ( button->x + button->width - 1, button->y + button->height - 1 );
-				}
-
-			glEnd ();
+			Gfx2d_DrawLine ( button->x + 30, button->y, button->x + 30, button->y + button->height );
+			Gfx2d_DrawLine ( button->x + button->width - 1, button->y, button->x + button->width - 1, button->y + button->height );
+			Gfx2d_DrawLine ( button->x + 30, button->y, button->x + button->width - 1, button->y );
+			Gfx2d_DrawLine ( button->x + 30, button->y + button->height - 1, button->x + button->width - 1, button->y + button->height - 1 );
 
 		}
 
@@ -163,7 +152,7 @@ void MemoryInterface::MemoryBlockDraw ( Button *button, bool highlighted, bool c
 		//clear_draw ( button->x, button->y, button->width, button->height );
 
 		if ( index == game->GetWorld ()->GetPlayer ()->gateway.databank.GetSize () * 5 ) {
-			glColor4f ( 1.0f, 1.0f, 1.0f, 1.0f );
+			Gfx2d_SetColor ( 1.0f, 1.0f, 1.0f, 1.0f );
 			GciDrawText ( button->x, button->y + 8, "Mouse-Button now fucked" );
 		}
 

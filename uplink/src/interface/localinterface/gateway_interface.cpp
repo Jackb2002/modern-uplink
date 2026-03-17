@@ -49,7 +49,7 @@ void GatewayInterface::DrawPopulatedItem ( Button *button, bool highlighted, boo
 
 	if ( highlighted || clicked ) {
 
-		glColor4f ( 1.0f, 1.0f, 1.0f, 1.0f );
+		Gfx2d_SetColor ( 1.0f, 1.0f, 1.0f, 1.0f );
 		border_draw ( button );
 
 	}
@@ -65,15 +65,16 @@ void GatewayInterface::DrawUnPopulatedItem ( Button *button, bool highlighted, b
 void GatewayInterface::DrawGatewayBackground ( Button *button, bool highlighted, bool clicked )
 {
 
-//	glBegin ( GL_QUADS );		
-//		glColor3ub ( 8, 20, 0 );		glVertex2i ( button->x, button->y + button->height );
-//		glColor3ub ( 8, 20, 124 );		glVertex2i ( button->x, button->y );
-//		glColor3ub ( 8, 20, 0 );		glVertex2i ( button->x + button->width, button->y );
-//		glColor3ub ( 8, 20, 124 );		glVertex2i ( button->x + button->width, button->y + button->height );
+//	glBegin ( GL_QUADS );
+		
+//		Gfx2d_SetColor ( 8/255.0f, 20/255.0f, 0/255.0f );		glVertex2i ( button->x, button->y + button->height );
+//		Gfx2d_SetColor ( 8/255.0f, 20/255.0f, 124/255.0f );		glVertex2i ( button->x, button->y );
+//		Gfx2d_SetColor ( 8/255.0f, 20/255.0f, 0/255.0f );		glVertex2i ( button->x + button->width, button->y );
+//		Gfx2d_SetColor ( 8/255.0f, 20/255.0f, 124/255.0f );		glVertex2i ( button->x + button->width, button->y + button->height );
 //	glEnd ();
 
 	clear_draw ( button->x, button->y, button->width, button->height );	
-	glColor3f ( 1.0f, 1.0f, 1.0f );
+	Gfx2d_SetColor ( 1.0f, 1.0f, 1.0f );
 	border_draw ( button );
 
 }
@@ -82,7 +83,7 @@ void GatewayInterface::DrawGatewayPicture ( Button *button, bool highlighted, bo
 {
 
 	imagebutton_draw ( button, highlighted, clicked );
-//	glColor3ub ( 81, 138, 215 );	
+//	Gfx2d_SetColor ( 81/255.0f, 138/255.0f, 215/255.0f );	
 //	border_draw ( button );
 
 }
@@ -90,7 +91,7 @@ void GatewayInterface::DrawGatewayPicture ( Button *button, bool highlighted, bo
 void GatewayInterface::DrawMainTitle ( Button *button, bool highlighted, bool clicked )
 {
 
-	glColor4f ( 1.0f, 1.0f, 1.0f, 1.0f );
+	Gfx2d_SetColor ( 1.0f, 1.0f, 1.0f, 1.0f );
 	int ypos = (button->y + button->height / 2) + 5;
 
 	GciDrawText ( button->x, ypos, button->caption, HELVETICA_18 );

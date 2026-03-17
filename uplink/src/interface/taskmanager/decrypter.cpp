@@ -122,33 +122,15 @@ void Decrypter::SetTarget ( UplinkObject *uo, char *uos, int uoi )
 void Decrypter::BorderDraw ( Button *button, bool highlighted, bool clicked )
 {
 
-	glBegin ( GL_QUADS );
-
-		if      ( clicked )		glColor4f ( 0.5f, 0.5f, 0.6f, ALPHA );
-		else if ( highlighted ) glColor4f ( 0.2f, 0.2f, 0.5f, ALPHA );
-		else					glColor4f ( 0.2f, 0.2f, 0.4f, ALPHA );
-		glVertex2i ( button->x, button->y );
-
-		if		( clicked )		glColor4f ( 0.7f, 0.7f, 0.6f, ALPHA );
-		else if ( highlighted ) glColor4f ( 0.5f, 0.5f, 0.6f, ALPHA );
-		else					glColor4f ( 0.3f, 0.3f, 0.5f, ALPHA );
-		glVertex2i ( button->x + button->width, button->y );
-
-		if		( clicked )		glColor4f ( 0.5f, 0.5f, 0.6f, ALPHA );
-		else if ( highlighted ) glColor4f ( 0.2f, 0.2f, 0.5f, ALPHA );
-		else					glColor4f ( 0.2f, 0.2f, 0.4f, ALPHA );
-		glVertex2i ( button->x + button->width, button->y + button->height );
-
-		if		( clicked )		glColor4f ( 0.7f, 0.7f, 0.6f, ALPHA );
-		else if ( highlighted ) glColor4f ( 0.5f, 0.5f, 0.6f, ALPHA );
-		else					glColor4f ( 0.3f, 0.3f, 0.5f, ALPHA );
-		glVertex2i ( button->x, button->y + button->height );
-
-	glEnd ();
+	Gfx2d_FillGradientRect ( button->x, button->y, button->width, button->height,
+	    /*tl=*/clicked ? Gfx2dColor{0.5f, 0.5f, 0.6f, ALPHA} : highlighted ? Gfx2dColor{0.2f, 0.2f, 0.5f, ALPHA} : Gfx2dColor{0.2f, 0.2f, 0.4f, ALPHA},
+	    /*tr=*/clicked ? Gfx2dColor{0.7f, 0.7f, 0.6f, ALPHA} : highlighted ? Gfx2dColor{0.5f, 0.5f, 0.6f, ALPHA} : Gfx2dColor{0.3f, 0.3f, 0.5f, ALPHA},
+	    /*br=*/clicked ? Gfx2dColor{0.5f, 0.5f, 0.6f, ALPHA} : highlighted ? Gfx2dColor{0.2f, 0.2f, 0.5f, ALPHA} : Gfx2dColor{0.2f, 0.2f, 0.4f, ALPHA},
+	    /*bl=*/clicked ? Gfx2dColor{0.7f, 0.7f, 0.6f, ALPHA} : highlighted ? Gfx2dColor{0.5f, 0.5f, 0.6f, ALPHA} : Gfx2dColor{0.3f, 0.3f, 0.5f, ALPHA} );
 
 	if ( highlighted || clicked ) {
 
-		glColor4f ( 0.3f, 0.3f, 0.7f, 1.0f );
+		Gfx2d_SetColor ( 0.3f, 0.3f, 0.7f, 1.0f );
 		border_draw ( button );
 
 	}
@@ -163,26 +145,12 @@ void Decrypter::ProgressDraw ( Button *button, bool highlighted, bool clicked )
 	float scale = (float) button->width / 100.0f;
 	if ( highlighted ) scale *= 2;
 
-	glBegin ( GL_QUADS );
-
-		glColor4f ( 0.0f, 1.5f - scale, scale, 0.6f );
-		glVertex3i ( button->x, button->y, 0 );
-
-		glColor4f ( 0.0f, 1.5f - scale, scale, 0.6f );
-		glVertex3i ( button->x + button->width, button->y, 0 );
-
-		glColor4f ( 0.0f, 1.5f - scale, scale, 0.6f );
-		glVertex3i ( button->x + button->width, button->y + button->height, 0 );
-
-		glColor4f ( 0.0f, 1.5f - scale, scale, 0.6f );
-		glVertex3i ( button->x, button->y + button->height, 0 );
-
-	glEnd ();
+	Gfx2d_FillRect ( button->x, button->y, button->width, button->height );
 
 	int xpos = button->x + 5;
 	int ypos = (button->y + button->height / 2) + 3;
 		
-	glColor4f ( 1.0f, 1.0f, 1.0f, 1.0f );    
+	Gfx2d_SetColor ( 1.0f, 1.0f, 1.0f, 1.0f );    
     GciDrawText ( xpos, ypos, button->caption, HELVETICA_10 );
 
 }

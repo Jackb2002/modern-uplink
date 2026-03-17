@@ -100,7 +100,8 @@ void VoiceAnalysisScreenInterface::DrawAnalysis ( Button *button, bool highlight
 
 	clear_draw ( button->x, button->y, button->width, button->height );
 
-	glBegin ( GL_LINE_STRIP );
+	Gfx2d_BeginPolyLine ();
+
 
 	for ( int i = 0; i < VOICE_NUMSAMPLES; ++i ) {
 
@@ -108,14 +109,14 @@ void VoiceAnalysisScreenInterface::DrawAnalysis ( Button *button, bool highlight
 		int y = (button->y + button->height) - thisint->sample [i];
 		float c = (float) thisint->sample[i] / 40.0f;
 
-		glColor4f ( 0.1f, 0.1f, c, 1.0f );
-		glVertex2i ( x, y );
+		Gfx2d_SetColor ( 0.1f, 0.1f, c, 1.0f );
+		Gfx2d_PolyVertex ( x, y );
 
 	}
 
-	glEnd ();
+		Gfx2d_EndPolyLine ();
 
-	glColor4f ( 1.0f, 1.0f, 1.0f, 1.0f );
+	Gfx2d_SetColor ( 1.0f, 1.0f, 1.0f, 1.0f );
 	border_draw ( button );
 
 }
@@ -123,14 +124,13 @@ void VoiceAnalysisScreenInterface::DrawAnalysis ( Button *button, bool highlight
 void VoiceAnalysisScreenInterface::DrawBackground ( Button *button, bool highlighted, bool clicked )
 {
 
-	glBegin ( GL_QUADS );		
-		glColor3ub ( 8, 20, 0 );		glVertex2i ( button->x, button->y + button->height );
-		glColor3ub ( 8, 20, 124 );		glVertex2i ( button->x, button->y );
-		glColor3ub ( 8, 20, 0 );		glVertex2i ( button->x + button->width, button->y );
-		glColor3ub ( 8, 20, 124 );		glVertex2i ( button->x + button->width, button->y + button->height );
-	glEnd ();
+	Gfx2d_FillGradientRect ( button->x, button->y, button->width, button->height,
+	    /*tl=*/Gfx2dColor{8/255.0f, 20/255.0f, 124/255.0f, 1.0f},
+	    /*tr=*/Gfx2dColor{8/255.0f, 20/255.0f, 0/255.0f, 1.0f},
+	    /*br=*/Gfx2dColor{8/255.0f, 20/255.0f, 124/255.0f, 1.0f},
+	    /*bl=*/Gfx2dColor{8/255.0f, 20/255.0f, 0/255.0f, 1.0f} );
 
-	glColor3ub ( 81, 138, 215 );
+	Gfx2d_SetColor ( 81/255.0f, 138/255.0f, 215/255.0f );
 	border_draw ( button );
 	
 }

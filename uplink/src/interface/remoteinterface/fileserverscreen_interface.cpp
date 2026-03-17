@@ -302,26 +302,24 @@ void FileServerScreenInterface::FileDraw ( Button *button, bool highlighted, boo
 
 		if ( fileindex % 2 == 0 ) {
 
-			glBegin ( GL_QUADS );
-				glColor3ub ( 8, 20, 80 );		glVertex2i ( button->x, button->y );
-				glColor3ub ( 8, 20, 0 );		glVertex2i ( button->x + button->width, button->y );
-				glColor3ub ( 8, 20, 80 );		glVertex2i ( button->x + button->width, button->y + button->height );
-				glColor3ub ( 8, 20, 0 );		glVertex2i ( button->x, button->y + button->height );
-			glEnd ();
+			Gfx2d_FillGradientRect ( button->x, button->y, button->width, button->height,
+			    /*tl=*/Gfx2dColor{8/255.0f, 20/255.0f, 80/255.0f, 1.0f},
+			    /*tr=*/Gfx2dColor{8/255.0f, 20/255.0f, 0/255.0f, 1.0f},
+			    /*br=*/Gfx2dColor{8/255.0f, 20/255.0f, 80/255.0f, 1.0f},
+			    /*bl=*/Gfx2dColor{8/255.0f, 20/255.0f, 0/255.0f, 1.0f} );
 
 		}
 		else {
 
-			glBegin ( GL_QUADS );
-				glColor3ub ( 8, 20, 0 );		glVertex2i ( button->x, button->y );
-				glColor3ub ( 8, 20, 80 );		glVertex2i ( button->x + button->width, button->y );
-				glColor3ub ( 8, 20, 0 );		glVertex2i ( button->x + button->width, button->y + button->height );
-				glColor3ub ( 8, 20, 80 );		glVertex2i ( button->x, button->y + button->height );
-			glEnd ();
+			Gfx2d_FillGradientRect ( button->x, button->y, button->width, button->height,
+			    /*tl=*/Gfx2dColor{8/255.0f, 20/255.0f, 0/255.0f, 1.0f},
+			    /*tr=*/Gfx2dColor{8/255.0f, 20/255.0f, 80/255.0f, 1.0f},
+			    /*br=*/Gfx2dColor{8/255.0f, 20/255.0f, 0/255.0f, 1.0f},
+			    /*bl=*/Gfx2dColor{8/255.0f, 20/255.0f, 80/255.0f, 1.0f} );
 
 		}
 
-		glColor4f ( 1.0f, 1.0f, 1.0f, 1.0f );
+		Gfx2d_SetColor ( 1.0f, 1.0f, 1.0f, 1.0f );
 
 		GciDrawText ( button->x, button->y + 10, data->title );
 
@@ -346,7 +344,7 @@ void FileServerScreenInterface::FileDraw ( Button *button, bool highlighted, boo
 
 		clear_draw ( button->x, button->y, button->width, button->height );
 
-		glColor4f ( 1.0f, 1.0f, 1.0f, 1.0f );
+		Gfx2d_SetColor ( 1.0f, 1.0f, 1.0f, 1.0f );
 
 		GciDrawText ( button->x, button->y + 10, "Free space" );
 
@@ -368,7 +366,7 @@ void FileServerScreenInterface::FileDraw ( Button *button, bool highlighted, boo
 	*/
 	if ( highlighted && fileindex < nbRowsDisplayDataBank ) {
 
-		glColor4f ( 1.0f, 1.0f, 1.0f, 1.0f );
+		Gfx2d_SetColor ( 1.0f, 1.0f, 1.0f, 1.0f );
 		border_draw ( button );
 
 	}

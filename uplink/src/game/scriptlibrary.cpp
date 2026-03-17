@@ -608,46 +608,35 @@ void ScriptLibrary::Script31 ()
 void ScriptLibrary::DrawConnection ( Button *button, bool highlighted, bool clicked )
 {
 
-	int screenheight = app->GetOptions ()->GetOptionValue ( "graphics_screenheight" );
-	glScissor ( button->x, screenheight - (button->y + button->height), button->width, button->height );	
-	glEnable ( GL_SCISSOR_TEST );
+	Gfx2d_SetClipRect ( button->x, button->y, button->width, button->height );
 
-	glColor4f ( 0.3f, 0.5f, 1.0f, 1.0f );
-	glLineWidth ( 2.0 );
+	Gfx2d_SetColor ( 0.3f, 0.5f, 1.0f, 1.0f );
+	Gfx2d_SetLineWidth ( 2.0 );
 //    glLineStipple ( 2, 0x1111 );
 //    glEnable ( GL_LINE_STIPPLE );
 
 	if ( button->height == 4 ) {
 
 		// Horizontal button
-		glBegin ( GL_LINES );
-			glVertex2i ( button->x + 1, button->y + 1 );
-			glVertex2i ( button->x + 1 + button->width - 1, button->y + 1 );
-		glEnd ();
+		Gfx2d_DrawLine ( button->x + 1, button->y + 1, button->x + 1 + button->width - 1, button->y + 1 );
 
 	}
 	else if ( button->width == 4 ) {
-		
+
 		// Vertical button
-		glBegin ( GL_LINES );
-			glVertex2i ( button->x + 1, button->y + 1 );
-			glVertex2i ( button->x + 1, button->y + button->height - 1 );
-		glEnd ();
+		Gfx2d_DrawLine ( button->x + 1, button->y + 1, button->x + 1, button->y + button->height - 1 );
 
 	}
 	else {
 
 		// Diagonal button
-		glBegin ( GL_LINES );
-			glVertex2i ( button->x + 1, button->y + 1 );
-			glVertex2i ( button->x + button->width - 1, button->y + button->height - 1 );
-		glEnd ();
+		Gfx2d_DrawLine ( button->x + 1, button->y + 1, button->x + button->width - 1, button->y + button->height - 1 );
 
 	}
 
-	glLineWidth ( 1.0 );
+	Gfx2d_SetLineWidth ( 1.0 );
 //    glDisable ( GL_LINE_STIPPLE );
-	glDisable ( GL_SCISSOR_TEST );
+	Gfx2d_ClearClipRect ();
 
 }
 

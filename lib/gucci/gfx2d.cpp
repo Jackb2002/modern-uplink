@@ -96,6 +96,74 @@ void Gfx2d_DrawLine ( int x1, int y1, int x2, int y2 )
 
 
 // ============================================================================
+// Convenience colour helpers
+
+void Gfx2d_SetColorUB ( unsigned char r, unsigned char g, unsigned char b )
+{
+    glColor3ub ( r, g, b );
+}
+
+
+// ============================================================================
+// Triangle
+
+void Gfx2d_FillTriangle ( int x1, int y1, int x2, int y2, int x3, int y3 )
+{
+    glBegin ( GL_TRIANGLES );
+        glVertex2i ( x1, y1 );
+        glVertex2i ( x2, y2 );
+        glVertex2i ( x3, y3 );
+    glEnd ();
+}
+
+// Float-coordinate rect
+
+void Gfx2d_FillRectF ( float x, float y, float w, float h )
+{
+    glBegin ( GL_QUADS );
+        glVertex2f ( x,     y     );
+        glVertex2f ( x + w, y     );
+        glVertex2f ( x + w, y + h );
+        glVertex2f ( x,     y + h );
+    glEnd ();
+}
+
+
+// ============================================================================
+// Line stipple
+
+void Gfx2d_EnableLineStipple ( int factor, unsigned short pattern )
+{
+    glLineStipple ( factor, pattern );
+    glEnable ( GL_LINE_STIPPLE );
+}
+
+void Gfx2d_DisableLineStipple ()
+{
+    glDisable ( GL_LINE_STIPPLE );
+}
+
+
+// ============================================================================
+// Polylines
+
+void Gfx2d_BeginPolyLine ()
+{
+    glBegin ( GL_LINE_STRIP );
+}
+
+void Gfx2d_PolyVertex ( int x, int y )
+{
+    glVertex2i ( x, y );
+}
+
+void Gfx2d_EndPolyLine ()
+{
+    glEnd ();
+}
+
+
+// ============================================================================
 // Clipping
 
 void Gfx2d_SetClipRect ( int x, int y, int w, int h )

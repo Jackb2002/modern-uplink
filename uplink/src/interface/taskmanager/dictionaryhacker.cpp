@@ -184,14 +184,11 @@ void DictionaryHacker::DictionaryHackerDraw ( Button *button, bool highlighted, 
 	
 	//textbutton_draw ( button, highlighted, clicked );
 
-	glBegin ( GL_QUADS );
-
-		glColor3ub ( 0,  14,  59  );			glVertex2i ( button->x, button->y );
-		glColor3ub ( 36, 72,  146 );			glVertex2i ( button->x + button->width, button->y );
-		glColor3ub ( 82, 134, 206 );			glVertex2i ( button->x + button->width, button->y + button->height );
-		glColor3ub ( 73, 122, 194 );			glVertex2i ( button->x, button->y + button->height );
-
-	glEnd ();
+	Gfx2d_FillGradientRect ( button->x, button->y, button->width, button->height,
+	    /*tl=*/Gfx2dColor{0/255.0f, 14/255.0f, 59/255.0f, 1.0f},
+	    /*tr=*/Gfx2dColor{36/255.0f, 72/255.0f, 146/255.0f, 1.0f},
+	    /*br=*/Gfx2dColor{82/255.0f, 134/255.0f, 206/255.0f, 1.0f},
+	    /*bl=*/Gfx2dColor{73/255.0f, 122/255.0f, 194/255.0f, 1.0f} );
 
 	text_draw ( button, highlighted, clicked );
 
