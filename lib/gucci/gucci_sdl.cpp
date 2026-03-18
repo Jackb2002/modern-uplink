@@ -28,6 +28,9 @@ using namespace std;
 static SDL_Window   *sdlWindow    = NULL;
 SDL_Renderer        *g_sdlRenderer = NULL;
 static int screenW = 0, screenH = 0;
+static float s_renderScale = 1.0f;
+
+float GciGetRenderScale () { return s_renderScale; }
 
 static unsigned _GciGetAccurateTime ();
 
@@ -109,7 +112,7 @@ char *GciInitGraphics( const char *caption, int graphics_flags, int screenWidth,
   if (screenDepth == -1)
     screenDepth = 32;
 
-  Uint32 windowFlags = SDL_WINDOW_RESIZABLE;
+  Uint32 windowFlags = SDL_WINDOW_RESIZABLE | SDL_WINDOW_ALLOW_HIGHDPI;
   if (runFullScreen) windowFlags |= SDL_WINDOW_FULLSCREEN_DESKTOP;
 
   if ( debugging ) printf ( "SDL is now opening a %dx%d window in %d depth ...", screenWidth, screenHeight, screenDepth );
@@ -133,6 +136,9 @@ char *GciInitGraphics( const char *caption, int graphics_flags, int screenWidth,
 	return errorMessage;
   }
 
+  // Nearest-neighbor must be set before renderer creation to take effect
+  SDL_SetHint(SDL_HINT_RENDER_SCALE_QUALITY, "0");
+
   g_sdlRenderer = SDL_CreateRenderer(sdlWindow, -1, SDL_RENDERER_ACCELERATED);
   if (g_sdlRenderer == NULL) {
     char message[] = "Could not create SDL renderer: %s.";
@@ -149,11 +155,21 @@ char *GciInitGraphics( const char *caption, int graphics_flags, int screenWidth,
 	return errorMessage;
   }
 
+  // Use the logical resolution for all rendering; SDL scales to the actual
+  // drawable size (handles window resize and HiDPI automatically).
+  SDL_RenderSetLogicalSize(g_sdlRenderer, screenWidth, screenHeight);
+
   int drawableW, drawableH;
   SDL_GetRendererOutputSize(g_sdlRenderer, &drawableW, &drawableH);
 
-  screenW = drawableW;
-  screenH = drawableH;
+  // SDL picks the smaller axis scale to preserve aspect ratio
+  float scaleX = (float)drawableW / screenWidth;
+  float scaleY = (float)drawableH / screenHeight;
+  s_renderScale = (scaleX < scaleY) ? scaleX : scaleY;
+  if ( s_renderScale < 1.0f ) s_renderScale = 1.0f;
+
+  screenW = screenWidth;
+  screenH = screenHeight;
 
   if ( debugging ) printf ( "done\n ");
   if ( debugging ) printf ( "SDL set actual video mode with window size %dx%d and drawable size %dx%d.\n", screenWidth, screenHeight, drawableW, drawableH );

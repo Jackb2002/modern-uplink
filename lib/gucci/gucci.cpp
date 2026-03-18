@@ -105,12 +105,18 @@ void GciDrawText ( int x, int y, char *text, int STYLE )
     }
 
     SDL_SetTextureBlendMode ( tex, SDL_BLENDMODE_BLEND );
+    SDL_SetTextureScaleMode ( tex, SDL_ScaleModeNearest );
 
-    // Baseline at screen (x, y); ascenders go upward (smaller y in top-down coords)
-    int ascent = TTF_FontAscent ( font );
-    int ytop   = y - ascent;
+    // Baseline at screen (x, y); ascenders go upward (smaller y in top-down coords).
+    // The font was loaded at pointSize*scale, so divide the texture dimensions back
+    // to logical coords — SDL's upscale to the drawable cancels it out perfectly.
+    float scale  = GciGetRenderScale();
+    int ascent   = TTF_FontAscent ( font );
+    int ytop     = y - (int)( ascent / scale + 0.5f );
+    int dstW     = (int)( tw / scale + 0.5f );
+    int dstH     = (int)( th / scale + 0.5f );
 
-    SDL_Rect dst = { x, ytop, tw, th };
+    SDL_Rect dst = { x, ytop, dstW, dstH };
     SDL_RenderCopy ( g_sdlRenderer, tex, NULL, &dst );
 
     SDL_DestroyTexture ( tex );
@@ -127,7 +133,8 @@ int GciTextWidth ( char *text, int STYLE )
     if ( fonts[STYLE] ) {
         int w = 0, h = 0;
         TTF_SizeUTF8 ( fonts[STYLE], text, &w, &h );
-        return w;
+        // Font was loaded at physical scale; convert back to logical coords
+        return (int)( w / GciGetRenderScale() + 0.5f );
     }
     return GciFallbackTextWidth ( text, STYLE );
 }
@@ -139,7 +146,9 @@ bool GciLoadTrueTypeFont ( int index, char *fontname, char *filename, int size )
         return false;
     }
 
-    int pointSize = int ( size * 72.0 / 96.0 + 0.5 );
+    // Render at physical pixel density so text is crisp after SDL's logical scaling.
+    float scale   = GciGetRenderScale();
+    int pointSize = int ( size * scale * 72.0 / 96.0 + 0.5 );
     TTF_Font *font = TTF_OpenFont ( filename, pointSize );
     if ( !font ) {
         printf ( "TTF_OpenFont(%s, %d) failed: %s\n", filename, pointSize, TTF_GetError() );

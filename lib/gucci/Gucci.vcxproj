@@ -40,6 +40,7 @@
     <OutDir>$(SolutionDir)..\..\lib\bin\$(Configuration)\</OutDir>
   </PropertyGroup>
   <!-- SDL2 dev package: download SDL2-devel-*-VC.zip from libsdl.org, extract to contrib\SDL2\ -->
+  <!-- SDL2_ttf 2.22.0 dev package extracted to contrib\SDL2_ttf\ -->
   <!-- FTGL 2.1.2 headers from contrib\FTGL-2.1.2\include\ -->
   <!-- FreeType 2.2.1 headers from contrib\freetype-2.2.1\include\ -->
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">
@@ -47,7 +48,7 @@
       <WarningLevel>Level3</WarningLevel>
       <PreprocessorDefinitions>WIN32;_DEBUG;_LIB;USE_SDL;USE_FTGL;FTGL_LIBRARY_STATIC;_CRT_SECURE_NO_WARNINGS;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <ConformanceMode>false</ConformanceMode>
-      <AdditionalIncludeDirectories>..\mmgr;..\tosser;..\common;$(SolutionDir)..\..\contrib\SDL2\include;$(SolutionDir)..\..\contrib\FTGL-2.1.2\include;$(SolutionDir)..\..\contrib\freetype-2.2.1\include;$(SolutionDir)..\..\contrib\tiff-3.7.2\libtiff;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>..\mmgr;..\tosser;..\common;$(SolutionDir)..\..\contrib\SDL2\include;$(SolutionDir)..\..\contrib\SDL2_ttf\include;$(SolutionDir)..\..\contrib\FTGL-2.1.2\include;$(SolutionDir)..\..\contrib\freetype-2.2.1\include;$(SolutionDir)..\..\contrib\tiff-3.7.2\libtiff;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
       <DisableSpecificWarnings>4244;4996;4800;4805;4267;4018</DisableSpecificWarnings>
     </ClCompile>
     <Lib>
@@ -60,7 +61,7 @@
       <Optimization>MaxSpeed</Optimization>
       <PreprocessorDefinitions>WIN32;NDEBUG;_LIB;USE_SDL;USE_FTGL;FTGL_LIBRARY_STATIC;_CRT_SECURE_NO_WARNINGS;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <ConformanceMode>false</ConformanceMode>
-      <AdditionalIncludeDirectories>..\mmgr;..\tosser;..\common;$(SolutionDir)..\..\contrib\SDL2\include;$(SolutionDir)..\..\contrib\FTGL-2.1.2\include;$(SolutionDir)..\..\contrib\freetype-2.2.1\include;$(SolutionDir)..\..\contrib\tiff-3.7.2\libtiff;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>..\mmgr;..\tosser;..\common;$(SolutionDir)..\..\contrib\SDL2\include;$(SolutionDir)..\..\contrib\SDL2_ttf\include;$(SolutionDir)..\..\contrib\FTGL-2.1.2\include;$(SolutionDir)..\..\contrib\freetype-2.2.1\include;$(SolutionDir)..\..\contrib\tiff-3.7.2\libtiff;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
       <DisableSpecificWarnings>4244;4996;4800;4805;4267;4018</DisableSpecificWarnings>
     </ClCompile>
     <Lib>
@@ -68,6 +69,7 @@
     </Lib>
   </ItemDefinitionGroup>
   <ItemGroup>
+    <ClCompile Include="gfx2d.cpp" />
     <ClCompile Include="gucci.cpp" />
     <ClCompile Include="gucci_sdl.cpp" />
     <ClCompile Include="image.cpp" />
