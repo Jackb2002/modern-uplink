@@ -5,6 +5,8 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <math.h>
+#include <vector>
 
 #ifdef WIN32
 #include <windows.h>
@@ -14,6 +16,13 @@
 
 #include "tiff.h"
 #include "tiffio.h"
+
+// PNG loading. stb_image is a single public-domain header; the implementation
+// is compiled here, before mmgr.h, so its malloc/free are the plain ones.
+#define STB_IMAGE_IMPLEMENTATION
+#define STB_IMAGE_STATIC
+#define STBI_ONLY_PNG
+#include "stb_image.h"
 
 #include "image.h"
 
@@ -61,7 +70,51 @@ void Image::EnsureTexture ()
 		SDL_FreeSurface ( surf );
 	}
 
+	// Classic art keeps hard pixel edges. High-res art is usually drawn smaller
+	// than its pixel size, so filter it smoothly.
+	if ( sdl_texture )
+		SDL_SetTextureScaleMode ( (SDL_Texture *)sdl_texture,
+		                          IsHighRes () ? SDL_ScaleModeLinear : SDL_ScaleModeNearest );
+
 	delete [] flipped;
+}
+
+// Turns a logical rectangle into one whose edges sit on whole physical pixels,
+// the same way GciDrawText places text. Without this, at UI scales like 125%
+// an image would start part-way into a pixel and look smeared, and images
+// placed side by side could show a seam between them.
+static SDL_FRect SnapToPhysicalPixels ( int x, int y, int w, int h )
+{
+	float scaleX, scaleY;
+	SDL_RenderGetScale ( g_sdlRenderer, &scaleX, &scaleY );
+	if ( scaleX <= 0.0f ) scaleX = 1.0f;
+	if ( scaleY <= 0.0f ) scaleY = 1.0f;
+	SDL_Rect viewport;
+	SDL_RenderGetViewport ( g_sdlRenderer, &viewport );
+
+	float left   = floorf ( ( viewport.x + x     ) * scaleX + 0.5f );
+	float top    = floorf ( ( viewport.y + y     ) * scaleY + 0.5f );
+	float right  = floorf ( ( viewport.x + x + w ) * scaleX + 0.5f );
+	float bottom = floorf ( ( viewport.y + y + h ) * scaleY + 0.5f );
+
+	SDL_FRect dst = {
+		left / scaleX - viewport.x,
+		top  / scaleY - viewport.y,
+		( right - left ) / scaleX,
+		( bottom - top ) / scaleY
+	};
+	return dst;
+}
+
+void Image::DrawTexture ( int x, int y, int destw, int desth, bool blend )
+{
+	if ( !pixels ) return;
+	EnsureTexture ();
+	if ( !sdl_texture ) return;
+	SDL_FRect dst = SnapToPhysicalPixels ( x, y, destw, desth );
+	SDL_SetTextureBlendMode ( (SDL_Texture *)sdl_texture,
+	                          ( blend || hastransparency ) ? SDL_BLENDMODE_BLEND : SDL_BLENDMODE_NONE );
+	SDL_RenderCopyF ( g_sdlRenderer, (SDL_Texture *)sdl_texture, NULL, &dst );
 }
 
 
@@ -71,6 +124,10 @@ void Image::EnsureTexture ()
 
 Image::Image()
 {
+	width = height = 0;
+	drawwidth = drawheight = 0;
+	alpha = 0;
+	hastransparency = false;
 	pixels = NULL;
 	rgb_pixels = NULL;
 	sdl_texture = NULL;
@@ -80,7 +137,10 @@ Image::Image( const Image& img )
 {
 	width = img.width;
 	height = img.height;
+	drawwidth = img.drawwidth;
+	drawheight = img.drawheight;
 	alpha = img.alpha;
+	hastransparency = img.hastransparency;
 	sdl_texture = NULL;  // never copy SDL texture handles
 
 	pixels = NULL;
@@ -109,6 +169,9 @@ void Image::LoadRAW ( char *filename, int sizex, int sizey )
 {
 	width = sizex;
 	height = sizey;
+	drawwidth = sizex;
+	drawheight = sizey;
+	hastransparency = false;
 
 	if ( rgb_pixels ) {
 		delete [] rgb_pixels;
@@ -167,6 +230,9 @@ void Image::LoadTIF ( char *filename )
 
 	width = img.width;
 	height = img.height;
+	drawwidth = width;
+	drawheight = height;
+	hastransparency = false;
 
 	if ( rgb_pixels ) {
 		delete [] rgb_pixels;
@@ -183,10 +249,85 @@ void Image::LoadTIF ( char *filename )
 	TIFFClose ( tif );
 }
 
+void Image::LoadPNG ( char *filename )
+{
+	if ( !filename ) {
+		printf ( "GUCCI Error - failed to load PNG (no file)\n" );
+		CreateErrorBitmap ();
+		return;
+	}
+
+	int w = 0, h = 0, channels = 0;
+	unsigned char *data = stbi_load ( filename, &w, &h, &channels, 4 );
+	if ( !data ) {
+		printf ( "GUCCI Error - failed to load PNG %s : %s\n", filename, stbi_failure_reason () );
+		CreateErrorBitmap ();
+		return;
+	}
+
+	if ( rgb_pixels ) {
+		delete [] rgb_pixels;
+		rgb_pixels = NULL;
+	}
+
+	InvalidateTexture ();
+
+	if ( pixels )
+		delete [] pixels;
+	pixels = new unsigned char [ w * h * 4 ];
+
+	// PNG rows run top to bottom; Image keeps them bottom to top like the TIF loader.
+	for ( int y = 0; y < h; ++y )
+		memcpy ( pixels + ( h - 1 - y ) * w * 4, data + y * w * 4, w * 4 );
+
+	stbi_image_free ( data );
+
+	hastransparency = false;
+	for ( int i = 0; i < w * h; ++i )
+		if ( pixels [i * 4 + 3] != 255 ) { hastransparency = true; break; }
+
+	width = w;
+	height = h;
+	drawwidth = w;
+	drawheight = h;
+}
+
+void Image::Load ( char *filename )
+{
+	if ( !filename ) {
+		printf ( "GUCCI Error - failed to load image (no file)\n" );
+		CreateErrorBitmap ();
+		return;
+	}
+
+	const char *ext = strrchr ( filename, '.' );
+	if ( ext && ( ext[1] == 'p' || ext[1] == 'P' ) &&
+	            ( ext[2] == 'n' || ext[2] == 'N' ) &&
+	            ( ext[3] == 'g' || ext[3] == 'G' ) && ext[4] == '\0' )
+		LoadPNG ( filename );
+	else
+		LoadTIF ( filename );
+}
+
+void Image::SetPixelScale ( int scale )
+{
+	if ( scale < 1 ) scale = 1;
+	drawwidth  = width  / scale;
+	drawheight = height / scale;
+	if ( drawwidth  < 1 ) drawwidth  = 1;
+	if ( drawheight < 1 ) drawheight = 1;
+	InvalidateTexture ();			// filtering depends on IsHighRes
+}
+
 void Image::SetAlpha ( float newalpha )
 {
 	alpha = (unsigned char) ( newalpha * 256.0 );
 	unsigned char a = (unsigned char) ( newalpha * 255.0 );
+
+	// Opaque art is drawn without blending, so this alpha never shows on it.
+	// Art with its own transparency is drawn blended: keep its alpha as drawn
+	// so it looks the same as opaque art would.
+	if ( hastransparency ) return;
 
 	if ( pixels ) {
 		for ( int x = 0; x < width; ++x )
@@ -196,16 +337,29 @@ void Image::SetAlpha ( float newalpha )
 	}
 }
 
-void Image::SetAlphaBorderRec ( int x, int y, unsigned char a, unsigned char r, unsigned char g, unsigned char b )
+void Image::SetAlphaBorderRec ( int startx, int starty, unsigned char a, unsigned char r, unsigned char g, unsigned char b )
 {
-	if ( 0 <= x && x < width && 0 <= y && y < height ) {
+	// Flood fill from (startx, starty) over pixels of colour r,g,b, setting
+	// their alpha. Uses its own stack rather than recursion so that large
+	// (high-res) images can't overflow the call stack.
+
+	std::vector<int> stack;
+	stack.push_back ( startx );
+	stack.push_back ( starty );
+
+	while ( !stack.empty () ) {
+		int y = stack.back (); stack.pop_back ();
+		int x = stack.back (); stack.pop_back ();
+
+		if ( x < 0 || x >= width || y < 0 || y >= height ) continue;
+
 		unsigned char *curpixel = &pixels [( y * width + x) * 4];
 		if ( curpixel[3] != a && curpixel[0] == r && curpixel[1] == g && curpixel[2] == b ) {
 			curpixel[3] = a;
-			SetAlphaBorderRec ( x - 1, y, a, r, g, b );
-			SetAlphaBorderRec ( x + 1, y, a, r, g, b );
-			SetAlphaBorderRec ( x, y - 1, a, r, g, b );
-			SetAlphaBorderRec ( x, y + 1, a, r, g, b );
+			stack.push_back ( x - 1 ); stack.push_back ( y );
+			stack.push_back ( x + 1 ); stack.push_back ( y );
+			stack.push_back ( x ); stack.push_back ( y - 1 );
+			stack.push_back ( x ); stack.push_back ( y + 1 );
 		}
 	}
 }
@@ -239,12 +393,32 @@ float Image::GetAlpha ()
 
 int Image::Width ()
 {
-	return width;
+	return drawwidth;
 }
 
 int Image::Height ()
 {
+	return drawheight;
+}
+
+int Image::PixelWidth ()
+{
+	return width;
+}
+
+int Image::PixelHeight ()
+{
 	return height;
+}
+
+bool Image::HasTransparency ()
+{
+	return hastransparency;
+}
+
+bool Image::IsHighRes ()
+{
+	return width > drawwidth || height > drawheight;
 }
 
 void Image::FlipAroundH ()
@@ -271,6 +445,14 @@ void Image::FlipAroundH ()
 
 void Image::Scale ( int newwidth, int newheight )
 {
+	if ( pixels && IsHighRes () ) {
+		// Keep the extra detail: just change the size it's drawn at and let
+		// the GPU filter it.
+		drawwidth  = newwidth;
+		drawheight = newheight;
+		return;
+	}
+
 	if ( pixels ) {
 		unsigned char *newpixels = new unsigned char [newwidth * newheight * 4];
 
@@ -296,6 +478,8 @@ void Image::Scale ( int newwidth, int newheight )
 
 		width = newwidth;
 		height = newheight;
+		drawwidth = newwidth;
+		drawheight = newheight;
 	}
 }
 
@@ -307,24 +491,12 @@ void Image::ScaleToOpenGL ()
 
 void Image::Draw ( int x, int y )
 {
-	if ( pixels ) {
-		EnsureTexture ();
-		if ( !sdl_texture ) return;
-		SDL_Rect dst = { x, y, width, height };
-		SDL_SetTextureBlendMode ( (SDL_Texture *)sdl_texture, SDL_BLENDMODE_NONE );
-		SDL_RenderCopy ( g_sdlRenderer, (SDL_Texture *)sdl_texture, NULL, &dst );
-	}
+	DrawTexture ( x, y, drawwidth, drawheight, false );
 }
 
 void Image::Draw ( int x, int y, int destw, int desth )
 {
-	if ( pixels ) {
-		EnsureTexture ();
-		if ( !sdl_texture ) return;
-		SDL_Rect dst = { x, y, destw, desth };
-		SDL_SetTextureBlendMode ( (SDL_Texture *)sdl_texture, SDL_BLENDMODE_NONE );
-		SDL_RenderCopy ( g_sdlRenderer, (SDL_Texture *)sdl_texture, NULL, &dst );
-	}
+	DrawTexture ( x, y, destw, desth, false );
 }
 
 unsigned char *Image::GetRGBPixels()
@@ -345,19 +517,16 @@ unsigned char *Image::GetRGBPixels()
 
 void Image::DrawBlend ( int x, int y )
 {
-	if ( pixels ) {
-		EnsureTexture ();
-		if ( !sdl_texture ) return;
-		SDL_Rect dst = { x, y, width, height };
-		SDL_SetTextureBlendMode ( (SDL_Texture *)sdl_texture, SDL_BLENDMODE_BLEND );
-		SDL_RenderCopy ( g_sdlRenderer, (SDL_Texture *)sdl_texture, NULL, &dst );
-	}
+	DrawTexture ( x, y, drawwidth, drawheight, true );
 }
 
 void Image::CreateErrorBitmap ()
 {
 	width = 32;
 	height = 32;
+	drawwidth = 32;
+	drawheight = 32;
+	hastransparency = false;
 	uint32 *newimage = new uint32 [ width * height * sizeof(uint32) ];
 
 	uint32 WHITE = 0xFFFFFFFF;
@@ -389,6 +558,10 @@ void Image::CreateErrorBitmap ()
 char Image::GetPixelR ( int x, int y )
 {
 	if ( pixels ) {
+		if ( drawwidth > 0 && drawheight > 0 && IsHighRes () ) {
+			x = x * width  / drawwidth;
+			y = y * height / drawheight;
+		}
 		if ( x < 0 || x >= width ||
 	  		 y < 0 || y >= height )
 			 return -1;
@@ -401,6 +574,10 @@ char Image::GetPixelR ( int x, int y )
 char Image::GetPixelG ( int x, int y )
 {
 	if ( pixels ) {
+		if ( drawwidth > 0 && drawheight > 0 && IsHighRes () ) {
+			x = x * width  / drawwidth;
+			y = y * height / drawheight;
+		}
 		if ( x < 0 || x >= width ||
 	  		 y < 0 || y >= height )
 			 return -1;
@@ -413,6 +590,10 @@ char Image::GetPixelG ( int x, int y )
 char Image::GetPixelB ( int x, int y )
 {
 	if ( pixels ) {
+		if ( drawwidth > 0 && drawheight > 0 && IsHighRes () ) {
+			x = x * width  / drawwidth;
+			y = y * height / drawheight;
+		}
 		if ( x < 0 || x >= width ||
 	  		 y < 0 || y >= height )
 			return -1;

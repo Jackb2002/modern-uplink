@@ -80,6 +80,7 @@
     <ClInclude Include="gucci.h" />
     <ClInclude Include="gucci_internal.h" />
     <ClInclude Include="image.h" />
+    <ClInclude Include="stb_image.h" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
 </Project>
