@@ -191,6 +191,7 @@
     </ClCompile>
     <ClCompile Include="app\dos2unix.cpp" />
     <ClCompile Include="app\miscutils.cpp" />
+    <ClCompile Include="app\modloader.cpp" />
     <ClCompile Include="app\opengl.cpp" />
     <ClCompile Include="app\opengl_interface.cpp" />
     <ClCompile Include="app\probability.cpp" />
