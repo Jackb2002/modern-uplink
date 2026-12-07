@@ -96,6 +96,7 @@ app/probability.cpp \
 app/serialise.cpp \
 app/uplinkobject.cpp \
 game/data/data.cpp \
+game/data/softwareregistry.cpp \
 game/data/worldconfig.cpp \
 game/game.cpp \
 game/gameobituary.cpp \

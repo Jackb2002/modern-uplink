@@ -203,6 +203,7 @@
     <ClCompile Include="app\serialise.cpp" />
     <ClCompile Include="app\uplinkobject.cpp" />
     <ClCompile Include="game\data\data.cpp" />
+    <ClCompile Include="game\data\softwareregistry.cpp" />
     <ClCompile Include="game\data\worldconfig.cpp" />
     <ClCompile Include="game\game.cpp" />
     <ClCompile Include="game\gameobituary.cpp" />

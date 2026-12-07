@@ -11,6 +11,7 @@
 
 #include "game/game.h"
 #include "game/data/data.h"
+#include "game/data/softwareregistry.h"
 #include "game/data/worldconfig.h"
 
 #include "app/app.h"
@@ -548,46 +549,35 @@ void WorldGenerator::GenerateCompanyUplink ()
 	Person *pinternal = game->GetWorld ()->CreatePerson ( "internal@Uplink.net", IP_UPLINKINTERNALSERVICES );
 	pinternal->SetIsTargetable	( false );
 
-	// Generate the software items for sale
+	// Generate the software items for sale.
+	// Software for sale comes from the software registry (built-in entries
+	// plus anything mods added). See game/data/softwareregistry.h
 
-	Sale *previoussale = NULL;
+	for ( int is = 0; is < SoftwareRegistry::Count (); ++is ) {
 
-	for ( int is = 0; is < NUM_STARTINGSOFTWAREUPGRADES; ++is ) {
+		const SoftwareDef *def = SoftwareRegistry::Get ( is );
+		if ( !def || def->versions.empty () ) continue;
 
-		if ( previoussale && strcmp ( previoussale->title, SOFTWARE_UPGRADES [is].name ) == 0 ) {
+		Sale *sale = new Sale ();
+		sale->SetTitle			( (char *) def->name.c_str () );
+		sale->SetSaleTYPE		( SALETYPE_SOFTWARE );
+		sale->SetSwhwTYPE		( def->TYPE );
 
-			// New version of an existing item
+		sale->AddVersion		( " ", -1, -1, -1 );
 
-			previoussale->AddVersion ( SOFTWARE_UPGRADES [is].description,
-									   SOFTWARE_UPGRADES [is].cost,
-									   SOFTWARE_UPGRADES [is].size,
-									   SOFTWARE_UPGRADES [is].data );
+		for ( size_t iv = 0; iv < def->versions.size (); ++iv )
+			sale->AddVersion	( (char *) def->versions [iv].description.c_str (),
+								  def->versions [iv].cost,
+								  def->versions [iv].size,
+								  def->versions [iv].version );
 
-		}
-		else {
-
-			// New sale item
-
-			Sale *sale = new Sale ();
-			sale->SetTitle			( SOFTWARE_UPGRADES [is].name );
-			sale->SetSaleTYPE		( SALETYPE_SOFTWARE );
-			sale->SetSwhwTYPE		( SOFTWARE_UPGRADES [is].TYPE );
-
-			sale->AddVersion		( " ", -1, -1, -1 );
-			sale->AddVersion		( SOFTWARE_UPGRADES [is].description,
-									  SOFTWARE_UPGRADES [is].cost,
-									  SOFTWARE_UPGRADES [is].size,
-									  SOFTWARE_UPGRADES [is].data );
-
-			cu->CreateSWSale ( sale );
-
-			previoussale = sale;
-
-		}
+		cu->CreateSWSale ( sale );
 
 	}
 
 	// Generate the hardware items for sale
+
+	Sale *previoussale = NULL;
 
 	for ( int ih = 0; ih < NUM_STARTINGHARDWAREUPGRADES; ++ih ) {
 
@@ -3789,40 +3779,28 @@ void WorldGenerator::UpdateSoftwareUpgrades ( )
 	}
 	cu->sw_sales.Empty ();
 
-	Sale *previoussale = NULL;
+	// Software for sale comes from the software registry (built-in entries
+	// plus anything mods added). See game/data/softwareregistry.h
 
-	for ( int is = 0; is < NUM_STARTINGSOFTWAREUPGRADES; ++is ) {
+	for ( int is = 0; is < SoftwareRegistry::Count (); ++is ) {
 
-		if ( previoussale && strcmp ( previoussale->title, SOFTWARE_UPGRADES [is].name ) == 0 ) {
+		const SoftwareDef *def = SoftwareRegistry::Get ( is );
+		if ( !def || def->versions.empty () ) continue;
 
-			// New version of an existing item
+		Sale *sale = new Sale ();
+		sale->SetTitle			( (char *) def->name.c_str () );
+		sale->SetSaleTYPE		( SALETYPE_SOFTWARE );
+		sale->SetSwhwTYPE		( def->TYPE );
 
-			previoussale->AddVersion ( SOFTWARE_UPGRADES [is].description,
-			                           SOFTWARE_UPGRADES [is].cost,
-			                           SOFTWARE_UPGRADES [is].size,
-			                           SOFTWARE_UPGRADES [is].data );
+		sale->AddVersion		( " ", -1, -1, -1 );
 
-		}
-		else {
+		for ( size_t iv = 0; iv < def->versions.size (); ++iv )
+			sale->AddVersion	( (char *) def->versions [iv].description.c_str (),
+								  def->versions [iv].cost,
+								  def->versions [iv].size,
+								  def->versions [iv].version );
 
-			// New sale item
-
-			Sale *sale = new Sale ();
-			sale->SetTitle         ( SOFTWARE_UPGRADES [is].name );
-			sale->SetSaleTYPE      ( SALETYPE_SOFTWARE );
-			sale->SetSwhwTYPE      ( SOFTWARE_UPGRADES [is].TYPE );
-
-			sale->AddVersion      ( " ", -1, -1, -1 );
-			sale->AddVersion      ( SOFTWARE_UPGRADES [is].description,
-			                        SOFTWARE_UPGRADES [is].cost,
-			                        SOFTWARE_UPGRADES [is].size,
-			                        SOFTWARE_UPGRADES [is].data );
-
-			cu->CreateSWSale ( sale );
-
-			previoussale = sale;
-
-		}
+		cu->CreateSWSale ( sale );
 
 	}
 

@@ -94,3 +94,9 @@ it changes world generation.
 `uplink/src/app/modloader.h`: `InitialiseMods()` runs in `Init_App`.
 `GetNumMods()` / `GetMod(i)` give enabled mods in load order, and
 `GetModFilePath(i, "relative/path", buf, size)` finds a file inside one.
+
+`uplink/src/game/data/softwareregistry.h`: every program the game knows about
+(shop versions and the task that runs it). `SoftwareRegistry::Initialise()`
+registers the built-in software in `Init_Game`. The shop, `GiveAllSoftware`
+and `TaskManager::RunSoftware` all read from it, so new entries added with
+`Define` / `AddVersion` / `SetTaskFactory` show up everywhere.
