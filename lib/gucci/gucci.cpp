@@ -143,14 +143,29 @@ void GciDrawText ( int x, int y, char *text, int STYLE )
     // Baseline at screen (x, y); ascenders go upward (smaller y in top-down coords).
     // The font was loaded at pointSize*scale, so divide the texture dimensions back
     // to logical coords — SDL's upscale to the drawable cancels it out perfectly.
-    float scale  = GciGetRenderScale();
-    int ascent   = TTF_FontAscent ( font );
-    int ytop     = y - (int)( ascent / scale + 0.5f );
-    int dstW     = (int)( tw / scale + 0.5f );
-    int dstH     = (int)( th / scale + 0.5f );
+    //
+    // Map the glyph texture 1:1 onto physical pixels. With an integer logical
+    // rect SDL would stretch it by a fraction of a pixel and land it between
+    // pixels, which makes scaled text look fuzzy. Instead, size the rect in
+    // float logical units and snap its corner to a whole physical pixel.
+    float scaleX, scaleY;
+    SDL_RenderGetScale ( g_sdlRenderer, &scaleX, &scaleY );
+    if ( scaleX <= 0.0f ) scaleX = 1.0f;
+    if ( scaleY <= 0.0f ) scaleY = 1.0f;
+    SDL_Rect viewport;
+    SDL_RenderGetViewport ( g_sdlRenderer, &viewport );
 
-    SDL_Rect dst = { x, ytop, dstW, dstH };
-    SDL_RenderCopy ( g_sdlRenderer, tex, NULL, &dst );
+    int ascent  = TTF_FontAscent ( font );
+    float physX = floorf ( ( viewport.x + x ) * scaleX + 0.5f );
+    float physY = floorf ( ( viewport.y + y ) * scaleY + 0.5f ) - ascent;
+
+    SDL_FRect dst = {
+        physX / scaleX - viewport.x,
+        physY / scaleY - viewport.y,
+        tw / scaleX,
+        th / scaleY
+    };
+    SDL_RenderCopyF ( g_sdlRenderer, tex, NULL, &dst );
 
     SDL_DestroyTexture ( tex );
 
