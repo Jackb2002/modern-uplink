@@ -35,7 +35,11 @@
   <ImportGroup Label="PropertySheets" Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">
     <Import Project="$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props" Condition="exists('$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props')" Label="LocalAppDataPlatform" />
   </ImportGroup>
-  <PropertyGroup Label="UserMacros" />
+  <PropertyGroup Label="UserMacros">
+    <!-- Folder holding the game's .dat files, copied next to the exe after a Debug build.
+         Override with an UplinkDataDir environment variable or /p:UplinkDataDir=... -->
+    <UplinkDataDir Condition="'$(UplinkDataDir)'==''">C:\Program Files (x86)\Steam\steamapps\common\Uplink</UplinkDataDir>
+  </PropertyGroup>
   <PropertyGroup>
     <OutDir>$(SolutionDir)..\..\uplink\bin\$(Configuration)\</OutDir>
     <IntDir>$(SolutionDir)..\..\uplink\obj\$(Configuration)\</IntDir>
@@ -109,7 +113,7 @@
         xcopy /y /d "$(SolutionDir)..\..\contrib\SDL2_ttf\lib\x86\SDL2_ttf.dll" "$(OutDir)"
         xcopy /y /d "$(SolutionDir)..\..\contrib\tcp4u.331\tcp4w32\tcp4w32.dll" "$(OutDir)"
         xcopy /y /d "$(SolutionDir)..\data\worldconfig.txt" "$(OutDir)"
-        xcopy /y /d "C:\Program Files (x86)\Steam\steamapps\common\Uplink\*.dat" "$(OutDir)"
+        if exist "$(UplinkDataDir)\*.dat" (xcopy /y /d "$(UplinkDataDir)\*.dat" "$(OutDir)") else (echo warning UPLINK01: Uplink .dat files not found in "$(UplinkDataDir)", skipped copying them. Set UplinkDataDir to your Uplink install folder or copy the .dat files into "$(OutDir)" yourself.)
       </Command>
     </PostBuildEvent>
   </ItemDefinitionGroup>

@@ -55,6 +55,7 @@ The original renderer used OpenGL 1.x fixed-function. All rendering has been rew
 
 ### Windows build
 - Builds via Visual Studio (`uplink/src/Uplink_vs2026.sln`) from a fresh clone, using the SDL2, SDL2\_mixer and SDL2\_ttf VC dev packages committed under `contrib/`
+- The Debug post-build step copies the game's `*.dat` files from the Steam install (`C:\Program Files (x86)\Steam\steamapps\common\Uplink`). Set an `UplinkDataDir` environment variable (or `/p:UplinkDataDir=...`) to use another folder; if none are found it warns and the build still succeeds
 - Still links OpenGL and FTGL (see above)
 - TooManySecrets enabled on Windows via `IsDebuggerPresent()` and `CHEATMODES_ENABLED`
 
