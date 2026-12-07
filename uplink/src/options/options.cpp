@@ -693,7 +693,7 @@ int Option::GetOBJECTID ()
 // graphics_textscale option (percent, 0 = automatic) to a gucci text scale
 float TextScaleFromOption ( int percent )
 {
-	if ( percent <= 0 ) return 1.3f;
+	if ( percent <= 0 ) return 1.5f;
 	if ( percent < 50 ) percent = 50;
 	if ( percent > 300 ) percent = 300;
 	return percent / 100.0f;

@@ -1166,7 +1166,7 @@ void Init_Fonts	()
 	GciEnableTrueTypeSupport ();
 
 	// Text size on top of the UI scale. The original body font is tiny and thin,
-	// so automatic (0) makes text 130% of its designed size.
+	// so automatic (0) makes text 150% of its designed size.
 	GciSetTextScale ( TextScaleFromOption ( app->GetOptions ()->GetOptionValue ( "graphics_textscale" ) ) );
 
 	bool success = false;
