@@ -17,6 +17,13 @@
 #include <SDL2/SDL_mixer.h>
 #include <SDL2/SDL.h>
 
+#ifdef SG_MIKMOD
+// SDL2_mixer builds that only use libxmp for tracker music can't read
+// Uplink's MikMod .uni modules, so when SDL_mixer refuses a module we play
+// it with libmikmod directly and feed its output through Mix_HookMusic.
+#include <mikmod.h>
+#endif
+
 #include "tosser.h"
 #include "soundgarden.h"
 
@@ -38,6 +45,83 @@ static void SgSetProcessPriority();
 static int playerVolume = SDL_MIX_MAXVOLUME / 2;
 
 static bool SgInitialised = false;
+
+static int musicVol();
+
+#ifdef SG_MIKMOD
+
+static MODULE *mikmodModule = NULL;
+static bool mikmodInitialised = false;
+static bool mikmodUnavailable = false;
+
+static void SgMikModMix ( void *udata, Uint8 *stream, int len )
+{
+  if ( mikmodModule && Player_Active () )
+    VC_WriteBytes ( (SBYTE *) stream, (ULONG) len );
+}
+
+static bool SgMikModInit ()
+{
+  if ( mikmodInitialised ) return true;
+  if ( mikmodUnavailable ) return false;
+
+  int frequency = 0, channels = 0;
+  Uint16 format = 0;
+  if ( !Mix_QuerySpec ( &frequency, &format, &channels ) ||
+       format != AUDIO_S16SYS || channels < 1 || channels > 2 ) {
+    printf ( "SoundGarden: MikMod fallback disabled, unsupported audio format\n" );
+    mikmodUnavailable = true;
+    return false;
+  }
+
+  MikMod_RegisterDriver ( &drv_nos );
+  MikMod_RegisterAllLoaders ();
+
+  md_mixfreq = (UWORD) frequency;
+  md_mode = DMODE_16BITS | DMODE_SOFT_MUSIC | DMODE_SOFT_SNDFX | DMODE_INTERP;
+  if ( channels == 2 ) md_mode |= DMODE_STEREO;
+  md_device = 0;
+
+  if ( MikMod_Init ( (CHAR *) "" ) ) {
+    printf ( "SoundGarden: MikMod_Init failed: %s\n", MikMod_strerror ( MikMod_errno ) );
+    mikmodUnavailable = true;
+    return false;
+  }
+
+  printf ( "SoundGarden: using libmikmod %ld.%ld.%ld for tracker music\n",
+           ( MikMod_GetVersion () >> 16 ) & 255, ( MikMod_GetVersion () >> 8 ) & 255, MikMod_GetVersion () & 255 );
+  mikmodInitialised = true;
+  return true;
+}
+
+static bool SgMikModPlay ( char *fullfilename )
+{
+  if ( !SgMikModInit () ) return false;
+
+  mikmodModule = Player_Load ( (CHAR *) fullfilename, 64, 0 );
+  if ( !mikmodModule ) {
+    printf ( "SoundGarden WARNING : MikMod failed to load %s (%s)\n", fullfilename, MikMod_strerror ( MikMod_errno ) );
+    return false;
+  }
+
+  mikmodModule->wrap = 1;   // loop forever, like Mix_PlayMusic ( ..., -1 )
+  mikmodModule->loop = 1;
+  Player_Start ( mikmodModule );
+  Player_SetVolume ( (SWORD) musicVol () );
+  Mix_HookMusic ( SgMikModMix, NULL );
+  return true;
+}
+
+static void SgMikModStop ()
+{
+  if ( !mikmodModule ) return;
+  Mix_HookMusic ( NULL, NULL );   // takes the audio lock, so the callback is no longer running
+  Player_Stop ();
+  Player_Free ( mikmodModule );
+  mikmodModule = NULL;
+}
+
+#endif // SG_MIKMOD
 
 //#define _DEBUG
 
@@ -151,6 +235,13 @@ void SgShutdown()
 
   SgStopMod();
 
+#ifdef SG_MIKMOD
+  if ( mikmodInitialised ) {
+    MikMod_Exit ();
+    mikmodInitialised = false;
+  }
+#endif
+
   Mix_HaltChannel(-1); /* Stop playback on all channels */
   Mix_CloseAudio();
 }
@@ -218,6 +309,12 @@ void SgPlayMod ( char *fullfilename )
   /* didn't work -> exit with errormsg. */
 
   if(currentmod==NULL){
+#ifdef SG_MIKMOD
+    if ( SgMikModPlay ( fullfilename ) ) {
+      SgDebugPrintf ( "SoundGarden Playing Music with MikMod : %s\n", fullfilename );
+      return;
+    }
+#endif
     SgDebugPrintf("SoundGarden WARNING : Failed to load music file %s\n (%s)\n", 
       fullfilename, Mix_GetError());
     return;
@@ -247,6 +344,9 @@ void SgSetModVolume ( int newvolume )
     
   playerVolume = newvolume;
   Mix_VolumeMusic( musicVol() );
+#ifdef SG_MIKMOD
+  if ( mikmodModule ) Player_SetVolume ( (SWORD) musicVol () );
+#endif
 }
 
 void SgStopMod ()
@@ -259,12 +359,20 @@ void SgStopMod ()
     Mix_FreeMusic(currentmod);  /* and free the module */
     currentmod = NULL;
   }
+
+#ifdef SG_MIKMOD
+  SgMikModStop ();
+#endif
 }
 
 bool SgModFinished ()
 {
   if (!SgInitialised)
     return false;
+
+#ifdef SG_MIKMOD
+  if ( mikmodModule ) return !Player_Active ();
+#endif
 
   return !currentmod || !Mix_PlayingMusic ();
 }
