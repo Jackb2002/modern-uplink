@@ -1,0 +1,243 @@
+# Uplink world configuration
+#
+# Tunable gameplay constants, read at startup. One 'key = value' per line,
+# lists are comma-separated, and '#' starts a comment. Any key that is
+# missing or invalid keeps its built-in default, so you can delete
+# everything you don't want to change.
+#
+# The game reads this file from its own folder, then reads a copy in your
+# user folder (where saves and debug.log live) on top, if there is one.
+# Most values only affect newly generated worlds or newly created events.
+
+# World population counts (used in WorldGenerator)
+
+numCompanies = 30
+numBanks = 7
+numPeople = 50
+numAgents = 30
+numMissions = 20
+
+# Player starting conditions
+
+playerStartBalance = 3000
+playerStartUplinkRating = 0
+playerStartCreditRating = 10
+playerStartNeuromancer = 5
+playerStartModemSpeed = 1
+playerStartMemorySize = 24
+
+# Scheduler event frequencies (minutes)
+
+freqGenerateNewMission = 720
+freqExpireOldStuff = 10080
+freqCheckSecurityBreaches = 480
+freqCheckMissionDueDates = 1440
+freqGiveMissionToNpc = 480
+freqAddInterestOnLoans = 43200
+
+# Company generation
+
+companySizeAverage = 20
+companySizeRange = 20
+companyGrowthAverage = 10
+companyGrowthRange = 20
+companyAlignmentAverage = 0
+companyAlignmentRange = 50
+minCompanySizeMonitor = 1
+minCompanySizeProxy = 8
+minCompanySizeFirewall = 10
+maxCompanySizeWarningMail = 5
+maxCompanySizeFineable = 12
+
+# Timings (minutes)
+
+timeToPayLegalFine = 10080
+timeLegalAction = 180
+timeLegalActionWarning = 2
+timeTacticalAction = 5
+timeTacticalActionWarning = 1
+timeToInstallHardware = 840
+timeToInstallHardwareWarning = 30
+timeToChangeGateway = 1440
+timeToExpireLogs = 57600
+timeToExpireNews = 43200
+timeToExpireMissions = 43200
+timeToCoverBankRobbery = 2
+timeRevelationReproduce = 3
+timeArcBustedWithPlayer = 15
+timeArcBustedWithoutPlayer = 10
+timeRequiredDeleteOneLog = 300
+timeRequiredDeleteOneGigaquad = 150
+
+# Task timing (ticks / scale factors)
+
+ticksCopy = 45
+ticksDelete = 9
+ticksDecrypt = 90
+ticksDefrag = 3
+ticksDictionaryHacker = 0.2
+ticksLogDeleter = 60
+ticksLogUndeleter = 60
+ticksLogModifier = 50
+ticksAnalyseProxy = 50
+ticksDisableProxy = 100
+ticksAnalyseFirewall = 40
+ticksDisableFirewall = 80
+ticksBypassCypher = 0.1
+ticksScanLanSystem = 70
+ticksScanLanLinks = 100
+ticksSpoofLanSystem = 100
+ticksForceLanLock = 100
+ticksLanScan = 300
+
+# Trace speeds (seconds per link; -1 = no trace)
+
+traceVariance = 0.1
+tracePublicAccessServer = -1
+traceInternalServicesMachine = 15
+traceCentralMainframe = 5
+tracePublicBankServer = 5
+traceLan = 5
+traceUplinkInternalServices = 5
+traceUplinkTestMachine = 30
+traceUplinkPublicAccess = -1
+traceGlobalCriminalDatabase = 10
+traceSocialSecurityDatabase = 15
+traceCentralMedicalDatabase = 25
+traceGlobalIntelligenceAgency = 5
+traceAcademicDatabase = 35
+traceInterNIC = 15
+traceStockMarket = 20
+traceProtovision = 30
+traceModNoAccount = 0.1
+traceModHasAccount = 0.7
+traceModAdminAccess = 1
+traceModCentralMainframe = 1.3
+traceModBankAdmin = 1.6
+
+# Hack difficulties (ticks per letter; -1 = unhackable)
+
+hackVariance = 0.15
+hackPublicAccessServer = 6
+hackInternalServicesMachine = 45
+hackCentralMainframe = 80
+hackPublicBankServer = 100
+hackPublicBankServerAdmin = 300
+hackLocalMachine = 20
+hackLanTerminal = 75
+hackLanAuthServer = 150
+hackLanLogServer = 300
+hackLanModem = 200
+hackLanMainServer = 500
+hackUplinkInternalServices = 300
+hackUplinkTestMachine = 30
+hackUplinkPublicAccess = 30
+hackArcCentralMainframe = 600
+hackArunmorCentralMainframe = 600
+hackGlobalCriminalDatabase = 180
+hackSocialSecurityDatabase = 120
+hackCentralMedicalDatabase = 120
+hackGlobalIntelligenceAgency = 450
+hackAcademicDatabase = 90
+hackInterNIC = 70
+hackStockMarket = 120
+hackProtovision = -1
+hackSecurityModifier = 0, 2, 1.5, 1.2, 1, 1, 0.9, 0.7, 0.5, 0.5, 0.5
+
+# Mission payments (multiplied by difficulty)
+
+missionPaymentVariance = 0.3
+payStealFile = 900
+payStealAllFiles = 1500
+payDestroyFile = 800
+payDestroyAllFiles = 1400
+payFindData = 1000
+payFindDataFinancial = 1200
+payChangeData = 1000
+payChangeDataAcademic = 1000
+payChangeDataSocial = 1200
+payChangeDataCriminal = 1500
+payFrameUser = 2200
+payTraceUser = 1800
+payChangeAccount = 1700
+payRemoveComputer = 1600
+payRemoveCompany = 2000
+payRemoveUser = 1900
+paySpecialBackfire = 15000
+paySpecialTracer = 10000
+paySpecialTakeMeToYourLeader = 30000
+paySpecialArcInfiltration = 30000
+paySpecialCounterattack = 50000
+paySpecialMaidenFlight = 10000
+paySpecialDarwin = 15000
+paySpecialSaveItForTheJury = 20000
+paySpecialShinyHammer = 30000
+paySpecialGrandTour = 50000
+paySpecialMole = 50000
+
+# Mission difficulty
+
+missionDifficultyVariance = 2
+minDiffStealFile = 2
+minDiffStealAllFiles = 5
+minDiffDestroyFile = 2
+minDiffDestroyAllFiles = 5
+minDiffFindData = 2
+minDiffFindDataFinancial = 5
+minDiffChangeData = 3
+minDiffChangeDataAcademic = 3
+minDiffChangeDataSocial = 4
+minDiffChangeDataCriminal = 5
+minDiffFrameUser = 9
+minDiffTraceUser = 7
+minDiffTraceUserBankFraud = 8
+minDiffChangeAccount = 7
+minDiffRemoveComputer = 6
+minDiffRemoveCompany = 8
+minDiffRemoveUser = 8
+
+# Agent & rating thresholds
+
+agentRatingAverage = 7
+agentRatingVariance = 7
+minRatingDeleteLog1 = 2
+minRatingDeleteLog2 = 3
+minRatingDeleteLog3 = 4
+minRatingUndeleteLog1 = 7
+minRatingUndeleteLog2 = 7
+minRatingUndeleteLog3 = 9
+minRatingHackBankServer = 6
+minRatingHackGovernment = 8
+
+# Economy
+
+costUplinkPerMonth = 300
+costNewGateway = 1000
+gatewayPartExchangeValue = 0.75
+smallLoanMax = 3000
+smallLoanInterest = 0.2
+mediumLoanMax = 7000
+mediumLoanInterest = 0.4
+largeLoanMax = 10000
+largeLoanInterest = 0.7
+
+# Miscellaneous
+
+percentPeopleWithConvictions = 20
+percentAgentsWithConvictions = 40
+probGenerateTraceHackerMission = 30
+revelationReleaseUncontrolled = 20
+
+# Mission type chances per uplink rating 0-16 (each rating must sum to 100)
+
+probMissionStealFile = 30, 40, 30, 15, 5, 30, 15, 10, 0, 0, 0, 5, 5, 5, 5, 5, 5
+probMissionDestroyFile = 30, 40, 30, 15, 40, 10, 15, 5, 0, 0, 0, 5, 5, 5, 5, 5, 5
+probMissionChangeData = 25, 15, 25, 60, 40, 30, 20, 15, 15, 5, 0, 5, 5, 5, 5, 5, 5
+probMissionFindData = 15, 5, 15, 10, 15, 30, 15, 15, 5, 0, 0, 5, 5, 5, 5, 5, 5
+probMissionRemoveComputer = 0, 0, 0, 0, 0, 0, 35, 25, 20, 5, 10, 20, 20, 20, 20, 20, 20
+probMissionChangeAccount = 0, 0, 0, 0, 0, 0, 0, 30, 20, 25, 30, 20, 20, 20, 20, 20, 20
+probMissionRemoveUser = 0, 0, 0, 0, 0, 0, 0, 0, 40, 25, 30, 20, 20, 20, 20, 20, 20
+probMissionFrameUser = 0, 0, 0, 0, 0, 0, 0, 0, 0, 40, 30, 20, 20, 20, 20, 20, 20
+probMissionRemoveCompany = 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0
+probMissionSpecial = 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0
+probMissionTraceUser = 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0

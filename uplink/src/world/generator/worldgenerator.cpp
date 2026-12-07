@@ -13,8 +13,6 @@
 #include "game/data/data.h"
 #include "game/data/worldconfig.h"
 
-WorldConfig g_WorldConfig;
-
 #include "app/app.h"
 #include "app/globals.h"
 #include "app/miscutils.h"

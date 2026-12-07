@@ -32,7 +32,11 @@ The original renderer used OpenGL 1.x fixed-function. All rendering has been rew
 - Protected by `game->IsRunning()` guard to prevent menu opening on title screen
 
 ### WorldConfig — tunable gameplay constants
-`uplink/src/game/data/worldconfig.h` centralises ~110 gameplay constants (previously scattered `#define`s in `data.h`) into a single `WorldConfig` struct with a global `g_WorldConfig`. Values are still compiled in; loading them from a config or mod file is a planned next step.
+`uplink/src/game/data/worldconfig.h` centralises ~190 gameplay values (previously scattered `#define`s in `data.h`) into a single `WorldConfig` struct with a global `g_WorldConfig`. They are loaded at startup from `worldconfig.txt`, a plain `key = value` file covering world size, starting money and hardware, trace and hack speeds, mission pay and difficulty, loans and mission type chances.
+
+- The default file lives at `uplink/data/worldconfig.txt` and is copied next to the executable by the macOS Makefile and the Visual Studio post-build step
+- A `worldconfig.txt` in the user folder (next to `debug.log` and saves) is read on top of it, so a mod can change just a few values
+- Any missing or invalid key keeps its built-in default, and problems are logged with the line number
 
 ### Mission registry
 `missiongenerator.cpp` no longer uses switch statements for mission dispatch. Each mission type registers a `MissionTypeEntry` with generate/isComplete function pointers and a probability array. New mission types can be added without touching existing code.

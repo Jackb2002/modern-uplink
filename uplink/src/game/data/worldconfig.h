@@ -275,4 +275,21 @@ struct WorldConfig
 
 extern WorldConfig g_WorldConfig;
 
+// Loading and saving. The file is plain text, one "key = value" per line,
+// arrays as comma-separated values, '#' starts a comment. Keys are the
+// member names above. Missing keys keep their compiled-in defaults.
+
+#define WORLDCONFIG_FILENAME "worldconfig.txt"
+
+// Overlays values from the file onto config. Returns false if the file
+// could not be opened (config is left untouched).
+bool LoadWorldConfig ( WorldConfig &config, const char *filename );
+
+// Writes every value in config to filename. Returns false on failure.
+bool SaveWorldConfig ( const WorldConfig &config, const char *filename );
+
+// Loads WORLDCONFIG_FILENAME from the app directory, then from the user
+// directory, so a copy in the user directory overrides the shipped one.
+void LoadWorldConfigFiles ();
+
 #endif // _included_worldconfig_h

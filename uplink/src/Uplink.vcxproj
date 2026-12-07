@@ -108,6 +108,7 @@
         xcopy /y /d "$(SolutionDir)..\..\contrib\SDL2_mixer\lib\x86\SDL2_mixer.dll" "$(OutDir)"
         xcopy /y /d "$(SolutionDir)..\..\contrib\SDL2_ttf\lib\x86\SDL2_ttf.dll" "$(OutDir)"
         xcopy /y /d "$(SolutionDir)..\..\contrib\tcp4u.331\tcp4w32\tcp4w32.dll" "$(OutDir)"
+        xcopy /y /d "$(SolutionDir)..\data\worldconfig.txt" "$(OutDir)"
         xcopy /y /d "C:\Program Files (x86)\Steam\steamapps\common\Uplink\*.dat" "$(OutDir)"
       </Command>
     </PostBuildEvent>
@@ -192,6 +193,7 @@
     <ClCompile Include="app\serialise.cpp" />
     <ClCompile Include="app\uplinkobject.cpp" />
     <ClCompile Include="game\data\data.cpp" />
+    <ClCompile Include="game\data\worldconfig.cpp" />
     <ClCompile Include="game\game.cpp" />
     <ClCompile Include="game\gameobituary.cpp" />
     <ClCompile Include="game\scriptlibrary.cpp" />

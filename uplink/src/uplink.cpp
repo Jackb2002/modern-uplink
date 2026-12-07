@@ -66,6 +66,7 @@
 
 #include "game/scriptlibrary.h"
 #include "game/game.h"
+#include "game/data/worldconfig.h"
 
 #include "mmgr.h"
 
@@ -1061,6 +1062,9 @@ void Init_Game ()
 
 	// Initialise the random number generator
 	srand( (unsigned int) time( NULL ) );  		
+
+	// Load tunable gameplay constants (falls back to built-in defaults)
+	LoadWorldConfigFiles ();
 
 	// Set up Game object
 	game = new Game ();	

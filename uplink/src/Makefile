@@ -95,6 +95,7 @@ app/probability.cpp \
 app/serialise.cpp \
 app/uplinkobject.cpp \
 game/data/data.cpp \
+game/data/worldconfig.cpp \
 game/game.cpp \
 game/gameobituary.cpp \
 game/scriptlibrary.cpp \
@@ -314,6 +315,7 @@ uplink.full version.full: $(FULL_OBJECTS)
 	@$(CXX) $(FULL_CPPFLAGS) $(CPPFLAGS) $(CXXFLAGS) version.cpp -o version.full
 	@echo done.
 	@cp uplink.full lib/uplink.full
+	@cp ../data/worldconfig.txt lib/worldconfig.txt
 
 #uplink.complete version.complete: $(COMPLETE_OBJECTS)
 #	@echo -n "Linking... "
