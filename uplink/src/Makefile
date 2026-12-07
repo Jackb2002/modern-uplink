@@ -89,6 +89,7 @@ app/binreloc.cpp \
 app/app.cpp \
 app/dos2unix.cpp \
 app/miscutils.cpp \
+app/modloader.cpp \
 app/opengl.cpp \
 app/opengl_interface.cpp \
 app/probability.cpp \

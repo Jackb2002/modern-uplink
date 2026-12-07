@@ -288,8 +288,9 @@ bool LoadWorldConfig ( WorldConfig &config, const char *filename );
 // Writes every value in config to filename. Returns false on failure.
 bool SaveWorldConfig ( const WorldConfig &config, const char *filename );
 
-// Loads WORLDCONFIG_FILENAME from the app directory, then from the user
-// directory, so a copy in the user directory overrides the shipped one.
+// Loads WORLDCONFIG_FILENAME from the app directory, then from each enabled
+// mod in load order, then from the user directory, so a copy in the user
+// directory overrides everything else.
 void LoadWorldConfigFiles ();
 
 #endif // _included_worldconfig_h

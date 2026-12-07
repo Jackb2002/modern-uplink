@@ -5,8 +5,9 @@
 # missing or invalid keeps its built-in default, so you can delete
 # everything you don't want to change.
 #
-# The game reads this file from its own folder, then reads a copy in your
-# user folder (where saves and debug.log live) on top, if there is one.
+# The game reads this file from its own folder, then a worldconfig.txt in
+# each enabled mod (see MODDING.md), then a copy in your user folder (where
+# saves and debug.log live), each on top of the last.
 # Most values only affect newly generated worlds or newly created events.
 
 # World population counts (used in WorldGenerator)

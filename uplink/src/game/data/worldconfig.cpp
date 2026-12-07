@@ -12,6 +12,7 @@
 
 #include "app/app.h"
 #include "app/globals.h"
+#include "app/modloader.h"
 
 WorldConfig g_WorldConfig;
 
@@ -381,8 +382,9 @@ bool SaveWorldConfig ( const WorldConfig &config, const char *filename )
     fprintf ( file, "# missing or invalid keeps its built-in default, so you can delete\n" );
     fprintf ( file, "# everything you don't want to change.\n" );
     fprintf ( file, "#\n" );
-    fprintf ( file, "# The game reads this file from its own folder, then reads a copy in your\n" );
-    fprintf ( file, "# user folder (where saves and debug.log live) on top, if there is one.\n" );
+    fprintf ( file, "# The game reads this file from its own folder, then a worldconfig.txt in\n" );
+    fprintf ( file, "# each enabled mod (see MODDING.md), then a copy in your user folder (where\n" );
+    fprintf ( file, "# saves and debug.log live), each on top of the last.\n" );
     fprintf ( file, "# Most values only affect newly generated worlds or newly created events.\n" );
 
     const char *base = (const char *) &config;
@@ -413,6 +415,10 @@ void LoadWorldConfigFiles ()
     UplinkSnprintf ( filename, sizeof ( filename ), "%s%s", app->path, WORLDCONFIG_FILENAME );
     if ( !LoadWorldConfig ( g_WorldConfig, filename ) )
         printf ( "WorldConfig: %s not found, using built-in defaults\n", filename );
+
+    for ( int i = 0; i < GetNumMods (); ++i )
+        if ( GetModFilePath ( i, WORLDCONFIG_FILENAME, filename, sizeof ( filename ) ) )
+            LoadWorldConfig ( g_WorldConfig, filename );
 
     UplinkSnprintf ( filename, sizeof ( filename ), "%s%s", app->userpath, WORLDCONFIG_FILENAME );
     LoadWorldConfig ( g_WorldConfig, filename );

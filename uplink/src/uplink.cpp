@@ -67,6 +67,7 @@
 #include "game/scriptlibrary.h"
 #include "game/game.h"
 #include "game/data/worldconfig.h"
+#include "app/modloader.h"
 
 #include "mmgr.h"
 
@@ -553,6 +554,9 @@ void Init_App ( char *argv0 )
     RsInitialise ( app->path );
 
 	app->Initialise ();
+
+	// Find mods and work out their load order (see app/modloader.h)
+	InitialiseMods ();
 
 }
 
