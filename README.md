@@ -2,7 +2,7 @@
 
 <img src="docs/graphics/devcd.gif" alt="uplink" width="250" height="250" align="right">
 
-A modernisation of the **Uplink** source code (Introversion Software, 2001), targeting clean builds on modern macOS and Windows with quality-of-life improvements and re-enabled features.
+A modernisation of the **Uplink** source code (Introversion Software, 2001), targeting clean builds on modern macOS (and Windows, in progress) with quality-of-life improvements and re-enabled features.
 
 Based on the [Uplink Developer CD](http://www.uplink.co.uk/developer/developercd.html) source release.
 
@@ -14,16 +14,16 @@ Based on the [Uplink Developer CD](http://www.uplink.co.uk/developer/developercd
 - Builds and runs natively on Apple Silicon and Intel Macs
 - Uses Homebrew dependencies: SDL2, SDL2\_mixer, FreeType, libjpeg
 - `run.sh` at the repo root launches the game from the correct working directory
-- Compiler auto-detected (clang/gcc) in `standard.mk`
+- macOS settings (Homebrew paths, SDL2 libraries) live in the Darwin branch of `uplink/src/Makefile`
 
-### SDL\_Renderer migration (OpenGL removed)
-The original renderer used OpenGL 1.x fixed-function. All rendering has been rewritten to use SDL2's `SDL_Renderer` API, removing the OpenGL dependency entirely.
+### SDL\_Renderer migration (OpenGL removed on macOS)
+The original renderer used OpenGL 1.x fixed-function. All rendering has been rewritten to use SDL2's `SDL_Renderer` API, and the macOS build no longer links OpenGL. The Windows project files still link `opengl32`, `glu32` and FTGL and have not been cleaned up yet.
 
 - **Gfx2d abstraction layer** — thin wrapper over SDL\_Renderer for filled rects, gradient quads (`SDL_RenderGeometry`), lines, and clip rects
 - **Image caching** — `Image` objects now cache an `SDL_Texture`; texture is lazily created and invalidated on pixel mutation
-- **Text rendering** — FreeType/FTGL text rendered via `TTF_RenderUTF8_Blended` + `SDL_CreateTextureFromSurface`
+- **Text rendering** — text rendered with SDL2\_ttf via `TTF_RenderUTF8_Blended` + `SDL_CreateTextureFromSurface`
 - **World map** — rendered via SDL\_Texture with src rect for scroll/zoom
-- **No OpenGL framework** — `otool -L` shows no OpenGL dependency
+- **No OpenGL framework on macOS** — `otool -L` shows no OpenGL dependency
 
 ### TooManySecrets cheat menu re-enabled
 - Press **F1** while a debugger is attached to open the cheat/debug screen
@@ -32,7 +32,7 @@ The original renderer used OpenGL 1.x fixed-function. All rendering has been rew
 - Protected by `game->IsRunning()` guard to prevent menu opening on title screen
 
 ### WorldConfig — tunable gameplay constants
-`uplink/src/game/data/worldconfig.h` centralises ~110 gameplay constants (previously scattered `#define`s in `data.h`) into a single `WorldConfig` struct with a global `g_WorldConfig`. Ready for config file / mod loading.
+`uplink/src/game/data/worldconfig.h` centralises ~110 gameplay constants (previously scattered `#define`s in `data.h`) into a single `WorldConfig` struct with a global `g_WorldConfig`. Values are still compiled in; loading them from a config or mod file is a planned next step.
 
 ### Mission registry
 `missiongenerator.cpp` no longer uses switch statements for mission dispatch. Each mission type registers a `MissionTypeEntry` with generate/isComplete function pointers and a probability array. New mission types can be added without touching existing code.
@@ -50,7 +50,8 @@ The original renderer used OpenGL 1.x fixed-function. All rendering has been rew
 - SDL2 input: `SDL_KEYDOWN` handler routes control keys (backspace, delete, enter, escape, tab) that SDL2 does not fire `SDL_TEXTINPUT` for
 
 ### Windows build
-- Full Windows build working via Visual Studio
+- Builds via Visual Studio (`uplink/src/Uplink_vs2026.sln`), using SDL2, SDL2\_mixer and SDL2\_ttf dev packages extracted under `contrib/`
+- Still links OpenGL and FTGL (see above)
 - TooManySecrets enabled on Windows via `IsDebuggerPresent()` and `CHEATMODES_ENABLED`
 
 ---
@@ -58,15 +59,32 @@ The original renderer used OpenGL 1.x fixed-function. All rendering has been rew
 ## Building on macOS
 
 ```bash
-brew install sdl2 sdl2_mixer freetype jpeg
+brew install sdl2 sdl2_mixer sdl2_ttf freetype jpeg
+
+# 1. Build the Introversion libraries in lib/
+make -C lib
+
+# 2. Build the game
 cd uplink/src
 make -j$(sysctl -n hw.ncpu)
 ```
 
-Then run:
+The game also links `tcp4u`, `irclib` and `unrar` from `contrib/`, which need to be built first if they aren't already.
+
+The game data (`*.dat`) is not in this repo. Copy it from your own copy of Uplink into `uplink/src/lib/`. For the Steam version on macOS:
+
+```bash
+rsync -uv "$HOME/Library/Application Support/Steam/steamapps/common/Uplink/Uplink.app/Contents/Resources/"*.dat uplink/src/lib/
+```
+
+Then run from the repo root:
 ```bash
 bash run.sh
 ```
+
+## Linux
+
+Not working yet. The non-macOS branch of `uplink/src/Makefile` and `BUILDING.linux` still describe the original 2001 toolchain (autopackage, SDL 1.2, OpenGL).
 
 ---
 

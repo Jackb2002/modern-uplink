@@ -55,3 +55,6 @@ uplink/.DS_Store
 uplink/src/.DS_Store
 convert_gl.py
 convert_gl2.py
+
+# local AI notes
+CLAUDE.md
