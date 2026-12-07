@@ -35,10 +35,6 @@ uplink/obj/
 uplink/src/Backup/
 uplink/src/UpgradeLog.htm
 
-# SDL2 dev packages (download separately, see CLAUDE.md)
-contrib/SDL2/
-contrib/SDL2_mixer/
-
 # Runtime temp files
 uplink/src/lib/temp/
 

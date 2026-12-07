@@ -39,8 +39,8 @@
   <PropertyGroup>
     <OutDir>$(SolutionDir)..\..\lib\bin\$(Configuration)\</OutDir>
   </PropertyGroup>
-  <!-- SDL2 dev package: download SDL2-devel-*-VC.zip from libsdl.org, extract to contrib\SDL2\ -->
-  <!-- SDL2_ttf 2.22.0 dev package extracted to contrib\SDL2_ttf\ -->
+  <!-- SDL2 2.32.10 VC dev package committed under contrib\SDL2\ -->
+  <!-- SDL2_ttf 2.22.0 VC dev package committed under contrib\SDL2_ttf\ -->
   <!-- FTGL 2.1.2 headers from contrib\FTGL-2.1.2\include\ -->
   <!-- FreeType 2.2.1 headers from contrib\freetype-2.2.1\include\ -->
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">

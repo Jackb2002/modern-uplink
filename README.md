@@ -54,7 +54,7 @@ The original renderer used OpenGL 1.x fixed-function. All rendering has been rew
 - SDL2 input: `SDL_KEYDOWN` handler routes control keys (backspace, delete, enter, escape, tab) that SDL2 does not fire `SDL_TEXTINPUT` for
 
 ### Windows build
-- Builds via Visual Studio (`uplink/src/Uplink_vs2026.sln`), using SDL2, SDL2\_mixer and SDL2\_ttf dev packages extracted under `contrib/`
+- Builds via Visual Studio (`uplink/src/Uplink_vs2026.sln`) from a fresh clone, using the SDL2, SDL2\_mixer and SDL2\_ttf VC dev packages committed under `contrib/`
 - Still links OpenGL and FTGL (see above)
 - TooManySecrets enabled on Windows via `IsDebuggerPresent()` and `CHEATMODES_ENABLED`
 

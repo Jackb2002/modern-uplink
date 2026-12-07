@@ -39,7 +39,7 @@
   <PropertyGroup>
     <OutDir>$(SolutionDir)..\..\lib\bin\$(Configuration)\</OutDir>
   </PropertyGroup>
-  <!-- SDL2_mixer: download SDL2_mixer-devel-*-VC.zip from libsdl.org, extract to contrib\SDL2_mixer\ -->
+  <!-- SDL2_mixer 2.8.2 VC dev package committed under contrib\SDL2_mixer\ -->
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">
     <ClCompile>
       <WarningLevel>Level3</WarningLevel>
