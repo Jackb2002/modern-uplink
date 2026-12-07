@@ -180,13 +180,13 @@ void opengl_initialise (int argc, char **argv)
 
 			float uiScale = uiScalePercent / 100.0f;
 			if ( uiScalePercent == 0 ) {
-				// Automatic: aim for roughly 900 logical lines, in 25% steps,
-				// so 1080p stays at 100% and 1440p / 4K get 150% / 225%.
-				uiScale = (int) ( drawableH / 900.0f * 4.0f ) / 4.0f;
+				// Automatic: aim for roughly 768 logical lines, in 25% steps,
+				// so 1080p gets 125%, 1440p 175% and 4K 275%.
+				uiScale = (int) ( drawableH / 768.0f * 4.0f ) / 4.0f;
 			}
-			// Never squeeze the layout below 1024x768, the size the UI was built for
-			float maxScaleW = drawableW / 1024.0f;
-			float maxScaleH = drawableH / 768.0f;
+			// Never squeeze the layout below 800x600, the smallest size the UI lays out well at
+			float maxScaleW = drawableW / 800.0f;
+			float maxScaleH = drawableH / 600.0f;
 			if ( uiScale > maxScaleW ) uiScale = maxScaleW;
 			if ( uiScale > maxScaleH ) uiScale = maxScaleH;
 			if ( uiScale < 1.0f ) uiScale = 1.0f;
