@@ -142,16 +142,71 @@ void opengl_initialise (int argc, char **argv)
 #endif
 	}
 
+	// UI scale: graphics_uiscale is a percentage (100 = one game pixel per
+	// screen pixel). 0 means automatic, which only kicks in for fullscreen.
+	int uiScalePercent = app->GetOptions ()->GetOptionValue ( "graphics_uiscale" );
+	if ( uiScalePercent != 0 && ( uiScalePercent < 100 || uiScalePercent > 400 ) )
+		uiScalePercent = 0;
+
+	// Windowed: the option size is the layout size, the window is that times the scale
+	int windowWidth = screenWidth;
+	int windowHeight = screenHeight;
+	if ( !runFullScreen && uiScalePercent > 100 ) {
+		windowWidth  = screenWidth  * uiScalePercent / 100;
+		windowHeight = screenHeight * uiScalePercent / 100;
+		SDL_Rect usable;
+		if ( SDL_GetDisplayUsableBounds ( 0, &usable ) == 0 ) {
+			if ( windowWidth  > usable.w ) windowWidth  = usable.w;
+			if ( windowHeight > usable.h ) windowHeight = usable.h;
+		}
+	}
+
 	char *errorMessageInit = GciInitGraphics( "uplink",
 			 graphics_flags, 
-			 screenWidth, screenHeight,
+			 windowWidth, windowHeight,
 			 screenDepth, screenRefresh,
 			 argc, argv );
 	if ( errorMessageInit ) {
 		UplinkAbort ( errorMessageInit );
 	}
 
+	if ( runFullScreen ) {
+
+		// Size the layout from the real pixel count of the display, so that the
+		// game's own coordinates shrink and SDL scales them back up.
+		int drawableW, drawableH;
+		GciGetDrawableSize ( &drawableW, &drawableH );
+		if ( drawableW > 0 && drawableH > 0 ) {
+
+			float uiScale = uiScalePercent / 100.0f;
+			if ( uiScalePercent == 0 ) {
+				// Automatic: aim for roughly 768 logical lines, in 25% steps,
+				// so 1080p gets 125%, 1440p 175% and 4K 275%.
+				uiScale = (int) ( drawableH / 768.0f * 4.0f ) / 4.0f;
+			}
+			// Never squeeze the layout below 800x600, the smallest size the UI lays out well at
+			float maxScaleW = drawableW / 800.0f;
+			float maxScaleH = drawableH / 600.0f;
+			if ( uiScale > maxScaleW ) uiScale = maxScaleW;
+			if ( uiScale > maxScaleH ) uiScale = maxScaleH;
+			if ( uiScale < 1.0f ) uiScale = 1.0f;
+
+			screenWidth  = (int) ( drawableW / uiScale );
+			screenHeight = (int) ( drawableH / uiScale );
+			app->GetOptions ()->SetOptionValue ( "graphics_screenwidth", screenWidth );
+			app->GetOptions ()->SetOptionValue ( "graphics_screenheight", screenHeight );
+
+			if ( debugging ) printf ( "UI scale %.2f: drawable %dx%d, layout %dx%d\n",
+			                          uiScale, drawableW, drawableH, screenWidth, screenHeight );
+		}
+
+	}
+
+	GciSetLogicalScreenSize ( screenWidth, screenHeight );
 	Gfx2d_SetScreenSize ( screenWidth, screenHeight );
+
+	// The layout size may have changed since Init_Options set this
+	SetWindowScaleFactor ( screenWidth / 640.0f, screenHeight / 480.0f );
 
 	if ( debugging ) printf ( "Initialising OpenGL...\n" );
 	init();

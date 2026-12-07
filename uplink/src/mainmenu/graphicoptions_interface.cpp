@@ -189,6 +189,7 @@ bool GraphicOptionsInterface::ChangeOptionValue ( char *option, int newvalue )
          strcmp ( option, "graphics_screendepth" ) == 0 ||
          strcmp ( option, "graphics_screenrefresh" ) == 0 ||
          strcmp ( option, "graphics_safemode" ) == 0 || 
+         strcmp ( option, "graphics_uiscale" ) == 0 ||
          strcmp ( option, "graphics_screenwidth" ) == 0 ||
          strcmp ( option, "graphics_screenheight" ) == 0 ) {
 
