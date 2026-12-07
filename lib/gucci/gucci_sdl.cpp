@@ -32,6 +32,36 @@ static float s_renderScale = 1.0f;
 
 float GciGetRenderScale () { return s_renderScale; }
 
+// Physical pixels per logical pixel, using the same rule SDL applies when
+// letterboxing a logical size into the drawable (the smaller axis wins).
+static void _GciUpdateRenderScale ()
+{
+  if ( !g_sdlRenderer || screenW <= 0 || screenH <= 0 ) return;
+
+  int drawableW, drawableH;
+  SDL_GetRendererOutputSize(g_sdlRenderer, &drawableW, &drawableH);
+
+  float scaleX = (float)drawableW / screenW;
+  float scaleY = (float)drawableH / screenH;
+  s_renderScale = (scaleX < scaleY) ? scaleX : scaleY;
+  if ( s_renderScale < 1.0f ) s_renderScale = 1.0f;
+}
+
+void GciGetDrawableSize ( int *w, int *h )
+{
+  *w = 0; *h = 0;
+  if ( g_sdlRenderer ) SDL_GetRendererOutputSize(g_sdlRenderer, w, h);
+}
+
+void GciSetLogicalScreenSize ( int w, int h )
+{
+  if ( !g_sdlRenderer || w <= 0 || h <= 0 ) return;
+  SDL_RenderSetLogicalSize(g_sdlRenderer, w, h);
+  screenW = w;
+  screenH = h;
+  _GciUpdateRenderScale ();
+}
+
 static unsigned _GciGetAccurateTime ();
 
 static bool _GciIsInitGraphicsLibrary = false;
@@ -79,6 +109,11 @@ char *GciInitGraphicsLibrary ( int graphics_flags )
   bool debugging = (graphics_flags & GCI_DEBUGSTART) != 0;
 
   if ( debugging ) printf ( "Initialising SDL..." );
+
+  // Ask for real pixels on high-DPI Windows displays instead of letting Windows
+  // bitmap-stretch a blurry window. The game's UI scale option sizes the UI.
+  SDL_SetHint(SDL_HINT_WINDOWS_DPI_AWARENESS, "permonitorv2");
+
 #ifdef _DEBUG
   if ((SDL_Init(SDL_INIT_VIDEO|SDL_INIT_NOPARACHUTE)==-1)) {
 #else
@@ -157,19 +192,10 @@ char *GciInitGraphics( const char *caption, int graphics_flags, int screenWidth,
 
   // Use the logical resolution for all rendering; SDL scales to the actual
   // drawable size (handles window resize and HiDPI automatically).
-  SDL_RenderSetLogicalSize(g_sdlRenderer, screenWidth, screenHeight);
+  GciSetLogicalScreenSize(screenWidth, screenHeight);
 
   int drawableW, drawableH;
   SDL_GetRendererOutputSize(g_sdlRenderer, &drawableW, &drawableH);
-
-  // SDL picks the smaller axis scale to preserve aspect ratio
-  float scaleX = (float)drawableW / screenWidth;
-  float scaleY = (float)drawableH / screenHeight;
-  s_renderScale = (scaleX < scaleY) ? scaleX : scaleY;
-  if ( s_renderScale < 1.0f ) s_renderScale = 1.0f;
-
-  screenW = screenWidth;
-  screenH = screenHeight;
 
   if ( debugging ) printf ( "done\n ");
   if ( debugging ) printf ( "SDL set actual video mode with window size %dx%d and drawable size %dx%d.\n", screenWidth, screenHeight, drawableW, drawableH );
@@ -375,8 +401,13 @@ void GciMainLoop()
 	finished = true;
 	break;
       case SDL_WINDOWEVENT:
+	if (event.window.event == SDL_WINDOWEVENT_SIZE_CHANGED) {
+	  // Fonts check GciGetRenderScale() and re-rasterise when it changes
+	  _GciUpdateRenderScale ();
+	}
 	if (event.window.event == SDL_WINDOWEVENT_EXPOSED ||
-	    event.window.event == SDL_WINDOWEVENT_RESIZED) {
+	    event.window.event == SDL_WINDOWEVENT_RESIZED ||
+	    event.window.event == SDL_WINDOWEVENT_SIZE_CHANGED) {
 	  displayDamaged = true;
 	}
 	break;

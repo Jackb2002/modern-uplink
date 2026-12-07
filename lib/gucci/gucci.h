@@ -80,6 +80,11 @@ char *GciInitGraphics( const char *caption,
 		      int screenDepth, int screenRefreshRate,
 		      int argc, char *argv[] );
 
+// UI scaling: the game lays out in logical pixels; SDL stretches that to the
+// window's real (drawable) pixels and text is rasterised at the real density.
+void GciGetDrawableSize ( int *w, int *h );
+void GciSetLogicalScreenSize ( int w, int h );
+
 void GciMainLoop();
 
 typedef void GciDisplayFuncT(void);

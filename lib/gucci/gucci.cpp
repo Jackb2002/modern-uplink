@@ -5,6 +5,7 @@
 #include <stdio.h>
 #include <math.h>
 #include <map>
+#include <string>
 
 #include <SDL2/SDL.h>
 #include <SDL2/SDL_ttf.h>
@@ -23,6 +24,36 @@ using namespace std;
 
 static map<int, TTF_Font *> fonts;
 static bool s_ttfInited = false;
+
+// Remember how each font was requested so it can be re-rasterised when the
+// render scale changes (window resized, moved to another monitor, UI scale).
+struct GciFontSpec { string filename; int size; };
+static map<int, GciFontSpec> fontSpecs;
+static float s_fontScale = 0.0f;
+
+static TTF_Font *_GciOpenFont ( const char *filename, int size, float scale )
+{
+    int pointSize = int ( size * scale * 72.0 / 96.0 + 0.5 );
+    if ( pointSize < 1 ) pointSize = 1;
+    TTF_Font *font = TTF_OpenFont ( filename, pointSize );
+    if ( !font )
+        printf ( "TTF_OpenFont(%s, %d) failed: %s\n", filename, pointSize, TTF_GetError() );
+    return font;
+}
+
+static void _GciRefreshFontScale ()
+{
+    float scale = GciGetRenderScale();
+    if ( scale == s_fontScale ) return;
+    s_fontScale = scale;
+
+    for ( auto &kv : fontSpecs ) {
+        TTF_Font *font = _GciOpenFont ( kv.second.filename.c_str(), kv.second.size, scale );
+        if ( !font ) continue;                 // keep the old one rather than lose text
+        if ( fonts[kv.first] ) TTF_CloseFont ( fonts[kv.first] );
+        fonts[kv.first] = font;
+    }
+}
 
 int  gci_defaultfont = HELVETICA_12;
 bool gci_truetypeenabled = false;
@@ -73,6 +104,8 @@ bool GciUnregisterTrueTypeFont ( const char *filename )
 void GciDrawText ( int x, int y, char *text, int STYLE )
 {
     if ( !text || !text[0] ) return;
+
+    _GciRefreshFontScale ();
 
     if ( !gci_truetypeenabled || !fonts[STYLE] ) {
         GciFallbackDrawText ( x, y, text, STYLE );
@@ -130,6 +163,7 @@ void GciDrawText ( int x, int y, char *text, int STYLE )
 int GciTextWidth ( char *text, int STYLE )
 {
     if ( !text || !text[0] ) return 0;
+    _GciRefreshFontScale ();
     if ( fonts[STYLE] ) {
         int w = 0, h = 0;
         TTF_SizeUTF8 ( fonts[STYLE], text, &w, &h );
@@ -147,16 +181,15 @@ bool GciLoadTrueTypeFont ( int index, char *fontname, char *filename, int size )
     }
 
     // Render at physical pixel density so text is crisp after SDL's logical scaling.
-    float scale   = GciGetRenderScale();
-    int pointSize = int ( size * scale * 72.0 / 96.0 + 0.5 );
-    TTF_Font *font = TTF_OpenFont ( filename, pointSize );
-    if ( !font ) {
-        printf ( "TTF_OpenFont(%s, %d) failed: %s\n", filename, pointSize, TTF_GetError() );
-        return false;
-    }
+    float scale    = GciGetRenderScale();
+    TTF_Font *font = _GciOpenFont ( filename, size, scale );
+    if ( !font ) return false;
 
     GciDeleteTrueTypeFont ( index );
     fonts[index] = font;
+    GciFontSpec spec = { filename, size };
+    fontSpecs[index] = spec;
+    s_fontScale = scale;
     return true;
 }
 
@@ -166,6 +199,7 @@ void GciDeleteTrueTypeFont ( int index )
         TTF_CloseFont ( fonts[index] );
         fonts[index] = NULL;
     }
+    fontSpecs.erase ( index );
 }
 
 void GciDeleteAllTrueTypeFonts ()
@@ -177,6 +211,7 @@ void GciDeleteAllTrueTypeFonts ()
         }
     }
     fonts.clear();
+    fontSpecs.clear();
 
     if ( s_ttfInited ) {
         TTF_Quit();
