@@ -1,0 +1,6 @@
+# Example mod for modern-uplink. See MODDING.md.
+name        = Nightshell
+version     = 1.0
+author      = modern-uplink
+description = Dark terminal theme with a monospace font, sharp @2x HUD icons and a slightly easier start
+enabled     = 1
