@@ -144,4 +144,7 @@ public:
 
 };
 
+// graphics_textscale option value (percent, 0 = automatic) to a text scale factor
+float TextScaleFromOption ( int percent );
+
 #endif 

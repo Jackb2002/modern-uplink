@@ -1165,6 +1165,10 @@ void Init_Fonts	()
 
 	GciEnableTrueTypeSupport ();
 
+	// Text size on top of the UI scale. The original body font is tiny and thin,
+	// so automatic (0) makes text 130% of its designed size.
+	GciSetTextScale ( TextScaleFromOption ( app->GetOptions ()->GetOptionValue ( "graphics_textscale" ) ) );
+
 	bool success = false;
 	char *dungeonFontFilename = RsArchiveFileOpen ( "fonts/dungeon.ttf" );
 	if ( !dungeonFontFilename ) {
@@ -1178,9 +1182,19 @@ void Init_Fonts	()
 		if ( debugging ) printf ( "done\n ");
 		if ( debugging ) printf ( "Loading system fonts into memory...\n" );
 
+		// Optional readable font for body text and labels: a loose TTF at
+		// fonts/body.ttf next to the game. Headings keep the Dungeon font.
+		// (Not looked up in the .dat archives: RsArchiveFileOpen returns a
+		// shared static buffer and would extract to the same temp file.)
+		char bodyFontFilename [256];
+		UplinkSnprintf ( bodyFontFilename, sizeof ( bodyFontFilename ), "%sfonts/body.ttf", app->path );
+		bool hasBodyFont = DoesFileExist ( bodyFontFilename );
+		if ( hasBodyFont ) printf ( "Using body font %s\n", bodyFontFilename );
+		char *smallFontFilename = hasBodyFont ? bodyFontFilename : dungeonFontFilename;
+
 		success =
-		  (GciLoadTrueTypeFont ( HELVETICA_10, "Dungeon", dungeonFontFilename, 9  ) &&
-		   GciLoadTrueTypeFont ( HELVETICA_12, "Dungeon", dungeonFontFilename, 11 ) &&
+		  (GciLoadTrueTypeFont ( HELVETICA_10, "Dungeon", smallFontFilename,   9  ) &&
+		   GciLoadTrueTypeFont ( HELVETICA_12, "Dungeon", smallFontFilename,   11 ) &&
 		   GciLoadTrueTypeFont ( HELVETICA_18, "Dungeon", dungeonFontFilename, 16 ));
 
 		if ( debugging ) printf ( "done\n" );

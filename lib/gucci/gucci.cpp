@@ -31,6 +31,29 @@ struct GciFontSpec { string filename; int size; };
 static map<int, GciFontSpec> fontSpecs;
 static float s_fontScale = 0.0f;
 
+// Extra size multiplier for text only, on top of the UI scale (1.0 = as designed)
+static float s_textScale = 1.0f;
+
+void GciSetTextScale ( float scale )
+{
+    if ( scale < 0.5f ) scale = 0.5f;
+    if ( scale > 3.0f ) scale = 3.0f;
+    s_textScale = scale;               // fonts pick it up on their next use
+}
+
+float GciGetTextScale ()
+{
+    return s_textScale;
+}
+
+// Pixel density fonts are rasterised at: physical pixels per logical pixel
+// times the text scale. Glyph sizes are still divided by the render scale
+// alone, so the text scale makes text bigger in the layout.
+static float _GciFontRasterScale ()
+{
+    return GciGetRenderScale() * s_textScale;
+}
+
 static TTF_Font *_GciOpenFont ( const char *filename, int size, float scale )
 {
     int pointSize = int ( size * scale * 72.0 / 96.0 + 0.5 );
@@ -43,7 +66,7 @@ static TTF_Font *_GciOpenFont ( const char *filename, int size, float scale )
 
 static void _GciRefreshFontScale ()
 {
-    float scale = GciGetRenderScale();
+    float scale = _GciFontRasterScale();
     if ( scale == s_fontScale ) return;
     s_fontScale = scale;
 
@@ -196,7 +219,7 @@ bool GciLoadTrueTypeFont ( int index, char *fontname, char *filename, int size )
     }
 
     // Render at physical pixel density so text is crisp after SDL's logical scaling.
-    float scale    = GciGetRenderScale();
+    float scale    = _GciFontRasterScale();
     TTF_Font *font = _GciOpenFont ( filename, size, scale );
     if ( !font ) return false;
 

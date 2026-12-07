@@ -175,6 +175,14 @@ bool GraphicOptionsInterface::ChangeOptionValue ( char *option, int newvalue )
         return false;
 
 	}
+	else if ( strcmp ( option, "graphics_textscale" ) == 0 ) {
+
+    	app->GetOptions ()->SetOptionValue ( option, newvalue );
+		GciSetTextScale ( TextScaleFromOption ( newvalue ) );		// applies straight away
+
+        return false;
+
+	}
 	else if ( strcmp ( option, "graphics_fasterbuttonanimations" ) == 0 ) {
 
     	app->GetOptions ()->SetOptionValue ( option, newvalue );
