@@ -43,9 +43,9 @@
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">
     <ClCompile>
       <WarningLevel>Level3</WarningLevel>
-      <PreprocessorDefinitions>WIN32;_DEBUG;_LIB;USE_SDL;_CRT_SECURE_NO_WARNINGS;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <PreprocessorDefinitions>WIN32;_DEBUG;_LIB;USE_SDL;SG_MIKMOD;_CRT_SECURE_NO_WARNINGS;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <ConformanceMode>false</ConformanceMode>
-      <AdditionalIncludeDirectories>..\mmgr;..\tosser;..\redshirt;..\eclipse;..\gucci;..\common;$(SolutionDir)..\..\contrib\SDL2\include;$(SolutionDir)..\..\contrib\SDL2_mixer\include;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>..\mmgr;..\tosser;..\redshirt;..\eclipse;..\gucci;..\common;$(SolutionDir)..\..\contrib\SDL2\include;$(SolutionDir)..\..\contrib\SDL2_mixer\include;$(SolutionDir)..\..\contrib\libmikmod\include;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
       <DisableSpecificWarnings>4244;4996;4800;4805;4267;4018</DisableSpecificWarnings>
     </ClCompile>
     <Lib>
@@ -56,9 +56,9 @@
     <ClCompile>
       <WarningLevel>Level3</WarningLevel>
       <Optimization>MaxSpeed</Optimization>
-      <PreprocessorDefinitions>WIN32;NDEBUG;_LIB;USE_SDL;_CRT_SECURE_NO_WARNINGS;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <PreprocessorDefinitions>WIN32;NDEBUG;_LIB;USE_SDL;SG_MIKMOD;_CRT_SECURE_NO_WARNINGS;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <ConformanceMode>false</ConformanceMode>
-      <AdditionalIncludeDirectories>..\mmgr;..\tosser;..\redshirt;..\eclipse;..\gucci;..\common;$(SolutionDir)..\..\contrib\SDL2\include;$(SolutionDir)..\..\contrib\SDL2_mixer\include;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>..\mmgr;..\tosser;..\redshirt;..\eclipse;..\gucci;..\common;$(SolutionDir)..\..\contrib\SDL2\include;$(SolutionDir)..\..\contrib\SDL2_mixer\include;$(SolutionDir)..\..\contrib\libmikmod\include;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
       <DisableSpecificWarnings>4244;4996;4800;4805;4267;4018</DisableSpecificWarnings>
     </ClCompile>
     <Lib>

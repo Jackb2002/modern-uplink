@@ -49,6 +49,7 @@
       SDL2:       SDL2-devel-2.32.10-VC     -> contrib\SDL2\
       SDL2_mixer: SDL2_mixer-devel-2.8.2-VC -> contrib\SDL2_mixer\
       SDL2_ttf:   SDL2_ttf-devel-2.22.0-VC  -> contrib\SDL2_ttf\
+      libmikmod:  libmikmod 3.3.13 (built, see README.txt) -> contrib\libmikmod\
       FTGL built from contrib\FTGL-2.1.2\ (add to solution if needed)
       FreeType built from contrib\freetype-2.2.1\builds\win32\visualc\
       tcp4w32.lib: prebuilt at contrib\tcp4u.331\tcp4w32\tcp4w32.lib
@@ -84,7 +85,7 @@
       <SubSystem>Windows</SubSystem>
       <GenerateDebugInformation>true</GenerateDebugInformation>
       <AdditionalDependencies>
-        SDL2.lib;SDL2main.lib;SDL2_mixer.lib;SDL2_ttf.lib;
+        SDL2.lib;SDL2main.lib;SDL2_mixer.lib;SDL2_ttf.lib;mikmod.lib;
         opengl32.lib;glu32.lib;
         FTGL.lib;FreeType.lib;
         libtiff.lib;
@@ -98,6 +99,7 @@
         $(SolutionDir)..\..\contrib\SDL2\lib\x86;
         $(SolutionDir)..\..\contrib\SDL2_mixer\lib\x86;
         $(SolutionDir)..\..\contrib\SDL2_ttf\lib\x86;
+        $(SolutionDir)..\..\contrib\libmikmod\lib\x86;
         $(SolutionDir)..\..\contrib\tcp4u.331\tcp4w32;
         $(SolutionDir)..\..\contrib\tiff-3.7.2\libtiff;
         %(AdditionalLibraryDirectories)
@@ -111,6 +113,7 @@
         xcopy /y /d "$(SolutionDir)..\..\contrib\SDL2\lib\x86\SDL2.dll" "$(OutDir)"
         xcopy /y /d "$(SolutionDir)..\..\contrib\SDL2_mixer\lib\x86\SDL2_mixer.dll" "$(OutDir)"
         xcopy /y /d "$(SolutionDir)..\..\contrib\SDL2_ttf\lib\x86\SDL2_ttf.dll" "$(OutDir)"
+        xcopy /y /d "$(SolutionDir)..\..\contrib\libmikmod\lib\x86\libmikmod.dll" "$(OutDir)"
         xcopy /y /d "$(SolutionDir)..\..\contrib\tcp4u.331\tcp4w32\tcp4w32.dll" "$(OutDir)"
         xcopy /y /d "$(SolutionDir)..\data\worldconfig.txt" "$(OutDir)"
         if exist "$(UplinkDataDir)\*.dat" (xcopy /y /d "$(UplinkDataDir)\*.dat" "$(OutDir)") else (echo warning UPLINK01: Uplink .dat files not found in "$(UplinkDataDir)", skipped copying them. Set UplinkDataDir to your Uplink install folder or copy the .dat files into "$(OutDir)" yourself.)
@@ -153,7 +156,7 @@
       <OptimizeReferences>true</OptimizeReferences>
       <ImageHasSafeExceptionHandlers>false</ImageHasSafeExceptionHandlers>
       <AdditionalDependencies>
-        SDL2.lib;SDL2main.lib;SDL2_mixer.lib;SDL2_ttf.lib;
+        SDL2.lib;SDL2main.lib;SDL2_mixer.lib;SDL2_ttf.lib;mikmod.lib;
         opengl32.lib;glu32.lib;
         FTGL.lib;FreeType.lib;
         libtiff.lib;
@@ -167,6 +170,7 @@
         $(SolutionDir)..\..\contrib\SDL2\lib\x86;
         $(SolutionDir)..\..\contrib\SDL2_mixer\lib\x86;
         $(SolutionDir)..\..\contrib\SDL2_ttf\lib\x86;
+        $(SolutionDir)..\..\contrib\libmikmod\lib\x86;
         $(SolutionDir)..\..\contrib\tcp4u.331\tcp4w32;
         $(SolutionDir)..\..\contrib\tiff-3.7.2\libtiff;
         %(AdditionalLibraryDirectories)
