@@ -22,6 +22,11 @@
 // What a mod can supply so far:
 //     worldconfig.txt - overlaid on the shipped worldconfig.txt, before the
 //                       user folder's worldconfig.txt
+//     loose files     - any file at the same path as inside the .dat archives
+//                       (e.g. graphics/hud/email@2x.png) replaces it. Mod
+//                       folders are redshirt search paths, last mod first.
+//     theme folders   - a subfolder with a theme.txt is listed on the Themes
+//                       screen like a theme next to the game
 
 #include <stddef.h>
 

@@ -61,6 +61,15 @@ bool RsArchiveFileLoaded	( char *filename );
 
 void RsArchiveFileClose		( char *filename, FILE *file = NULL );
 
+// Extra folders searched for loose files before apppath and the archives
+// (used for mods). Each must end in '/'. The most recently added is searched
+// first, so add them in load order and the last one wins.
+void RsAddSearchPath		( const char *path );
+
+// Finds filename as a loose file (search paths, then apppath) without looking
+// in the archives. Writes the full path to result and returns true if found.
+bool RsFindLooseFile		( const char *filename, char *result, size_t resultsize );
+
 void RsCloseArchive			( char *filename );									// Frees all memory (how nice)
 
 DArray <char *> *RsListArchive ( char *path = NULL, char *filter = NULL );

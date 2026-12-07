@@ -1183,12 +1183,15 @@ void Init_Fonts	()
 		if ( debugging ) printf ( "Loading system fonts into memory...\n" );
 
 		// Optional readable font for body text and labels: a loose TTF at
-		// fonts/body.ttf next to the game. Headings keep the Dungeon font.
+		// <theme>/fonts/body.ttf, else fonts/body.ttf, next to the game or in
+		// a mod. Headings keep the Dungeon font.
 		// (Not looked up in the .dat archives: RsArchiveFileOpen returns a
 		// shared static buffer and would extract to the same temp file.)
 		char bodyFontFilename [256];
-		UplinkSnprintf ( bodyFontFilename, sizeof ( bodyFontFilename ), "%sfonts/body.ttf", app->path );
-		bool hasBodyFont = DoesFileExist ( bodyFontFilename );
+		char themeFontFilename [256];
+		UplinkSnprintf ( themeFontFilename, sizeof ( themeFontFilename ), "%s/fonts/body.ttf", app->GetOptions ()->GetThemeName () );
+		bool hasBodyFont = RsFindLooseFile ( themeFontFilename, bodyFontFilename, sizeof ( bodyFontFilename ) ) ||
+		                   RsFindLooseFile ( "fonts/body.ttf", bodyFontFilename, sizeof ( bodyFontFilename ) );
 		if ( hasBodyFont ) printf ( "Using body font %s\n", bodyFontFilename );
 		char *smallFontFilename = hasBodyFont ? bodyFontFilename : dungeonFontFilename;
 

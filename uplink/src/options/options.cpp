@@ -368,9 +368,11 @@ char *Options::ThemeFilename ( char *filename )
     }
     else {
 
-        char fullFilename[256];
-        UplinkSnprintf ( fullFilename, sizeof ( fullFilename ), "%s%s/%s", app->path, themeName, filename );
-		if ( DoesFileExist ( fullFilename ) ) {
+        // The theme folder may be next to the game or inside a mod
+        char themeFilename[256];
+        UplinkSnprintf ( themeFilename, sizeof ( themeFilename ), "%s/%s", themeName, filename );
+        char looseFilename[256];
+		if ( RsFindLooseFile ( themeFilename, looseFilename, sizeof ( looseFilename ) ) ) {
             UplinkSnprintf ( result, resultsize, "%s/%s", themeName, filename );
 
 		} else {
