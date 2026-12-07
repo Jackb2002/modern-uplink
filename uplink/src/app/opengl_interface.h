@@ -20,6 +20,10 @@ void button_highlight ( Button *button );
 void button_click     ( Button *button );
 
 void imagebutton_draw ( Button *button, bool highlighted, bool clicked );
+
+// Sets the draw colour from the theme's colourName, or r g b if the theme
+// doesn't set it. For colours added after the original theme.txt format.
+void SetThemeColour   ( char *colourName, float r, float g, float b, float a = 1.0f );
 void imagebutton_draw ( Button *button, bool highlighted, bool clicked, Image *standard_i_ref, Image *highlighted_i_ref, Image *clicked_i_ref );
 void imagebutton_drawtextured ( Button *button, bool highlighted, bool clicked );
 void imagebutton_draw_blend ( Button *button, bool highlighted, bool clicked );

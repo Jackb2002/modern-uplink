@@ -31,3 +31,18 @@ DarkPanelA                  0.03    0.04    0.05
 DarkPanelB                  0.05    0.07    0.08
 
 PasswordBoxBackground       0.98    0.75    0.14
+
+; World map (newer colours: the default theme leaves these out)
+
+WorldMapRoute               0.18    0.83    0.75
+WorldMapTrace               0.98    0.75    0.14
+WorldMapBorder              0.15    0.55    0.50
+WorldMapBorderHighlight     0.18    0.83    0.75
+WorldMapLocation            0.55    0.64    0.66
+WorldMapMission             0.95    0.97    0.97
+WorldMapColoured            0.66    0.56    0.98
+WorldMapAccount             0.18    0.83    0.75
+WorldMapText                0.88    0.92    0.93
+WorldMapInfoA               0.07    0.19    0.20
+WorldMapInfoB               0.04    0.10    0.11
+WorldMapZoomSlider          0.98    0.75    0.14

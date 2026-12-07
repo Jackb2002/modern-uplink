@@ -158,6 +158,15 @@ void button_draw ( Button *button, bool highlighted, bool clicked )
  	Gfx2d_ClearClipRect ();
 }
 
+void SetThemeColour ( char *colourName, float r, float g, float b, float a )
+{
+
+    ColourOption *col = app->GetOptions ()->FindColour ( colourName );
+    if ( col ) Gfx2d_SetColor ( col->r, col->g, col->b, a );
+    else       Gfx2d_SetColor ( r, g, b, a );
+
+}
+
 void imagebutton_draw ( Button *button, bool highlighted, bool clicked )
 {
 
