@@ -219,6 +219,7 @@ void Options::CreateDefaultOptions ()
 	if ( !GetOption ( "graphics_fullscreen" ) )			SetOptionValue ( "graphics_fullscreen", 1, "Sets the game to run fullscreen or in a window", true, true );
 #endif
 	if ( !GetOption ( "graphics_uiscale" ) )			SetOptionValue ( "graphics_uiscale", 0, "UI scale in percent (100-400) for large or high-DPI screens. 0 picks one automatically.", true, true );
+	if ( !GetOption ( "graphics_textscale" ) )			SetOptionValue ( "graphics_textscale", 0, "Text size in percent (50-300) on top of the UI scale. 0 picks one automatically.", true, true );
 	if ( !GetOption ( "graphics_buttonanimations" ) )	SetOptionValue ( "graphics_buttonanimations", 1, "Enables or disables button animations", true, true );
 	if ( !GetOption ( "graphics_safemode" ) )			SetOptionValue ( "graphics_safemode", 0, "Enables graphical safemode for troubleshooting", true, true );
 	if ( !GetOption ( "graphics_softwaremouse" ) )		SetOptionValue ( "graphics_softwaremouse", 0, "Render a software mouse.  Use to correct mouse problems.", true, true );
@@ -687,4 +688,13 @@ int Option::GetOBJECTID ()
 
 	return OID_OPTION;
 
+}
+
+// graphics_textscale option (percent, 0 = automatic) to a gucci text scale
+float TextScaleFromOption ( int percent )
+{
+	if ( percent <= 0 ) return 1.5f;
+	if ( percent < 50 ) percent = 50;
+	if ( percent > 300 ) percent = 300;
+	return percent / 100.0f;
 }

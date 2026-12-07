@@ -85,6 +85,11 @@ char *GciInitGraphics( const char *caption,
 void GciGetDrawableSize ( int *w, int *h );
 void GciSetLogicalScreenSize ( int w, int h );
 
+// Text-only size multiplier on top of the UI scale (1.0 = original size).
+// Takes effect the next time text is drawn; fonts are re-rasterised.
+void  GciSetTextScale ( float scale );
+float GciGetTextScale ();
+
 void GciMainLoop();
 
 typedef void GciDisplayFuncT(void);
