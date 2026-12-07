@@ -785,11 +785,9 @@ void button_assignbitmap ( char *name, char *standard_f )
 	Button *button = EclGetButton ( name );
 	UplinkAssert ( button );
 
-    char *fullfilename = app->GetOptions()->ThemeFilename( standard_f );
-	Image *image = new Image ();
-	image->LoadTIF ( RsArchiveFileOpen ( fullfilename ) );
+    Image *image = new Image ();
+	load_themed_image ( image, standard_f );
 	image->SetAlpha ( ALPHA );	
-    delete [] fullfilename;
     
 	button->SetStandardImage ( image );
 	button->RegisterDrawFunction ( imagebutton_draw );
@@ -821,23 +819,17 @@ void button_assignbitmaps ( char *name, char *standard_f, char *highlighted_f, c
 	Button *button = EclGetButton ( name );
 	UplinkAssert ( button );
 
-    char *fullfilename = app->GetOptions()->ThemeFilename( standard_f );
-	Image *standard_i = new Image ();
-	standard_i->LoadTIF ( RsArchiveFileOpen ( fullfilename ) );
+    Image *standard_i = new Image ();
+	load_themed_image ( standard_i, standard_f );
 	standard_i->SetAlpha ( ALPHA );	
-    delete [] fullfilename;
 
-    fullfilename = app->GetOptions()->ThemeFilename( highlighted_f );
-	Image *highlighted_i = new Image ();
-	highlighted_i->LoadTIF ( RsArchiveFileOpen ( fullfilename ) );
+    Image *highlighted_i = new Image ();
+	load_themed_image ( highlighted_i, highlighted_f );
 	highlighted_i->SetAlpha ( ALPHA );
-    delete [] fullfilename;
     
-    fullfilename = app->GetOptions()->ThemeFilename( clicked_f );
-	Image *clicked_i = new Image ();
-	clicked_i->LoadTIF ( RsArchiveFileOpen ( fullfilename ) );
+    Image *clicked_i = new Image ();
+	load_themed_image ( clicked_i, clicked_f );
 	clicked_i->SetAlpha ( ALPHA );
-    delete [] fullfilename;
 
 	button->SetImages ( standard_i, highlighted_i, clicked_i );
 	button->RegisterDrawFunction ( imagebutton_draw );
@@ -888,26 +880,20 @@ void button_assignbitmaps_blend ( char *name, char *standard_f, char *highlighte
 		bb = col->b;
 	}
 
-    char *fullfilename = app->GetOptions()->ThemeFilename( standard_f );
-	Image *standard_i = new Image ();
-	standard_i->LoadTIF ( RsArchiveFileOpen ( fullfilename ) );
+    Image *standard_i = new Image ();
+	load_themed_image ( standard_i, standard_f );
 	standard_i->SetAlpha ( 1.0f );
 	standard_i->SetAlphaBorder ( 0.0f, br, bg, bb );
-    delete [] fullfilename;
 
-    fullfilename = app->GetOptions()->ThemeFilename( highlighted_f );
-	Image *highlighted_i = new Image ();
-	highlighted_i->LoadTIF ( RsArchiveFileOpen ( fullfilename ) );
+    Image *highlighted_i = new Image ();
+	load_themed_image ( highlighted_i, highlighted_f );
 	highlighted_i->SetAlpha ( 1.0f );
 	highlighted_i->SetAlphaBorder ( 0.0f, br, bg, bb );
-    delete [] fullfilename;
     
-    fullfilename = app->GetOptions()->ThemeFilename( clicked_f );
-	Image *clicked_i = new Image ();
-	clicked_i->LoadTIF ( RsArchiveFileOpen ( fullfilename ) );
+    Image *clicked_i = new Image ();
+	load_themed_image ( clicked_i, clicked_f );
 	clicked_i->SetAlpha ( 1.0f );
 	clicked_i->SetAlphaBorder ( 0.0f, br, bg, bb );
-    delete [] fullfilename;
 
 	button->SetImages ( standard_i, highlighted_i, clicked_i );
 	button->RegisterDrawFunction ( imagebutton_draw_blend );
@@ -933,12 +919,10 @@ void button_assignbitmap_blend ( char *name, char *standard_f )
 		bb = col->b;
 	}
 
-    char *fullfilename = app->GetOptions()->ThemeFilename( standard_f );
-	Image *image = new Image ();
-	image->LoadTIF ( RsArchiveFileOpen ( fullfilename ) );
+    Image *image = new Image ();
+	load_themed_image ( image, standard_f );
 	image->SetAlpha ( 1.0f );
 	image->SetAlphaBorder ( 0.0f, br, bg, bb );
-    delete [] fullfilename;
     
 	button->SetStandardImage ( image );
 	button->RegisterDrawFunction ( imagebutton_draw_blend );
@@ -947,14 +931,60 @@ void button_assignbitmap_blend ( char *name, char *standard_f )
 
 }
 
+// Tries one candidate name in the theme (falling back to graphics/). Returns
+// true and loads it if found.
+local bool try_load_themed_image ( Image *image, const char *candidate, int pixelscale )
+{
+    char *fullfilename = app->GetOptions()->ThemeFilename( (char *) candidate );
+    bool found = RsArchiveFileLoaded ( fullfilename );
+    if ( found ) {
+        image->Load ( RsArchiveFileOpen ( fullfilename ) );
+        if ( pixelscale > 1 ) image->SetPixelScale ( pixelscale );
+    }
+    delete [] fullfilename;
+    return found;
+}
+
+void load_themed_image ( Image *image, const char *filename )
+{
+    UplinkAssert ( image );
+    UplinkAssert ( filename );
+
+    // Split "hud/email.tif" into "hud/email" and ".tif"
+    char base [256];
+    UplinkStrncpy ( base, filename, sizeof ( base ) );
+    char *dot = strrchr ( base, '.' );
+    char *slash = strrchr ( base, '/' );
+    if ( dot && ( !slash || dot > slash ) ) *dot = '\0';
+
+    char candidate [256];
+
+    // High-res variants first, biggest first
+    for ( int scale = 4; scale >= 2; --scale ) {
+        UplinkSnprintf ( candidate, sizeof ( candidate ), "%s@%dx.png", base, scale );
+        if ( try_load_themed_image ( image, candidate, scale ) ) return;
+        UplinkSnprintf ( candidate, sizeof ( candidate ), "%s@%dx.tif", base, scale );
+        if ( try_load_themed_image ( image, candidate, scale ) ) return;
+    }
+
+    // Same size, PNG then the original name
+    UplinkSnprintf ( candidate, sizeof ( candidate ), "%s.png", base );
+    if ( try_load_themed_image ( image, candidate, 1 ) ) return;
+
+    if ( try_load_themed_image ( image, filename, 1 ) ) return;
+
+    // Nothing found: let the loader log the failure and make the error image
+    char *fullfilename = app->GetOptions()->ThemeFilename( (char *) filename );
+    image->Load ( RsArchiveFileOpen ( fullfilename ) );
+    delete [] fullfilename;
+}
+
 Image *get_assignbitmap ( char *filename )
 {
 
-    char *fullfilename = app->GetOptions()->ThemeFilename( filename );
-	Image *standard_i = new Image ();
-	standard_i->LoadTIF ( RsArchiveFileOpen ( fullfilename ) );
+    Image *standard_i = new Image ();
+	load_themed_image ( standard_i, filename );
 	standard_i->SetAlpha ( ALPHA );	
-    delete [] fullfilename;
 
 	return standard_i;
 

@@ -48,6 +48,13 @@ void button_assignbitmaps_blend ( char *name, char *standard_f, char *highlighte
 
 Image *get_assignbitmap ( char *filename );
 
+// Loads a themed image by its usual name (e.g. "hud/email.tif"). Looks for, in order:
+//   hud/email@4x.png, @4x.tif, @3x.png, @3x.tif, @2x.png, @2x.tif, hud/email.png, hud/email.tif
+// in the current theme, falling back to graphics/ (and archives) for each name.
+// @Nx art is drawn at 1/N of its pixel size, so it fills the same space as the
+// original but stays sharp when the UI is scaled up.
+void load_themed_image ( Image *image, const char *filename );
+
 
 void tooltip_update ( char *newtooltip );
 

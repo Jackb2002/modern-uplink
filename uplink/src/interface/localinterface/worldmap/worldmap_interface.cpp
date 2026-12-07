@@ -517,7 +517,7 @@ void WorldMapInterface::DrawWorldMapLarge ( Button *button, bool highlighted, bo
 	static SDL_Texture *sdlTex = NULL;
 
 	if (!sdlTex) {
-		int tw = image->Width(), th = image->Height();
+		int tw = image->PixelWidth(), th = image->PixelHeight();
 		unsigned char *flipped = new unsigned char[tw * th * 4];
 		for (int fy = 0; fy < th; ++fy)
 			memcpy(flipped + fy * tw * 4,
@@ -537,7 +537,7 @@ void WorldMapInterface::DrawWorldMapLarge ( Button *button, bool highlighted, bo
     float windowH = 1.0f / zoom;
 
 	if (sdlTex) {
-		int tw = image->Width(), th = image->Height();
+		int tw = image->PixelWidth(), th = image->PixelHeight();
 		// scrollX/scrollY are in [0,1] texture-space with Y=0 at top (after flip)
 		SDL_Rect src = {
 			(int)(scrollX * tw),

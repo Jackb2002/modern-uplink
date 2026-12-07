@@ -756,23 +756,17 @@ void IRCInterface::Create ()
         // Smiley graphics
 
         if ( !imgSmileyHappy ) {   
-            imgSmileyHappy = new Image ();   
-            char *filename = app->GetOptions ()->ThemeFilename ("irc/smileyhappy.tif");
-            imgSmileyHappy->LoadTIF ( RsArchiveFileOpen ( filename ) );
-            delete [] filename;
+            imgSmileyHappy = new Image ();
+            load_themed_image ( imgSmileyHappy, "irc/smileyhappy.tif" );
         }
         if ( !imgSmileySad ) {
-            imgSmileySad = new Image ();   
-            char *filename = app->GetOptions ()->ThemeFilename ("irc/smileysad.tif");
-            imgSmileySad->LoadTIF ( RsArchiveFileOpen ( filename ) );      
-            delete [] filename;
+            imgSmileySad = new Image ();
+            load_themed_image ( imgSmileySad, "irc/smileysad.tif" );
         }
         if ( !imgSmileyWink )
         {   
-            char *filename = app->GetOptions ()->ThemeFilename ("irc/smileywink.tif");
-            imgSmileyWink = new Image ();   
-            imgSmileyWink->LoadTIF ( RsArchiveFileOpen ( filename ) );
-            delete [] filename;
+            imgSmileyWink = new Image ();
+            load_themed_image ( imgSmileyWink, "irc/smileywink.tif" );
         }
 
 	}
