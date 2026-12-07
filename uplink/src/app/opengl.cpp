@@ -39,6 +39,7 @@
 #include "interface/remoteinterface/remoteinterface.h"
 #include "interface/taskmanager/taskmanager.h"
 #include "interface/taskmanager/uplinktask.h"
+#include "interface/localinterface/cmdpalette.h"
 
 #include "world/world.h"
 #include "world/player.h"
@@ -399,6 +400,9 @@ void keyboard(unsigned char key, int x, int y)
 
     if ( app->Closed () ) return;
 
+    // The command palette takes all typing while it's open
+    if ( CommandPalette::KeyPressed ( key ) ) return;
+
 	if ( key == 13 ) {									// ======== Return key
 
       	bool returned = false;
@@ -471,6 +475,8 @@ void specialkeyboard (int key, int x, int y)
 
     if ( app->Closed () ) return;
 
+    if ( CommandPalette::SpecialKeyPressed ( key ) ) return;
+
 	switch ( key ) {
 
 		case GCI_KEY_F1:							// Cheat menu
@@ -486,6 +492,11 @@ void specialkeyboard (int key, int x, int y)
 		#endif
 	#endif
 #endif  
+			break;
+
+		case GCI_KEY_F2:							// Command palette
+            if ( game->IsRunning () )
+                CommandPalette::Toggle ();
 			break;
 
 		case GCI_KEY_F9:
