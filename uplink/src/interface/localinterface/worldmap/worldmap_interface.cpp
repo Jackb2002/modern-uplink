@@ -536,6 +536,10 @@ void WorldMapInterface::DrawWorldMapLarge ( Button *button, bool highlighted, bo
     float windowW = 1.0f / zoom;
     float windowH = 1.0f / zoom;
 
+	// Clear behind the map first: the image is drawn with the HUD's alpha, so
+	// a dark or sparse map would let the screen underneath show through
+	clear_draw ( button->x, button->y, button->width, button->height );
+
 	if (sdlTex) {
 		int tw = image->PixelWidth(), th = image->PixelHeight();
 		// scrollX/scrollY are in [0,1] texture-space with Y=0 at top (after flip)
