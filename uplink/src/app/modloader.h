@@ -13,6 +13,8 @@
 //     author      = Someone
 //     description = What it does
 //     enabled     = 1            (0 turns the mod off)
+//     api         = 1            (code mods only, see app/modhost.h)
+//     plugin      = name         (code mods only, see app/modhost.h)
 //
 // Load order comes from mods/modlist.txt (the user folder's copy, else the
 // app folder's): one mod folder name per line, loaded top to bottom, so later
