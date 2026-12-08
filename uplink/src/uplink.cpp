@@ -67,6 +67,7 @@
 #include "game/scriptlibrary.h"
 #include "game/game.h"
 #include "game/data/worldconfig.h"
+#include "game/data/softwareregistry.h"
 #include "app/modloader.h"
 
 #include "mmgr.h"
@@ -1069,6 +1070,10 @@ void Init_Game ()
 
 	// Load tunable gameplay constants (falls back to built-in defaults)
 	LoadWorldConfigFiles ();
+
+	// Built-in software (shop entries and the tasks that run them).
+	// Mods add to this afterwards. See game/data/softwareregistry.h
+	SoftwareRegistry::Initialise ();
 
 	// Set up Game object
 	game = new Game ();	

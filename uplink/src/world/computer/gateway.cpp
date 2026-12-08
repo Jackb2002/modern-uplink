@@ -10,6 +10,7 @@
 
 #include "game/game.h"
 #include "game/data/data.h"
+#include "game/data/softwareregistry.h"
 #include "game/data/worldconfig.h"
 
 #include "world/world.h"
@@ -612,16 +613,25 @@ void Gateway::GiveAllHardware ()
 void Gateway::GiveAllSoftware ()
 {
 
-	for ( int i = 0; i < NUM_STARTINGSOFTWAREUPGRADES; ++i ) {
+	// Every version of every program in the software registry
 
-		Data *prog = new Data ();
-		prog->SetTitle ( SOFTWARE_UPGRADES [i].name );
-		prog->SetDetails ( DATATYPE_PROGRAM,
-						   SOFTWARE_UPGRADES [i].size,
-						   0, 0,
-						   (float) SOFTWARE_UPGRADES [i].data,
-						   SOFTWARE_UPGRADES [i].TYPE );
-		databank.PutData ( prog );
+	for ( int i = 0; i < SoftwareRegistry::Count (); ++i ) {
+
+		const SoftwareDef *def = SoftwareRegistry::Get ( i );
+		if ( !def ) continue;
+
+		for ( size_t v = 0; v < def->versions.size (); ++v ) {
+
+			Data *prog = new Data ();
+			prog->SetTitle ( (char *) def->name.c_str () );
+			prog->SetDetails ( DATATYPE_PROGRAM,
+							   def->versions [v].size,
+							   0, 0,
+							   (float) def->versions [v].version,
+							   def->TYPE );
+			databank.PutData ( prog );
+
+		}
 
 	}
 

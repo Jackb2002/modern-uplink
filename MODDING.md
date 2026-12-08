@@ -186,3 +186,9 @@ it changes world generation.
 `InitialiseMods()` also adds each enabled mod folder as a redshirt search path
 (`RsAddSearchPath`), so `RsArchiveFileOpen` and `RsArchiveFileLoaded` see mod
 files first. `RsFindLooseFile` finds a loose file without touching the archives.
+
+`uplink/src/game/data/softwareregistry.h`: every program the game knows about
+(shop versions and the task that runs it). `SoftwareRegistry::Initialise()`
+registers the built-in software in `Init_Game`. The shop, `GiveAllSoftware`
+and `TaskManager::RunSoftware` all read from it, so new entries added with
+`Define` / `AddVersion` / `SetTaskFactory` show up everywhere.
