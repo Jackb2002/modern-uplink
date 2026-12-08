@@ -62,8 +62,15 @@ public:
     char *GetThemeDescription ();
     
     ColourOption *GetColour     ( char *colourName );                                   // Always safe - returns BLACK if not found
+    ColourOption *FindColour    ( char *colourName );                                   // NULL if the theme doesn't set it
 
     char *ThemeFilename ( char *filename );
+
+protected:
+
+    void ParseThemeFile ( char *themeTextFilename );
+
+public:
 
     void RequestShutdownChange ( char *optionName, int newValue );
     void ApplyShutdownChanges ();

@@ -133,12 +133,12 @@ void WorldMapInterfaceObject::Draw ( int xOffset, int yOffset, float zoom )
 
 			if ( isMission )
 				//Gfx2d_SetColor ( 119.0f / 255.0f, 210.0f / 255.0f, 221.0f / 255.0f, 1.0f );
-				Gfx2d_SetColor ( 0.0f, 1.0f, 0.0f, 1.0f );
+				SetThemeColour ( "WorldMapMission", 0.0f, 1.0f, 0.0f );
 			else if ( isColored )
 				//Gfx2d_SetColor ( 0.4f, 0.4f, 0.6f, 1.0f );
-				Gfx2d_SetColor ( 1.0f, 0.5f, 0.0f, 1.0f );
+				SetThemeColour ( "WorldMapColoured", 1.0f, 0.5f, 0.0f );
 			else
-				Gfx2d_SetColor ( 1.0f, 1.0f, 1.0f, 1.0f );
+				SetThemeColour ( "WorldMapLocation", 1.0f, 1.0f, 1.0f );
 
             int xPos = (int) ( 23 + ( (x - 23) - xOffset ) * zoom );
             int yPos = (int) ( 50 + ( (y - 50) - yOffset ) * zoom );
@@ -235,7 +235,7 @@ void WorldMapInterfaceLabel::Draw ( int xOffset, int yOffset, float zoom )
         yPos += dY;
 
         if ( xPos >= 0 && yPos >= 0 ) {
-            Gfx2d_SetColor ( 1.0f, 1.0f, 1.0f, 1.0f );        
+            SetThemeColour ( "WorldMapText", 1.0f, 1.0f, 1.0f );
             GciDrawText ( xPos, yPos + 7, caption );
         }
 

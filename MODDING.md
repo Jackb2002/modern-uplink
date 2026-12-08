@@ -85,8 +85,8 @@ next to the game:
 ### theme.txt
 
 Three header lines, then one colour per line as red, green and blue from 0 to
-1. Lines starting with `;` are comments. Colours you leave out keep their
-current value.
+1. Lines starting with `;` are comments. Colours you leave out use the default
+theme's value.
 
 ```
 NAME:       Nightshell
@@ -101,8 +101,32 @@ The colour names are `Background`, `DefaultText`, `DimmedText`, `MenuText`,
 `TitleText`, `TextBorder`, `ButtonNormalA/B`, `ButtonHighlightedA/B`,
 `ButtonClickedA/B`, `PanelBackgroundA/B`, `PanelBorder`, `PanelHighlightA/B`,
 `PanelHighlightBorder`, `DarkPanelA/B` and `PasswordBoxBackground`. The `A`
-and `B` pairs are the two ends of a gradient. Some screens still use colours
-that are fixed in the code and ignore the theme.
+and `B` pairs are the two ends of a gradient.
+
+The world map has its own colours, which the default theme leaves out (so it
+keeps the original look):
+
+| Name | What | Default |
+|---|---|---|
+| `WorldMapRoute` | Your connection's route line and dots | white |
+| `WorldMapTrace` | The part of the route already traced (needs the HUD upgrade) | red |
+| `WorldMapBorder` | Map borders, info box border, zoom bar | blue |
+| `WorldMapBorderHighlight` | Small map border when hovered | light blue |
+| `WorldMapLocation` | Location squares | white |
+| `WorldMapMission` | Locations for your current missions | green |
+| `WorldMapColoured` | Locations you've highlighted | orange |
+| `WorldMapAccount` | Box round locations you have an account on | white |
+| `WorldMapText` | Location names and the info box text | white |
+| `WorldMapInfoA/B` | Info box gradient | dark blue |
+| `WorldMapZoomSlider` | Zoom slider | dark blue |
+
+The map pictures are `worldmaplarge.tif` (stretched to the large map, about
+595x316 at 1x) and `worldmapsmall.tif` (188x100). Land in your picture should
+line up with the original, since the game places locations using its own mask.
+Nightshell ships `@4x` PNG dot-matrix versions drawn from the mask by
+`examples/tools/make_nightshell_map.py`.
+
+Some screens still use colours that are fixed in the code and ignore the theme.
 
 For each image the game asks for, for example `hud/email.tif`, it looks for
 these files in order and uses the first one it finds:
