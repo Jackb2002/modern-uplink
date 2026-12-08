@@ -21,6 +21,26 @@
 #include "mmgr.h"
 
 
+static SvbColourLookup svbColourLookup = NULL;
+
+void SvbSetColourLookup ( SvbColourLookup lookup )
+{
+	svbColourLookup = lookup;
+}
+
+static Gfx2dColor SvbColour ( const char *name, float r, float g, float b, float a )
+{
+	Gfx2dColor result = { r, g, b, a };
+	if ( svbColourLookup ) svbColourLookup ( name, &result.r, &result.g, &result.b );
+	return result;
+}
+
+static void SvbSetColour ( const char *name, float r, float g, float b, float a )
+{
+	Gfx2dColor c = SvbColour ( name, r, g, b, a );
+	Gfx2d_SetColor ( c.r, c.g, c.b, c.a );
+}
+
 void Svb_initialise_interface ()
 {
 
@@ -34,14 +54,14 @@ void Svb_button_draw ( Button *button, bool highlighted, bool clicked )
 	// Diagonal gradient: TL/BR = dark, TR/BL = light  (all alpha 0.6)
 	Gfx2dColor dark, light;
 	if ( clicked ) {
-		dark  = { 0.5f, 0.5f, 1.0f, 0.6f };
-		light = { 0.7f, 0.7f, 1.0f, 0.6f };
+		dark  = SvbColour ( "TaskButtonClickedA", 0.5f, 0.5f, 1.0f, 0.6f );
+		light = SvbColour ( "TaskButtonClickedB", 0.7f, 0.7f, 1.0f, 0.6f );
 	} else if ( highlighted ) {
-		dark  = { 0.2f, 0.2f, 0.9f, 0.6f };
-		light = { 0.5f, 0.5f, 1.0f, 0.6f };
+		dark  = SvbColour ( "TaskButtonHighlightedA", 0.2f, 0.2f, 0.9f, 0.6f );
+		light = SvbColour ( "TaskButtonHighlightedB", 0.5f, 0.5f, 1.0f, 0.6f );
 	} else {
-		dark  = { 0.0f, 0.0f, 0.4f, 0.6f };
-		light = { 0.0f, 0.0f, 0.7f, 0.6f };
+		dark  = SvbColour ( "TaskButtonA", 0.0f, 0.0f, 0.4f, 0.6f );
+		light = SvbColour ( "TaskButtonB", 0.0f, 0.0f, 0.7f, 0.6f );
 	}
 
 	Gfx2d_FillGradientRect ( button->x, button->y, button->width, button->height,
@@ -50,7 +70,7 @@ void Svb_button_draw ( Button *button, bool highlighted, bool clicked )
 	int xpos = button->x + 2;
 	int ypos = (button->y + button->height / 2) + 1;
 
-	Gfx2d_SetColor ( 1.0f, 1.0f, 1.0f, 0.8f );
+	SvbSetColour ( "TaskText", 1.0f, 1.0f, 1.0f, 0.8f );
     GciDrawText ( xpos, ypos, button->caption, HELVETICA_10 );
 
 }
@@ -61,13 +81,13 @@ void Svb_textbutton_draw ( Button *button, bool highlighted, bool clicked )
 	assert ( button );
 
 	// Draw black background
-	Gfx2d_SetColor ( 0.0f, 0.0f, 0.0f, 1.0f );
+	SvbSetColour ( "Background", 0.0f, 0.0f, 0.0f, 1.0f );
 	Gfx2d_FillRect ( button->x, button->y, button->width, button->height );
 
 	int xpos = button->x + 2;
 	int ypos = (button->y + button->height / 2) + 1;
 
-	Gfx2d_SetColor ( 1.0f, 1.0f, 1.0f, 0.8f );
+	SvbSetColour ( "TaskText", 1.0f, 1.0f, 1.0f, 0.8f );
     GciDrawText ( xpos, ypos, button->caption, HELVETICA_10 );
 
 }
@@ -83,12 +103,15 @@ void Svb_column_draw ( Button *button, bool highlighted, bool clicked )
 	float scale = button->width / 50.0f;
 	if ( highlighted ) scale *= 2;
 
+	// Short bars use TaskBarLow, long bars TaskBarHigh, mixed in between
 	float g = 2.0f - scale;  if ( g < 0 ) g = 0; if ( g > 1 ) g = 1;
 	float b = scale;          if ( b < 0 ) b = 0; if ( b > 1 ) b = 1;
-	Gfx2d_SetColor ( 0.0f, g, b, 0.6f );
+	Gfx2dColor low  = SvbColour ( "TaskBarLow",  0.0f, 1.0f, 0.0f, 0.6f );
+	Gfx2dColor high = SvbColour ( "TaskBarHigh", 0.0f, 0.0f, 1.0f, 0.6f );
+	Gfx2d_SetColor ( low.r * g + high.r * b, low.g * g + high.g * b, low.b * g + high.b * b, 0.6f );
 	Gfx2d_FillRect ( button->x, button->y, button->width, button->height );
 
-	Gfx2d_SetColor ( 1.0f, 1.0f, 1.0f, 1.0f );
+	SvbSetColour ( "TaskText", 1.0f, 1.0f, 1.0f, 1.0f );
     GciDrawText ( xpos, ypos, button->caption, HELVETICA_10 );
 
 }

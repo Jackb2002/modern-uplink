@@ -735,8 +735,8 @@ void WorldMapInterface::DrawLocation ( Button *button, bool highlighted, bool cl
 
 		ColourOption *infoA = app->GetOptions ()->FindColour ( "WorldMapInfoA" );
 		ColourOption *infoB = app->GetOptions ()->FindColour ( "WorldMapInfoB" );
-		Gfx2dColor ca = infoA ? Gfx2dColor{infoA->r, infoA->g, infoA->b, 1.0f} : Gfx2dColor{8/255.0f, 20/255.0f, 124/255.0f, 1.0f};
-		Gfx2dColor cb = infoB ? Gfx2dColor{infoB->r, infoB->g, infoB->b, 1.0f} : Gfx2dColor{8/255.0f, 20/255.0f, 0/255.0f, 1.0f};
+		Gfx2dColor ca = infoA ? Gfx2dColor{infoA->r, infoA->g, infoA->b, 1.0f} : ThemeColour ( "PanelBackgroundB", 8/255.0f, 20/255.0f, 124/255.0f );
+		Gfx2dColor cb = infoB ? Gfx2dColor{infoB->r, infoB->g, infoB->b, 1.0f} : ThemeColour ( "PanelBackgroundA", 8/255.0f, 20/255.0f, 0.0f );
 		Gfx2d_FillGradientRect ( x, y, w, h, /*tl=*/ca, /*tr=*/cb, /*br=*/ca, /*bl=*/cb );
 
 		SetThemeColour ( "WorldMapBorder", 81/255.0f, 138/255.0f, 215/255.0f );

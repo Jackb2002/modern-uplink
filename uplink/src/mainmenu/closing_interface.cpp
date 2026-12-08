@@ -44,7 +44,7 @@ void ClosingInterface::LargeTextDraw ( Button *button, bool highlighted, bool cl
 
     clear_draw ( button->x, button->y, button->width, button->height );
 
-	Gfx2d_SetColor ( 1.0f, 1.0f, 1.0f, 1.0f );
+	SetThemeColour ( "DefaultText", 1.0f, 1.0f, 1.0f );
 	int ypos = (button->y + button->height / 2) + 5;
 	GciDrawText ( button->x, ypos, button->caption, HELVETICA_18 );
 

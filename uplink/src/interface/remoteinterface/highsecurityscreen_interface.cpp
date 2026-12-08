@@ -52,8 +52,8 @@ void HighSecurityScreenInterface::SystemTitleDraw ( Button *button, bool highlig
 
 	// Draw 2 background lines
 
-	if ( mso->security == 10 )	Gfx2d_SetColor ( 0.2f, 0.2f, 0.7f );
-	else						Gfx2d_SetColor ( 0.0f, 0.0f, 0.3f );
+	if ( mso->security == 10 )	SetThemeColour ( "SecurityOn", 0.2f, 0.2f, 0.7f );
+	else						SetThemeColour ( "SecurityOff", 0.0f, 0.0f, 0.3f );
 
 	Gfx2d_SetLineWidth (2);
 
@@ -64,7 +64,7 @@ void HighSecurityScreenInterface::SystemTitleDraw ( Button *button, bool highlig
 
 	// Write the text
 
-	if ( mso->security == 10 )	Gfx2d_SetColor ( 1.0f, 1.0f, 1.0f );
+	if ( mso->security == 10 )	SetThemeColour ( "DefaultText", 1.0f, 1.0f, 1.0f );
 	else						Gfx2d_SetColor ( 0.5f, 0.5f, 0.5f );
 		
 	GciDrawText ( button->x + 10, button->y + 18, button->caption, HELVETICA_18 );

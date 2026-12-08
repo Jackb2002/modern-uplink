@@ -71,7 +71,7 @@ void MemoryInterface::MemoryBlockDraw ( Button *button, bool highlighted, bool c
 
 		char caption [64];
 		UplinkSnprintf ( caption, sizeof ( caption ), "%03d", index );
-		Gfx2d_SetColor ( 1.0f, 1.0f, 1.0f, 1.0f );
+		SetThemeColour ( "DefaultText", 1.0f, 1.0f, 1.0f );
 		GciDrawText ( button->x, button->y + button->height - 1, caption );	
 
 		// Draw a box, colour coded on the data type
@@ -150,7 +150,7 @@ void MemoryInterface::MemoryBlockDraw ( Button *button, bool highlighted, bool c
 		//clear_draw ( button->x, button->y, button->width, button->height );
 
 		if ( index == game->GetWorld ()->GetPlayer ()->gateway.databank.GetSize () * 5 ) {
-			Gfx2d_SetColor ( 1.0f, 1.0f, 1.0f, 1.0f );
+			SetThemeColour ( "DefaultText", 1.0f, 1.0f, 1.0f );
 			GciDrawText ( button->x, button->y + 8, "Mouse-Button now fucked" );
 		}
 

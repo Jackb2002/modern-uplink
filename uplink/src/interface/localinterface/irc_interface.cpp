@@ -207,7 +207,7 @@ void IRCInterface::UserListDraw ( Button *button, bool highlighted, bool clicked
                 int ypos = button->y + 20 + i * 17;
             
                 if ( users.GetData(i + baseOffset)->status == 0 ) 
-                    Gfx2d_SetColor ( 1.0f, 1.0f, 1.0f );
+                    SetThemeColour ( "DefaultText", 1.0f, 1.0f, 1.0f );
                 else
                     Gfx2d_SetColor ( 1.0f, 0.5f, 0.5f );
 

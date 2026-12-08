@@ -81,7 +81,7 @@ void ChangeGatewayScreenInterface::GatewayButtonDraw ( Button *button, bool high
 //			Gfx2d_SetColor ( 0.4f, 0.4f, 0.4f, ALPHA );		glVertex2i ( button->x, button->y + button->height );
 //		glEnd ();
 //
-//  	Gfx2d_SetColor ( 81/255.0f, 138/255.0f, 215/255.0f );
+//  	SetThemeColour ( "PanelBorder", 81/255.0f, 138/255.0f, 215/255.0f );
 //	    border_draw ( button );
 //
 //	}
@@ -286,7 +286,7 @@ void ChangeGatewayScreenInterface::GatewayPictureDraw ( Button *button, bool hig
 
 #ifdef DEMOGAME
     if ( thisint->currentselect > DEMO_MAXGATEWAY ) {
-        Gfx2d_SetColor ( 1.0f, 1.0f, 1.0f );
+        SetThemeColour ( "DefaultText", 1.0f, 1.0f, 1.0f );
         GciDrawText ( button->x + 50, button->y + button->height/2, "NOT AVAILABLE IN DEMO" );
     }
 #endif

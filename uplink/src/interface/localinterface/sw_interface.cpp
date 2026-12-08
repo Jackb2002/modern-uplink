@@ -112,7 +112,7 @@ void SWInterface::SoftwareDraw ( Button *button, bool highlighted, bool clicked 
 	float version;
 	sscanf ( button->caption, "%s v%f", softwarename, &version );
 
-	if ( nhighlighted || clicked )	Gfx2d_SetColor ( 1.0f, 1.0f, 1.0f, 1.0f );
+	if ( nhighlighted || clicked )	SetThemeColour ( "DefaultText", 1.0f, 1.0f, 1.0f );
 	else							Gfx2d_SetColor ( 1.0f, 1.0f, 1.0f, ALPHA );    
 
 	// Write the software name
