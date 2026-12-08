@@ -3,6 +3,7 @@
 //////////////////////////////////////////////////////////////////////
 
 #ifdef WIN32
+#include <string>
 #include <windows.h>
 //#include <vfw.h>
 #endif
@@ -43,6 +44,8 @@
 #include "world/generator/consequencegenerator.h"
 
 #include "world/scheduler/notificationevent.h"
+
+#include "app/modhost.h"
 
 #include "mmgr.h"
 
@@ -153,6 +156,13 @@ void MissionGenerator::Initialise()
         { "finedPersonName", "\"targetIP targetAccNo\"", "amount", nullptr, nullptr }
     });
 
+    // Missions added by code mods. Never picked by the probability tables
+    // below; see Generate_RandomScripted.
+    RegisterMissionType ( MISSION_SCRIPTED, {
+        nullptr, IsMissionComplete_Scripted, nullptr,
+        { "typeId (modfolder:name)", "mod data", "mod data", "mod data", "mod data" }
+    });
+
     // Build per-rating probability tables from registered types
 
     for ( int i = 0; i < NUM_UPLINKRATINGS; ++i ) {
@@ -190,7 +200,119 @@ Mission *MissionGenerator::GenerateMission ()
     UplinkAssert ( playerRating >= 0 );
     UplinkAssert ( playerRating < NUM_UPLINKRATINGS );
 
+	// Sometimes a mission type from a code mod instead
+	Mission *scripted = Generate_RandomScripted ( playerRating );
+	if ( scripted ) return scripted;
+
 	return GenerateMission ( prob_missiontype [playerRating]->GetValue () );
+
+}
+
+Mission *MissionGenerator::Generate_RandomScripted ( int uplinkrating )
+{
+
+	if ( uplinkrating < 0 || uplinkrating >= UPLINK_NUM_RATINGS ) return NULL;
+
+	// Each type's weight is roughly the percentage of new missions at this
+	// rating that should be that type. If they add up to more than 100 they
+	// share the whole lot.
+
+	int total = 0;
+	for ( int i = 0; i < ModMissionTypeCount (); ++i ) {
+		const ModMissionType *mt = GetModMissionType ( i );
+		if ( mt ) total += mt->weights [uplinkrating];
+	}
+	if ( total <= 0 ) return NULL;
+
+	int roll = NumberGenerator::RandomNumber ( total > 100 ? total : 100 );
+	if ( roll >= total ) return NULL;
+
+	for ( int i = 0; i < ModMissionTypeCount (); ++i ) {
+		const ModMissionType *mt = GetModMissionType ( i );
+		if ( !mt ) continue;
+		if ( roll < mt->weights [uplinkrating] )
+			return Generate_Scripted ( mt->id.c_str (), WorldGenerator::GetRandomCompany () );
+		roll -= mt->weights [uplinkrating];
+	}
+
+	return NULL;
+
+}
+
+Mission *MissionGenerator::Generate_Scripted ( const char *typeId, Company *employer )
+{
+
+	const ModMissionType *mt = FindModMissionType ( typeId );
+	if ( !mt || !employer ) return NULL;
+
+	UplinkMissionSpec spec;
+	memset ( &spec, 0, sizeof ( spec ) );
+
+	if ( !mt->generate ( mt->userdata, employer->name, &spec ) ) return NULL;
+	if ( !spec.description || !spec.fulldetails ) return NULL;
+
+	// Defaults for anything the mod left out
+
+	int difficulty   = spec.difficulty > 0 ? spec.difficulty : ( spec.min_rating > 0 ? spec.min_rating : 2 );
+	int minrating    = spec.min_rating > 0 ? spec.min_rating : difficulty;
+	int acceptrating = spec.accept_rating > 0 ? spec.accept_rating : minrating + 1;
+	int payment      = spec.payment > 0 ? spec.payment : difficulty * 1000;
+
+	if ( minrating > 10 )    minrating = 10;
+	if ( acceptrating > 10 ) acceptrating = 10;
+
+	char personname [SIZE_PERSON_NAME];
+	snprintf ( personname, sizeof ( personname ), "internal@%s.net", employer->name );
+
+	char description [SIZE_MISSION_DESCRIPTION];
+	snprintf ( description, sizeof ( description ), "%s", spec.description );
+
+	std::string details;
+	if ( spec.details ) {
+		details = spec.details;
+	}
+	else {
+		char buffer [512];
+		snprintf ( buffer, sizeof ( buffer ),
+		           "Payment for this job is %d credits.\n"
+		           "This job has been assigned an Uplink difficulty of %d.\n"
+		           "An UplinkRating of %s or above will be sufficient for automatic acceptance.\n\n",
+		           payment, difficulty, Rating::GetUplinkRatingString ( acceptrating ) );
+		details = buffer;
+	}
+
+	Date postdate;
+	postdate.SetDate ( &(game->GetWorld ()->date) );
+	postdate.AdvanceHour ( NumberGenerator::RandomNumber ( 96 ) * -1 );
+	postdate.AdvanceMinute ( NumberGenerator::RandomNumber ( 60 ) * -1 );
+
+	Mission *mission = new Mission ();
+	mission->SetTYPE		 ( MISSION_SCRIPTED );
+	mission->SetCompletion   ( (char *) mt->id.c_str (), NULL, NULL, NULL, NULL );
+	ModMissionSetData        ( mission, spec.data );
+	mission->SetEmployer     ( employer->name );
+	mission->SetContact      ( personname );
+	mission->SetPayment      ( payment, (int) ( payment * 1.1 ) );
+	mission->SetDifficulty   ( difficulty );
+	mission->SetMinRating    ( minrating );
+	mission->SetAcceptRating ( acceptrating );
+	mission->SetDescription  ( description );
+	mission->SetDetails		 ( (char *) details.c_str () );
+	mission->SetFullDetails  ( (char *) spec.fulldetails );
+	if ( spec.why_so_much_money ) mission->SetWhySoMuchMoney ( (char *) spec.why_so_much_money );
+	if ( spec.how_secure )        mission->SetHowSecure      ( (char *) spec.how_secure );
+	if ( spec.who_is_the_target ) mission->SetWhoIsTheTarget ( (char *) spec.who_is_the_target );
+	if ( !game->IsRunning () )	  mission->SetCreateDate     ( &postdate );
+
+	for ( int i = 0; i < spec.num_links && i < UPLINK_MAX_MISSION_LINKS; ++i )
+		if ( spec.links [i] && strlen ( spec.links [i] ) < SIZE_VLOCATION_IP )
+			mission->GiveLink ( (char *) spec.links [i] );
+
+	CompanyUplink *cu = (CompanyUplink *) game->GetWorld ()->GetCompany ( "Uplink" );
+	UplinkAssert ( cu );
+	cu->CreateMission ( mission );
+
+	return mission;
 
 }
 
@@ -4027,6 +4149,51 @@ void MissionGenerator::MissionCompleted ( Mission *mission, Person *person, Mess
     }
 
     SgPlaySound ( RsArchiveFileOpen ("sounds/success.wav"), "sounds/success.wav", false );
+
+}
+
+bool MissionGenerator::IsMissionComplete_Scripted ( Mission *mission, Person *person, Message *message )
+{
+
+	UplinkAssert ( mission );
+	UplinkAssert ( message );
+
+	const ModMissionType *mt = FindModMissionType ( mission->completionA );
+	if ( !mt ) {
+		MissionNotCompleted ( mission, person, message,
+		                      "We can't check this contract right now: the mod that added it isn't loaded." );
+		return false;
+	}
+
+	char data [UPLINK_MAX_MISSION_DATA + 8];
+	ModMissionGetData ( mission, data, sizeof ( data ) );
+
+	UplinkMissionInfo info;
+	info.type_id    = mission->completionA;
+	info.employer   = mission->employer;
+	info.contact    = mission->contact;
+	info.data       = data;
+	info.payment    = mission->payment;
+	info.difficulty = mission->difficulty;
+
+	Data *attached = message->GetData ();
+
+	UplinkReplyInfo reply;
+	reply.from                  = message->from;
+	reply.subject               = message->GetSubject () ? message->GetSubject () : "";
+	reply.body                  = message->GetBody () ? message->GetBody () : "";
+	reply.attachment_title      = attached ? attached->title : NULL;
+	reply.attachment_encrypted  = attached ? attached->encrypted : 0;
+	reply.attachment_compressed = attached ? attached->compressed : 0;
+
+	char reason [512] = "";
+	if ( mt->checkComplete ( mt->userdata, &info, &reply, reason, sizeof ( reason ) ) ) {
+		MissionCompleted ( mission, person, message );
+		return true;
+	}
+
+	MissionNotCompleted ( mission, person, message, reason [0] ? reason : (char *) "Your mission is not yet complete." );
+	return false;
 
 }
 

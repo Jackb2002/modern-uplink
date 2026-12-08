@@ -54,6 +54,10 @@ struct MissionTypeEntry {
 
 #define		MISSION_PAYFINE				20
 
+// A mission type added by a code mod (app/modhost.h). completionA holds the
+// type's id ("modfolder:name"), completionB to E hold the mod's data.
+#define		MISSION_SCRIPTED			30
+
 //=============================================================================
 
 
@@ -108,6 +112,15 @@ public:
 	static Mission *Generate_FindData_FinancialRecord  ( Company *employer, Computer *target );
 
 	/*
+		Missions added by code mods. Generate_RandomScripted rolls against the
+		mods' weights for this rating and returns NULL most of the time, in
+		which case a built-in mission is generated instead.
+	*/
+
+	static Mission *Generate_RandomScripted ( int uplinkrating );
+	static Mission *Generate_Scripted ( const char *typeId, Company *employer );
+
+	/*
 		Special case missions that can't be randomly generated - 
 		they must be specifically requested
 	*/
@@ -142,6 +155,7 @@ public:
 	static bool IsMissionComplete_RemoveUser	 ( Mission *mission, Person *person, Message *message );
 	static bool IsMissionComplete_PayFine		 ( Mission *mission, Person *person, Message *message );
     static bool IsMissionComplete_Special        ( Mission *mission, Person *person, Message *message );
+    static bool IsMissionComplete_Scripted       ( Mission *mission, Person *person, Message *message );
 
 	static void MissionCompleted ( Mission *mission, Person *person, Message *message );
 	static void MissionNotCompleted ( Mission *mission, Person *person, Message *message, char *reason );

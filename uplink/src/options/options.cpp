@@ -202,6 +202,9 @@ void Options::CreateDefaultOptions ()
 
     if ( !GetOption ( "game_version" ) )                SetOptionValue ( "game_version", (int) currentVersion, "z", false, false );
 
+	// Code mods: native plugins (.dll / .dylib) can do anything on your computer, so they are off by default
+	if ( !GetOption ( "game_nativemods" ) )				SetOptionValue ( "game_nativemods", 0, "Lets mods load native plugins. Only turn on for mods you trust.", true, true );
+
 	// Graphics
 
 #ifdef __APPLE__

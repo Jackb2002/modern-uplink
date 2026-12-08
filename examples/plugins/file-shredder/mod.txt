@@ -1,0 +1,9 @@
+# Example native plugin: a tool written in C.
+# Native plugins only load when game_nativemods is 1 (Game options).
+# See MODDING.md, "Native plugins".
+name        = File Shredder
+version     = 1.0
+author      = modern-uplink
+description = Adds the File Shredder tool (native plugin example)
+api         = 1
+plugin      = file_shredder

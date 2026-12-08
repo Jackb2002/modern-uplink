@@ -1,0 +1,7 @@
+# Example code mod: a new mission type and a new tool, written in Lua.
+# See MODDING.md, "Code mods".
+name        = Plant Evidence
+version     = 1.0
+author      = modern-uplink
+description = Adds "plant evidence" missions and the Log Scrubber tool
+api         = 1
