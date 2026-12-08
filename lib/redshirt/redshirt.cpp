@@ -33,6 +33,10 @@ static char rsapppath [SIZE_RSFILENAME] = "";
 static char tempdir[SIZE_RSFILENAME] = "";
 static bool rsInitialised = false;
 
+#define MAX_RSSEARCHPATHS 64
+static char rssearchpaths [MAX_RSSEARCHPATHS][SIZE_RSFILENAME];
+static int numrssearchpaths = 0;
+
 #define BUFFER_SIZE 16384
 
 typedef void filterFunc(unsigned char *, unsigned);
@@ -455,6 +459,36 @@ FILE *RsArchiveFileOpen	( char *filename, char *mode )
 
 }
 
+void RsAddSearchPath ( const char *path )
+{
+
+	if ( !path || numrssearchpaths >= MAX_RSSEARCHPATHS ) return;
+	if ( strlen ( path ) >= SIZE_RSFILENAME ) return;
+	strcpy ( rssearchpaths[numrssearchpaths], path );
+	++numrssearchpaths;
+
+}
+
+bool RsFindLooseFile ( const char *filename, char *result, size_t resultsize )
+{
+
+	char candidate [SIZE_RSFILENAME];
+
+	for ( int i = numrssearchpaths - 1; i >= -1; --i ) {
+		const char *base = ( i >= 0 ) ? rssearchpaths[i] : rsapppath;
+		if ( strlen ( base ) + strlen ( filename ) >= SIZE_RSFILENAME ) continue;
+		sprintf ( candidate, "%s%s", base, filename );
+		if ( RsFileExists ( candidate ) ) {
+			if ( strlen ( candidate ) >= resultsize ) return false;
+			strcpy ( result, candidate );
+			return true;
+		}
+	}
+
+	return false;
+
+}
+
 char *RsArchiveFileOpen ( char *filename )
 {
 
@@ -474,10 +508,9 @@ char *RsArchiveFileOpen ( char *filename )
 
 	//printf( "Trying file %s: ", fullfilename );
 
-	if ( RsFileExists ( fullfilename ) ) {
+	if ( RsFindLooseFile ( filename, tempfilename, SIZE_RSFILENAME ) ) {
 
 		//printf( "Found.\n" );
-        strcpy ( tempfilename, fullfilename );
         return tempfilename;
 
 	}
@@ -529,7 +562,8 @@ bool RsArchiveFileLoaded ( char *filename )
 	char fullfilename [SIZE_RSFILENAME];
 	sprintf ( fullfilename, "%s%s", rsapppath, filename );
 
-	if ( RsFileExists ( fullfilename ) ) return true;
+	char loosefilename [SIZE_RSFILENAME];
+	if ( RsFindLooseFile ( filename, loosefilename, sizeof ( loosefilename ) ) ) return true;
 	if ( BglFileLoaded ( fullfilename ) ) return true;
 
 	return false;
