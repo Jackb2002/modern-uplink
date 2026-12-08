@@ -301,23 +301,23 @@ void FileServerScreenInterface::FileDraw ( Button *button, bool highlighted, boo
 		if ( fileindex % 2 == 0 ) {
 
 			Gfx2d_FillGradientRect ( button->x, button->y, button->width, button->height,
-			    /*tl=*/Gfx2dColor{8/255.0f, 20/255.0f, 80/255.0f, 1.0f},
-			    /*tr=*/Gfx2dColor{8/255.0f, 20/255.0f, 0/255.0f, 1.0f},
-			    /*br=*/Gfx2dColor{8/255.0f, 20/255.0f, 80/255.0f, 1.0f},
-			    /*bl=*/Gfx2dColor{8/255.0f, 20/255.0f, 0/255.0f, 1.0f} );
+			    /*tl=*/ThemeColour ( "ListRowA", 8/255.0f, 20/255.0f, 80/255.0f ),
+			    /*tr=*/ThemeColour ( "ListRowB", 8/255.0f, 20/255.0f, 0.0f ),
+			    /*br=*/ThemeColour ( "ListRowA", 8/255.0f, 20/255.0f, 80/255.0f ),
+			    /*bl=*/ThemeColour ( "ListRowB", 8/255.0f, 20/255.0f, 0.0f ) );
 
 		}
 		else {
 
 			Gfx2d_FillGradientRect ( button->x, button->y, button->width, button->height,
-			    /*tl=*/Gfx2dColor{8/255.0f, 20/255.0f, 0/255.0f, 1.0f},
-			    /*tr=*/Gfx2dColor{8/255.0f, 20/255.0f, 80/255.0f, 1.0f},
-			    /*br=*/Gfx2dColor{8/255.0f, 20/255.0f, 0/255.0f, 1.0f},
-			    /*bl=*/Gfx2dColor{8/255.0f, 20/255.0f, 80/255.0f, 1.0f} );
+			    /*tl=*/ThemeColour ( "ListRowB", 8/255.0f, 20/255.0f, 0.0f ),
+			    /*tr=*/ThemeColour ( "ListRowA", 8/255.0f, 20/255.0f, 80/255.0f ),
+			    /*br=*/ThemeColour ( "ListRowB", 8/255.0f, 20/255.0f, 0.0f ),
+			    /*bl=*/ThemeColour ( "ListRowA", 8/255.0f, 20/255.0f, 80/255.0f ) );
 
 		}
 
-		Gfx2d_SetColor ( 1.0f, 1.0f, 1.0f, 1.0f );
+		SetThemeColour ( "DefaultText", 1.0f, 1.0f, 1.0f );
 
 		GciDrawText ( button->x, button->y + 10, data->title );
 
@@ -342,7 +342,7 @@ void FileServerScreenInterface::FileDraw ( Button *button, bool highlighted, boo
 
 		clear_draw ( button->x, button->y, button->width, button->height );
 
-		Gfx2d_SetColor ( 1.0f, 1.0f, 1.0f, 1.0f );
+		SetThemeColour ( "DefaultText", 1.0f, 1.0f, 1.0f );
 
 		GciDrawText ( button->x, button->y + 10, "Free space" );
 

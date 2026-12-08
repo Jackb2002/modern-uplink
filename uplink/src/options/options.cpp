@@ -271,9 +271,33 @@ void Options::SetThemeName ( char *newThemeName )
     UplinkStrncpy ( themeName, newThemeName, sizeof ( themeName ) );
 
     //
-    // Parse the theme.txt file
+    // Start from the default theme's colours, so a theme only needs the
+    // colours it changes and nothing leaks over from the last theme
 
-    char *themeTextFilename = ThemeFilename ( "theme.txt" );
+	DArray <ColourOption *> *cols = colours.ConvertToDArray ();
+	for ( int i = 0; i < cols->Size (); ++i )
+		if ( cols->ValidIndex (i) && cols->GetData (i) )
+			delete cols->GetData (i);
+	delete cols;
+    colours.Empty ();
+
+    ParseThemeFile ( "graphics/theme.txt" );
+
+    if ( strcmp ( themeName, "graphics" ) != 0 ) {
+        char *themeTextFilename = ThemeFilename ( "theme.txt" );
+        if ( strcmp ( themeTextFilename, "graphics/theme.txt" ) != 0 )
+            ParseThemeFile ( themeTextFilename );
+        delete [] themeTextFilename;
+    }
+
+}
+
+void Options::ParseThemeFile ( char *themeTextFilename )
+{
+
+    //
+    // Parse a theme.txt file
+
     char *rsFilename = RsArchiveFileOpen ( themeTextFilename );
 
     if ( rsFilename ) {
@@ -320,9 +344,7 @@ void Options::SetThemeName ( char *newThemeName )
         thefile.close();
     }
 
-
     RsArchiveFileClose ( themeTextFilename, NULL );
-    delete [] themeTextFilename;
 
 }
 
@@ -339,6 +361,11 @@ char *Options::GetThemeTitle ()
 char *Options::GetThemeDescription ()
 {
     return themeDescription;
+}
+
+ColourOption *Options::FindColour ( char *colourName )
+{
+    return colours.GetData ( colourName );
 }
 
 ColourOption *Options::GetColour ( char *colourName )
@@ -371,9 +398,11 @@ char *Options::ThemeFilename ( char *filename )
     }
     else {
 
-        char fullFilename[256];
-        UplinkSnprintf ( fullFilename, sizeof ( fullFilename ), "%s%s/%s", app->path, themeName, filename );
-		if ( DoesFileExist ( fullFilename ) ) {
+        // The theme folder may be next to the game or inside a mod
+        char themeFilename[256];
+        UplinkSnprintf ( themeFilename, sizeof ( themeFilename ), "%s/%s", themeName, filename );
+        char looseFilename[256];
+		if ( RsFindLooseFile ( themeFilename, looseFilename, sizeof ( looseFilename ) ) ) {
             UplinkSnprintf ( result, resultsize, "%s/%s", themeName, filename );
 
 		} else {

@@ -104,7 +104,7 @@ void TraceTracker::TraceDraw ( Button *button, bool highlighted, bool clicked )
 	int xpos = (button->x + button->width  / 2) - ( GciTextWidth ( button->caption ) / 2 );
 	int ypos = (button->y + button->height / 2) + 2;
 
-	if ( highlighted || clicked )	Gfx2d_SetColor ( 1.0f, 1.0f, 1.0f, 1.0f );
+	if ( highlighted || clicked )	SetThemeColour ( "DefaultText", 1.0f, 1.0f, 1.0f );
 	else							Gfx2d_SetColor ( 1.0f, 1.0f, 1.0f, ALPHA );    
     GciDrawText ( xpos, ypos, button->caption );
 

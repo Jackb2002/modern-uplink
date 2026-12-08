@@ -13,6 +13,8 @@
 #include "app/globals.h"
 #include "app/miscutils.h"
 
+#include "redshirt.h"
+
 #include "mmgr.h"
 
 namespace
@@ -278,6 +280,11 @@ void InitialiseMods ()
     for ( int i = 0; i < numAllMods; ++i )
         if ( !allMods[i].enabled )
             printf ( "ModLoader:   disabled: %s (%s)\n", allMods[i].name, allMods[i].path );
+
+    // Loose files in mods replace the game's own (last mod wins)
+
+    for ( int i = 0; i < numLoaded; ++i )
+        RsAddSearchPath ( allMods[loadOrder[i]].path );
 }
 
 int GetNumMods ()

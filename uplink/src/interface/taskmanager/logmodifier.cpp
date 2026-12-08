@@ -70,12 +70,12 @@ void LogModifier::BackgroundDraw ( Button *button, bool highlighted, bool clicke
 {
 
 	Gfx2d_FillGradientRect ( button->x - 1, button->y, button->width + 1, button->height,
-		/*tl=*/Gfx2dColor{ 8/255.0f, 20/255.0f, 124/255.0f, 1.0f },
+		/*tl=*/ThemeColour ( "PanelBackgroundB", 8/255.0f, 20/255.0f, 124/255.0f ),
 		/*tr=*/Gfx2dColor{ 8/255.0f, 20/255.0f,   0/255.0f, 1.0f },
-		/*br=*/Gfx2dColor{ 8/255.0f, 20/255.0f, 124/255.0f, 1.0f },
+		/*br=*/ThemeColour ( "PanelBackgroundB", 8/255.0f, 20/255.0f, 124/255.0f ),
 		/*bl=*/Gfx2dColor{ 8/255.0f, 20/255.0f,   0/255.0f, 1.0f } );
 
-	Gfx2d_SetColor ( 81/255.0f, 138/255.0f, 215/255.0f );
+	SetThemeColour ( "PanelBorder", 81/255.0f, 138/255.0f, 215/255.0f );
 	border_draw ( button );
 	
 }
@@ -173,14 +173,14 @@ void LogModifier::BorderDraw ( Button *button, bool highlighted, bool clicked )
 {
 
 	Gfx2d_FillGradientRect ( button->x, button->y, button->width, button->height,
-	    /*tl=*/clicked ? Gfx2dColor{0.5f, 0.5f, 0.6f, ALPHA} : highlighted ? Gfx2dColor{0.2f, 0.2f, 0.5f, ALPHA} : Gfx2dColor{0.2f, 0.2f, 0.4f, ALPHA},
-	    /*tr=*/clicked ? Gfx2dColor{0.7f, 0.7f, 0.6f, ALPHA} : highlighted ? Gfx2dColor{0.5f, 0.5f, 0.6f, ALPHA} : Gfx2dColor{0.3f, 0.3f, 0.5f, ALPHA},
-	    /*br=*/clicked ? Gfx2dColor{0.5f, 0.5f, 0.6f, ALPHA} : highlighted ? Gfx2dColor{0.2f, 0.2f, 0.5f, ALPHA} : Gfx2dColor{0.2f, 0.2f, 0.4f, ALPHA},
-	    /*bl=*/clicked ? Gfx2dColor{0.7f, 0.7f, 0.6f, ALPHA} : highlighted ? Gfx2dColor{0.5f, 0.5f, 0.6f, ALPHA} : Gfx2dColor{0.3f, 0.3f, 0.5f, ALPHA} );
+	    /*tl=*/clicked ? ThemeColour ( "ToolClickedA", 0.5f, 0.5f, 0.6f, ALPHA ) : highlighted ? ThemeColour ( "ToolHighlightedA", 0.2f, 0.2f, 0.5f, ALPHA ) : ThemeColour ( "ToolA", 0.2f, 0.2f, 0.4f, ALPHA ),
+	    /*tr=*/clicked ? ThemeColour ( "ToolClickedB", 0.7f, 0.7f, 0.6f, ALPHA ) : highlighted ? ThemeColour ( "ToolHighlightedB", 0.5f, 0.5f, 0.6f, ALPHA ) : ThemeColour ( "ToolB", 0.3f, 0.3f, 0.5f, ALPHA ),
+	    /*br=*/clicked ? ThemeColour ( "ToolClickedA", 0.5f, 0.5f, 0.6f, ALPHA ) : highlighted ? ThemeColour ( "ToolHighlightedA", 0.2f, 0.2f, 0.5f, ALPHA ) : ThemeColour ( "ToolA", 0.2f, 0.2f, 0.4f, ALPHA ),
+	    /*bl=*/clicked ? ThemeColour ( "ToolClickedB", 0.7f, 0.7f, 0.6f, ALPHA ) : highlighted ? ThemeColour ( "ToolHighlightedB", 0.5f, 0.5f, 0.6f, ALPHA ) : ThemeColour ( "ToolB", 0.3f, 0.3f, 0.5f, ALPHA ) );
 
 	if ( highlighted || clicked ) {
 
-		Gfx2d_SetColor ( 0.3f, 0.3f, 0.7f, 1.0f );
+		SetThemeColour ( "ToolHighlight", 0.3f, 0.3f, 0.7f );
 		border_draw ( button );	
 
 	}
@@ -200,7 +200,7 @@ void LogModifier::ProgressDraw ( Button *button, bool highlighted, bool clicked 
 	int xpos = button->x + 5;
 	int ypos = (button->y + button->height / 2) + 3;
 		
-	Gfx2d_SetColor ( 1.0f, 1.0f, 1.0f, 1.0f );    
+	SetThemeColour ( "DefaultText", 1.0f, 1.0f, 1.0f );    
     GciDrawText ( xpos, ypos, button->caption, HELVETICA_10 );
 
 }

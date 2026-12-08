@@ -45,8 +45,8 @@ void SecurityScreenInterface::SystemTitleDraw ( Button *button, bool highlighted
 
 	// Draw 2 background lines
 
-	if ( ss->enabled ) Gfx2d_SetColor ( 0.2f, 0.2f, 0.7f );
-	else			   Gfx2d_SetColor ( 0.0f, 0.0f, 0.3f );
+	if ( ss->enabled ) SetThemeColour ( "SecurityOn", 0.2f, 0.2f, 0.7f );
+	else			   SetThemeColour ( "SecurityOff", 0.0f, 0.0f, 0.3f );
 
 	Gfx2d_SetLineWidth (2);
 
@@ -57,7 +57,7 @@ void SecurityScreenInterface::SystemTitleDraw ( Button *button, bool highlighted
 
 	// Write the text
 
-	if ( ss->enabled )	Gfx2d_SetColor ( 1.0f, 1.0f, 1.0f );
+	if ( ss->enabled )	SetThemeColour ( "DefaultText", 1.0f, 1.0f, 1.0f );
 	else				Gfx2d_SetColor ( 0.5f, 0.5f, 0.5f );
 	
 	GciDrawText ( button->x + 10, button->y + 18, button->caption, HELVETICA_18 );

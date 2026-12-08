@@ -14,6 +14,7 @@
 #include "app/opengl.h"
 #include "app/opengl_interface.h"
 #include "app/serialise.h"
+#include "app/modloader.h"
 
 #include "options/options.h"
 
@@ -70,42 +71,60 @@ ThemeInterface::~ThemeInterface ()
 {
 }
 
+// Adds the theme folders found directly inside basepath (which ends in '/')
+static void AddThemesIn ( DArray <char *> *themes, char *basepath )
+{
+
+    DArray <char *> *subdirs = ListSubdirs ( basepath );
+
+    for ( int i = 0; i < subdirs->Size(); ++i ) {
+        if ( !subdirs->ValidIndex (i) ) continue;
+        char *name = subdirs->GetData (i);
+
+        // Is there a theme in here? Not the built in one, and not one we
+        // already have (a mod theme with the same name replaces it anyway)
+
+        char themeFilename[512];
+        UplinkSnprintf ( themeFilename, sizeof ( themeFilename ), "%s%s/theme.txt", basepath, name );
+
+        bool keep = DoesFileExist ( themeFilename );
+
+        char *lowercaseThemename = LowerCaseString( name );
+        if ( strcmp ( lowercaseThemename, "graphics" ) == 0 ) keep = false;
+
+        for ( int j = 0; keep && j < themes->Size(); ++j ) {
+            if ( !themes->ValidIndex (j) ) continue;
+            char *lowercaseOther = LowerCaseString( themes->GetData (j) );
+            if ( strcmp ( lowercaseOther, lowercaseThemename ) == 0 ) keep = false;
+            delete [] lowercaseOther;
+        }
+
+        delete [] lowercaseThemename;
+
+        if ( keep ) themes->PutData ( name );
+        else        delete [] name;
+    }
+
+    delete subdirs;
+
+}
+
 DArray <char *> *ThemeInterface::ListAvailableThemes ()
 {
 
     if ( !themes ) {
 
-        themes = ListSubdirs ( app->path );
+        // Themes next to the game, then themes inside enabled mods
 
-		for ( int i = themes->Size() - 1; i >= 0; --i ) {
-			if ( themes->ValidIndex (i) ) {
+        themes = new DArray <char *> ();
+        AddThemesIn ( themes, app->path );
 
-				// Is there a theme in here?
-
-				char themeFilename[256];
-				UplinkSnprintf ( themeFilename, sizeof ( themeFilename ), "%s/theme.txt", themes->GetData(i) );
-				
-                if ( !RsArchiveFileLoaded (themeFilename) ) {
-					delete [] themes->GetData (i);
-					themes->RemoveData (i);
-					continue;
-				}
-
-                char *lowercaseThemename = LowerCaseString( themes->GetData(i) );
-				if ( strcmp ( lowercaseThemename, "graphics" ) == 0 ) {
-					delete [] themes->GetData (i);
-                    themes->RemoveData (i);
-				}
-                delete [] lowercaseThemename;
-
-			}
-		}
-
-		return themes;
+        for ( int i = 0; i < GetNumMods (); ++i )
+            AddThemesIn ( themes, (char *) GetMod (i)->path );
 
     }
-    else
-        return themes;
+
+    return themes;
 
 }
 

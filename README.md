@@ -41,6 +41,11 @@ The original renderer used OpenGL 1.x fixed-function. All rendering has been rew
 ### Mission registry
 `missiongenerator.cpp` no longer uses switch statements for mission dispatch. Each mission type registers a `MissionTypeEntry` with generate/isComplete function pointers and a probability array. New mission types can be added without touching existing code.
 
+### Command palette
+- Press **F2** in game to open a launcher for the software in your gateway memory
+- Type part of a program's name, pick with the arrow keys or mouse, press Enter to run it (Esc closes)
+- Runs software exactly like the software menu does, and uses the theme's panel, button and text colours
+
 ### Compiler modernisation
 - Replaced `-w` (suppress all warnings) with `-Wall` plus targeted suppressions
 - Fixed real bugs surfaced by warnings:

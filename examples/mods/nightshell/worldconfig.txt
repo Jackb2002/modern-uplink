@@ -1,0 +1,8 @@
+# Only the keys this mod changes. Everything else keeps the game's value.
+
+# A bit more cash and memory to start with
+playerStartBalance    = 5000
+playerStartMemorySize = 32
+
+# Log deletion is a little quicker (game default is 60)
+ticksLogDeleter       = 45
