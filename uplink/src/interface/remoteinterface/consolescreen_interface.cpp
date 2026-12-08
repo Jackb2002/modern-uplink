@@ -67,7 +67,7 @@ void ConsoleScreenInterface::MessageDraw ( Button *button, bool highlighted, boo
 
 	clear_draw ( button->x, button->y, button->width, button->height );
 
-	Gfx2d_SetColor ( 0.6f, 1.0f, 0.6f );
+	SetThemeColour ( "ConsoleText", 0.6f, 1.0f, 0.6f );
 	text_draw ( button, highlighted, clicked );
 
 }

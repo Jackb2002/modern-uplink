@@ -126,7 +126,25 @@ line up with the original, since the game places locations using its own mask.
 Nightshell ships `@4x` PNG dot-matrix versions drawn from the mask by
 `examples/tools/make_nightshell_map.py`.
 
-Some screens still use colours that are fixed in the code and ignore the theme.
+Lists, tool windows, the task manager and a few server screens have their own
+colours too, also left out of the default theme:
+
+| Name | What | Default |
+|---|---|---|
+| `ListRowA/B` | Row stripes in file, log and share lists | dark blue / black |
+| `ToolA/B` | Tool window background (File Copier, Log Deleter and so on) | blue grey |
+| `ToolHighlightedA/B`, `ToolClickedA/B` | Tool window when hovered or clicked | lighter blue grey |
+| `ToolHighlight` | Tool window border when hovered | blue |
+| `TaskButtonA/B` (and `Highlighted`, `Clicked`) | CPU usage task buttons | blue |
+| `TaskBarLow`, `TaskBarHigh` | CPU usage bars, short to long | green, blue |
+| `TaskText` | CPU usage text | white |
+| `SecurityOn`, `SecurityOff` | Security system boxes on a server | blue, dark blue |
+| `ConsoleText` | Text on server consoles | light green |
+
+Panel borders, panel backgrounds and plain white text on most screens now use
+`PanelBorder`, `PanelBackgroundA/B` and `DefaultText`. Some screens still use
+colours that are fixed in the code and ignore the theme, for example the
+memory bank, LAN view, voice analyser and BBS ratings.
 
 For each image the game asks for, for example `hud/email.tif`, it looks for
 these files in order and uses the first one it finds:

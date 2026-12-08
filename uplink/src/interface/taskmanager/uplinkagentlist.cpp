@@ -82,12 +82,12 @@ void UplinkAgentList::UplinkAgentListDraw ( Button *button, bool highlighted, bo
     // Draw the background
 
 	Gfx2d_FillGradientRect ( button->x, button->y, button->width, button->height,
-	    /*tl=*/Gfx2dColor{8/255.0f, 20/255.0f, 124/255.0f, 1.0f},
-	    /*tr=*/Gfx2dColor{8/255.0f, 20/255.0f, 0/255.0f, 1.0f},
-	    /*br=*/Gfx2dColor{8/255.0f, 20/255.0f, 124/255.0f, 1.0f},
-	    /*bl=*/Gfx2dColor{8/255.0f, 20/255.0f, 0/255.0f, 1.0f} );
+	    /*tl=*/ThemeColour ( "PanelBackgroundB", 8/255.0f, 20/255.0f, 124/255.0f ),
+	    /*tr=*/ThemeColour ( "PanelBackgroundA", 8/255.0f, 20/255.0f, 0.0f ),
+	    /*br=*/ThemeColour ( "PanelBackgroundB", 8/255.0f, 20/255.0f, 124/255.0f ),
+	    /*bl=*/ThemeColour ( "PanelBackgroundA", 8/255.0f, 20/255.0f, 0.0f ) );
 
-	Gfx2d_SetColor ( 81/255.0f, 138/255.0f, 215/255.0f );
+	SetThemeColour ( "PanelBorder", 81/255.0f, 138/255.0f, 215/255.0f );
 	border_draw ( button );
 
 
@@ -112,7 +112,7 @@ void UplinkAgentList::UplinkAgentListDraw ( Button *button, bool highlighted, bo
             UplinkAssert (handle);
             UplinkAssert (name);
             
-            Gfx2d_SetColor ( 1.0f, 1.0f, 1.0f );
+            SetThemeColour ( "DefaultText", 1.0f, 1.0f, 1.0f );
             GciDrawText ( button->x + 10, button->y + 15 + i * 20, handle );
         
             if      ( strcmp ( name, "Unknown" ) == 0 )     Gfx2d_SetColor ( 0.5f, 0.0f, 0.0f );

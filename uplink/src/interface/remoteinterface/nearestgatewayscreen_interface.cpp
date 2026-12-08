@@ -81,7 +81,7 @@ void NearestGatewayScreenInterface::DrawMainMap ( Button *button, bool highlight
 
 	imagebutton_drawtextured ( button, highlighted, clicked );
 
-	Gfx2d_SetColor ( 81/255.0f, 138/255.0f, 215/255.0f );
+	SetThemeColour ( "PanelBorder", 81/255.0f, 138/255.0f, 215/255.0f );
 	border_draw ( button );
 
 }

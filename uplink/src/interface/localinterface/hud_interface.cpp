@@ -201,7 +201,7 @@ void HUDInterface::ToolbarButtonDraw ( Button *button, bool highlighted, bool cl
 
 //	UplinkAssert ( button );
 
-	Gfx2d_SetColor ( 1.0f, 1.0f, 1.0f, 1.0f );
+	SetThemeColour ( "DefaultText", 1.0f, 1.0f, 1.0f );
 //	GciDrawText ( button->x, button->y + 34, button->caption, HELVETICA_10 );
 
 	imagebutton_draw ( button, highlighted, clicked );

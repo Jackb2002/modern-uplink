@@ -33,6 +33,11 @@
 
 void SvbReset ();
 
+// Lets the game theme the task manager. The function fills r g b and returns
+// true if colourName is set; otherwise the built in colour is used.
+typedef bool (*SvbColourLookup) ( const char *colourName, float *r, float *g, float *b );
+void SvbSetColourLookup ( SvbColourLookup lookup );
+
 int  SvbRegisterTask ( char *name, Task *task );			// Returns PID
 void SvbRemoveTask ( int pid );
 void SvbRemoveTask ( Task *task );

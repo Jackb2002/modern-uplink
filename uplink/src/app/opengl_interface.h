@@ -24,6 +24,10 @@ void imagebutton_draw ( Button *button, bool highlighted, bool clicked );
 // Sets the draw colour from the theme's colourName, or r g b if the theme
 // doesn't set it. For colours added after the original theme.txt format.
 void SetThemeColour   ( char *colourName, float r, float g, float b, float a = 1.0f );
+Gfx2dColor ThemeColour ( char *colourName, float r, float g, float b, float a = 1.0f );
+
+// Fills r g b and returns true if the current theme sets colourName
+bool ThemeColourLookup ( const char *colourName, float *r, float *g, float *b );
 void imagebutton_draw ( Button *button, bool highlighted, bool clicked, Image *standard_i_ref, Image *highlighted_i_ref, Image *clicked_i_ref );
 void imagebutton_drawtextured ( Button *button, bool highlighted, bool clicked );
 void imagebutton_draw_blend ( Button *button, bool highlighted, bool clicked );

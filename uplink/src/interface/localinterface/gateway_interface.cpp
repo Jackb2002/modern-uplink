@@ -81,7 +81,7 @@ void GatewayInterface::DrawGatewayPicture ( Button *button, bool highlighted, bo
 {
 
 	imagebutton_draw ( button, highlighted, clicked );
-//	Gfx2d_SetColor ( 81/255.0f, 138/255.0f, 215/255.0f );	
+//	SetThemeColour ( "PanelBorder", 81/255.0f, 138/255.0f, 215/255.0f );	
 //	border_draw ( button );
 
 }
@@ -89,7 +89,7 @@ void GatewayInterface::DrawGatewayPicture ( Button *button, bool highlighted, bo
 void GatewayInterface::DrawMainTitle ( Button *button, bool highlighted, bool clicked )
 {
 
-	Gfx2d_SetColor ( 1.0f, 1.0f, 1.0f, 1.0f );
+	SetThemeColour ( "DefaultText", 1.0f, 1.0f, 1.0f );
 	int ypos = (button->y + button->height / 2) + 5;
 
 	GciDrawText ( button->x, ypos, button->caption, HELVETICA_18 );

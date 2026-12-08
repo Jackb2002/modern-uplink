@@ -1150,6 +1150,9 @@ void Init_Graphics ()
 {
 	Options *o = app->GetOptions ();
 	o->SetThemeName ( o->GetThemeName() );
+
+	// The task manager (CPU usage) lives in a library, so give it the theme
+	SvbSetColourLookup ( ThemeColourLookup );
 }
 
 void Init_Fonts	()
