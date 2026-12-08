@@ -20,7 +20,8 @@ INCLUDES = 	-I.					\
 		-I$(TCP4U_DIR)/Include			\
 		-I$(CONTRIB_DIR)/include		\
 		-I$(IRCLIB_DIR)				\
-		-I$(IRCLIB_DIR)/linux
+		-I$(IRCLIB_DIR)/linux			\
+		-I$(CONTRIB_DIR)/lua-5.4/src
 
 LIBS_INCLUDES = \
 	-L ../../lib/soundgarden \
@@ -89,7 +90,11 @@ app/binreloc.cpp \
 app/app.cpp \
 app/dos2unix.cpp \
 app/miscutils.cpp \
+app/lua_core.c \
+app/modhost.cpp \
 app/modloader.cpp \
+app/modlua.cpp \
+app/modnative.cpp \
 app/opengl.cpp \
 app/opengl_interface.cpp \
 app/probability.cpp \
@@ -190,6 +195,7 @@ interface/taskmanager/proxydisable.cpp \
 interface/taskmanager/revelation.cpp \
 interface/taskmanager/revelationtracker.cpp \
 interface/taskmanager/securitybypass.cpp \
+interface/taskmanager/scripttool.cpp \
 interface/taskmanager/taskmanager.cpp \
 interface/taskmanager/tracetracker.cpp \
 interface/taskmanager/tutorial.cpp \
@@ -304,7 +310,7 @@ FULL_OBJDIR=$(OBJDIR_BASE)/full
 #COMPLETE_OBJDIR=$(OBJDIR_BASE)/complete
 #PATCH_OBJDIR=$(OBJDIR_BASE)/patch
 
-ALL_OBJECTS=$(SOURCES:%.cpp=%.o)
+ALL_OBJECTS=$(patsubst %.c,%.o,$(SOURCES:%.cpp=%.o))
 DEMO_OBJECTS=$(ALL_OBJECTS:%.o=$(DEMO_OBJDIR)/%.o)
 FULL_OBJECTS=$(ALL_OBJECTS:%.o=$(FULL_OBJDIR)/%.o)
 #COMPLETE_OBJECTS=$(ALL_OBJECTS:%.o=$(COMPLETE_OBJDIR)/%.o)

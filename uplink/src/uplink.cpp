@@ -68,6 +68,7 @@
 #include "game/game.h"
 #include "game/data/worldconfig.h"
 #include "game/data/softwareregistry.h"
+#include "app/modhost.h"
 #include "app/modloader.h"
 
 #include "mmgr.h"
@@ -1075,6 +1076,10 @@ void Init_Game ()
 	// Mods add to this afterwards. See game/data/softwareregistry.h
 	SoftwareRegistry::Initialise ();
 
+	// Run code mods (main.lua and native plugins). They add missions and
+	// software to the registries above. See app/modhost.h
+	InitialiseCodeMods ();
+
 	// Set up Game object
 	game = new Game ();	
 	
@@ -1322,6 +1327,8 @@ void Run_Game ()
 }
 
 void Cleanup_Uplink() {
+
+	ShutdownCodeMods ();
 
 #if defined(FULLGAME) || defined(TESTGAME)
 #if defined(WIN32)

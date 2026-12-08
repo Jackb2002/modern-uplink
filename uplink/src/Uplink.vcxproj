@@ -73,6 +73,7 @@
         $(SolutionDir)..\..\lib\vanbakel;
         $(SolutionDir)..\..\contrib\tcp4u.331\include;
         $(SolutionDir)..\..\contrib\irclib;
+        $(SolutionDir)..\..\contrib\lua-5.4\src;
         $(SolutionDir)..\..\contrib\SDL2\include;
         $(SolutionDir)..\..\contrib\SDL2_ttf\include;
         $(SolutionDir)..\..\contrib\FTGL-2.1.2\include;
@@ -142,6 +143,7 @@
         $(SolutionDir)..\..\lib\vanbakel;
         $(SolutionDir)..\..\contrib\tcp4u.331\include;
         $(SolutionDir)..\..\contrib\irclib;
+        $(SolutionDir)..\..\contrib\lua-5.4\src;
         $(SolutionDir)..\..\contrib\SDL2\include;
         $(SolutionDir)..\..\contrib\SDL2_ttf\include;
         $(SolutionDir)..\..\contrib\FTGL-2.1.2\include;
@@ -195,7 +197,13 @@
     </ClCompile>
     <ClCompile Include="app\dos2unix.cpp" />
     <ClCompile Include="app\miscutils.cpp" />
+    <ClCompile Include="app\lua_core.c">
+      <CompileAs>CompileAsC</CompileAs>
+    </ClCompile>
+    <ClCompile Include="app\modhost.cpp" />
     <ClCompile Include="app\modloader.cpp" />
+    <ClCompile Include="app\modlua.cpp" />
+    <ClCompile Include="app\modnative.cpp" />
     <ClCompile Include="app\opengl.cpp" />
     <ClCompile Include="app\opengl_interface.cpp" />
     <ClCompile Include="app\probability.cpp" />
@@ -298,6 +306,7 @@
     <ClCompile Include="interface\taskmanager\revelation.cpp" />
     <ClCompile Include="interface\taskmanager\revelationtracker.cpp" />
     <ClCompile Include="interface\taskmanager\securitybypass.cpp" />
+    <ClCompile Include="interface\taskmanager\scripttool.cpp" />
     <ClCompile Include="interface\taskmanager\taskmanager.cpp" />
     <ClCompile Include="interface\taskmanager\tracetracker.cpp" />
     <ClCompile Include="interface\taskmanager\tutorial.cpp" />

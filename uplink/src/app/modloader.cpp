@@ -151,6 +151,8 @@ void ReadModInfo ( ModInfo &mod )
         else if ( CompareNoCase ( key, "author" ) == 0 )      fits = CopyString ( mod.author, sizeof ( mod.author ), value );
         else if ( CompareNoCase ( key, "description" ) == 0 ) fits = CopyString ( mod.description, sizeof ( mod.description ), value );
         else if ( CompareNoCase ( key, "enabled" ) == 0 )     mod.enabled = ( atoi ( value ) != 0 );
+        else if ( CompareNoCase ( key, "api" ) == 0 ||
+                  CompareNoCase ( key, "plugin" ) == 0 )      ;   // Code mod keys, read by app/modhost.cpp
         else printf ( "ModLoader: %s:%d: unknown key '%s'\n", filename, lineNumber, key );
 
         if ( !fits )
