@@ -81,6 +81,8 @@ static int sdlKeyToGucci(int key)
   case SDLK_F10: return GCI_KEY_F10;
   case SDLK_F11: return GCI_KEY_F11;
   case SDLK_F12: return GCI_KEY_F12;
+  case SDLK_UP: return GCI_KEY_UP;
+  case SDLK_DOWN: return GCI_KEY_DOWN;
   default: return 1000 + key;
   }
 }
@@ -348,7 +350,7 @@ void GciMainLoop()
 
 	// SDL2: use the scancode/sym for special keys; printable chars come via SDL_TEXTINPUT
 	SDL_Keycode sym = event.key.keysym.sym;
-	bool isSpecial = (sym >= SDLK_F1 && sym <= SDLK_F12);
+	bool isSpecial = (sym >= SDLK_F1 && sym <= SDLK_F12) || sym == SDLK_UP || sym == SDLK_DOWN;
 
 	if (isSpecial) {
 	  if (gciSpecialHandlerP)
