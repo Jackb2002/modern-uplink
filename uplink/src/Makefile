@@ -123,6 +123,7 @@ interface/localinterface/phonedialler.cpp \
 interface/localinterface/sendmail_interface.cpp \
 interface/localinterface/status_interface.cpp \
 interface/localinterface/sw_interface.cpp \
+interface/localinterface/cmdpalette.cpp \
 interface/localinterface/worldmap/worldmap_interface.cpp \
 interface/localinterface/worldmap/worldmap_layout.cpp \
 interface/remoteinterface/academicscreen_interface.cpp \

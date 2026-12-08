@@ -1,0 +1,72 @@
+NAME:       Nightshell
+AUTHOR:     modern-uplink
+COMMENT:    Dark terminal look with teal accents and amber highlights. Ships with the Nightshell example mod.
+
+
+; COLOURNAME                RED     GREEN   BLUE
+; ==============================================
+
+Background                  0.04    0.05    0.06
+DefaultText                 0.88    0.92    0.93
+DimmedText                  0.48    0.55    0.57
+MenuText                    0.88    0.92    0.93
+TitleText                   0.18    0.83    0.75
+TextBorder                  0.18    0.83    0.75
+
+ButtonNormalA               0.07    0.19    0.20
+ButtonNormalB               0.04    0.10    0.11
+ButtonHighlightedA          0.11    0.42    0.40
+ButtonHighlightedB          0.07    0.28    0.27
+ButtonClickedA              0.18    0.83    0.75
+ButtonClickedB              0.12    0.60    0.55
+
+PanelBackgroundA            0.05    0.07    0.08
+PanelBackgroundB            0.07    0.11    0.12
+PanelBorder                 0.15    0.55    0.50
+PanelHighlightA             0.07    0.13    0.14
+PanelHighlightB             0.10    0.20    0.21
+PanelHighlightBorder        0.98    0.75    0.14
+
+DarkPanelA                  0.03    0.04    0.05
+DarkPanelB                  0.05    0.07    0.08
+
+PasswordBoxBackground       0.98    0.75    0.14
+
+; World map (newer colours: the default theme leaves these out)
+
+WorldMapRoute               0.18    0.83    0.75
+WorldMapTrace               0.98    0.75    0.14
+WorldMapBorder              0.15    0.55    0.50
+WorldMapBorderHighlight     0.18    0.83    0.75
+WorldMapLocation            0.55    0.64    0.66
+WorldMapMission             0.95    0.97    0.97
+WorldMapColoured            0.66    0.56    0.98
+WorldMapAccount             0.18    0.83    0.75
+WorldMapText                0.88    0.92    0.93
+WorldMapInfoA               0.07    0.19    0.20
+WorldMapInfoB               0.04    0.10    0.11
+WorldMapZoomSlider          0.98    0.75    0.14
+
+; Lists, tool windows, task manager and server screens (newer colours)
+
+ListRowA                    0.07    0.12    0.13
+ListRowB                    0.04    0.06    0.07
+ToolA                       0.06    0.14    0.15
+ToolB                       0.09    0.22    0.22
+ToolHighlightedA            0.08    0.26    0.26
+ToolHighlightedB            0.12    0.38    0.36
+ToolClickedA                0.14    0.60    0.55
+ToolClickedB                0.18    0.83    0.75
+ToolHighlight               0.18    0.83    0.75
+TaskButtonA                 0.05    0.12    0.13
+TaskButtonB                 0.08    0.22    0.22
+TaskButtonHighlightedA      0.11    0.42    0.40
+TaskButtonHighlightedB      0.15    0.55    0.50
+TaskButtonClickedA          0.14    0.60    0.55
+TaskButtonClickedB          0.18    0.83    0.75
+TaskBarLow                  0.18    0.83    0.75
+TaskBarHigh                 0.98    0.75    0.14
+TaskText                    0.88    0.92    0.93
+SecurityOn                  0.15    0.55    0.50
+SecurityOff                 0.10    0.12    0.13
+ConsoleText                 0.18    0.83    0.75

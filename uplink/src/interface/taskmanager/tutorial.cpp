@@ -194,12 +194,12 @@ void Tutorial::MainTextDraw ( Button *button, bool highlighted, bool clicked )
 {
 
 	Gfx2d_FillGradientRect ( button->x, button->y, button->width, button->height,
-	    /*tl=*/Gfx2dColor{8/255.0f, 20/255.0f, 124/255.0f, 1.0f},
-	    /*tr=*/Gfx2dColor{8/255.0f, 20/255.0f, 0/255.0f, 1.0f},
-	    /*br=*/Gfx2dColor{8/255.0f, 20/255.0f, 124/255.0f, 1.0f},
-	    /*bl=*/Gfx2dColor{8/255.0f, 20/255.0f, 0/255.0f, 1.0f} );
+	    /*tl=*/ThemeColour ( "PanelBackgroundB", 8/255.0f, 20/255.0f, 124/255.0f ),
+	    /*tr=*/ThemeColour ( "PanelBackgroundA", 8/255.0f, 20/255.0f, 0.0f ),
+	    /*br=*/ThemeColour ( "PanelBackgroundB", 8/255.0f, 20/255.0f, 124/255.0f ),
+	    /*bl=*/ThemeColour ( "PanelBackgroundA", 8/255.0f, 20/255.0f, 0.0f ) );
 
-	Gfx2d_SetColor ( 81/255.0f, 138/255.0f, 215/255.0f );
+	SetThemeColour ( "PanelBorder", 81/255.0f, 138/255.0f, 215/255.0f );
 	border_draw ( button );
 
 	text_draw ( button, highlighted, clicked );

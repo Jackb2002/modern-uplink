@@ -231,6 +231,7 @@
     <ClCompile Include="interface\localinterface\status_interface.cpp" />
     <ClCompile Include="interface\localinterface\screentour.cpp" />
     <ClCompile Include="interface\localinterface\sw_interface.cpp" />
+    <ClCompile Include="interface\localinterface\cmdpalette.cpp" />
     <ClCompile Include="interface\localinterface\template_interface.cpp" />
     <ClCompile Include="interface\localinterface\worldmap\worldmap_interface.cpp" />
     <ClCompile Include="interface\localinterface\worldmap\worldmap_layout.cpp" />

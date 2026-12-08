@@ -134,6 +134,8 @@ void GciTimerFunc(unsigned int millis, GciCallbackT *callback, int value);
 #define GCI_KEY_F10 10
 #define GCI_KEY_F11 11
 #define GCI_KEY_F12 12
+#define GCI_KEY_UP   101
+#define GCI_KEY_DOWN 103
 
 /* Mouse states */
 

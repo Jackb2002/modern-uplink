@@ -106,7 +106,7 @@ void LanInterface::LanBackgroundDraw ( Button *button, bool highlighted, bool cl
 	Gfx2d_SetClipRect ( button->x, button->y, button->width, button->height );
 
     clear_draw ( button->x, button->y, button->width, button->height );
-	Gfx2d_SetColor ( 81/255.0f, 138/255.0f, 215/255.0f );
+	SetThemeColour ( "PanelBorder", 81/255.0f, 138/255.0f, 215/255.0f );
 	border_draw ( button );
 
 
@@ -124,7 +124,7 @@ void LanInterface::LanBackgroundDraw ( Button *button, bool highlighted, bool cl
 
     if ( comp->TYPE != COMPUTER_TYPE_LAN ) {
 
-        Gfx2d_SetColor ( 1.0f, 1.0f, 1.0f );
+        SetThemeColour ( "DefaultText", 1.0f, 1.0f, 1.0f );
         char message[] = "No Local Area Network (LAN) detected.";
         GciDrawText ( (background->x + background->width / 2) - (GciTextWidth(message) / 2), 
                       background->y + background->height / 2, message );

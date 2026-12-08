@@ -367,7 +367,7 @@ void WorldMapInterface::DrawWorldMapSmall ( Button *button, bool highlighted, bo
 
         // Draw a dot to represent the player
 
-        Gfx2d_SetColor ( 1.0f, 1.0f, 1.0f, 1.0f );
+        SetThemeColour ( "WorldMapRoute", 1.0f, 1.0f, 1.0f );
         
         int playerX = game->GetWorld ()->GetPlayer ()->GetLocalHost ()->x;
         int playerY = game->GetWorld ()->GetPlayer ()->GetLocalHost ()->y;
@@ -383,7 +383,7 @@ void WorldMapInterface::DrawWorldMapSmall ( Button *button, bool highlighted, bo
 
         // Draw the lines
 
-        Gfx2d_SetColor ( 1.0f, 1.0f, 1.0f, 1.0f );
+        SetThemeColour ( "WorldMapRoute", 1.0f, 1.0f, 1.0f );
         Gfx2d_SetLineWidth ( 2.0 );        
         Gfx2d_EnableLineStipple ( 1, stipplepattern );
 
@@ -399,7 +399,7 @@ void WorldMapInterface::DrawWorldMapSmall ( Button *button, bool highlighted, bo
                 if ( connection->TraceInProgress () &&
                      connection->traceprogress == (connection->vlocations.Size () - li - 1) &&
                      game->GetWorld ()->GetPlayer ()->gateway.HasHUDUpgrade (HUDUPGRADE_MAPSHOWSTRACE) ) {
-                    Gfx2d_SetColor ( 1.0f, 0.0f, 0.0f, 1.0f );
+                    SetThemeColour ( "WorldMapTrace", 1.0f, 0.0f, 0.0f );
                     Gfx2d_PolyVertex ( button->x + GetScaledX ( vl->x, WORLDMAP_SMALL ), button->y + GetScaledY ( vl->y, WORLDMAP_SMALL ) );
                 }
 
@@ -409,7 +409,7 @@ void WorldMapInterface::DrawWorldMapSmall ( Button *button, bool highlighted, bo
 
         Gfx2d_SetLineWidth ( 1.0 );
         Gfx2d_DisableLineStipple ();
-        Gfx2d_SetColor ( 1.0f, 1.0f, 1.0f, 1.0f );
+        SetThemeColour ( "WorldMapRoute", 1.0f, 1.0f, 1.0f );
 
         // Draw the dots
 
@@ -425,7 +425,7 @@ void WorldMapInterface::DrawWorldMapSmall ( Button *button, bool highlighted, bo
 
             if ( connection->traceprogress == (connection->vlocations.Size () - di - 1) &&
                  game->GetWorld ()->GetPlayer ()->gateway.HasHUDUpgrade (HUDUPGRADE_MAPSHOWSTRACE) )
-                Gfx2d_SetColor ( 1.0f, 0.0f, 0.0f, 1.0f );
+                SetThemeColour ( "WorldMapTrace", 1.0f, 0.0f, 0.0f );
 
         }
 
@@ -456,13 +456,13 @@ void WorldMapInterface::DrawWorldMapSmall ( Button *button, bool highlighted, bo
 
     if ( highlighted || clicked ) {
 
-        Gfx2d_SetColor ( 0.4f, 0.4f, 0.8f, 1.0f );
+        SetThemeColour ( "WorldMapBorderHighlight", 0.4f, 0.4f, 0.8f );
         border_draw ( button );
 
     }
 	else {
 
-		Gfx2d_SetColor ( 81/255.0f, 138/255.0f, 215/255.0f );
+		SetThemeColour ( "WorldMapBorder", 81/255.0f, 138/255.0f, 215/255.0f );
 		border_draw ( button );
 
 	}
@@ -536,6 +536,10 @@ void WorldMapInterface::DrawWorldMapLarge ( Button *button, bool highlighted, bo
     float windowW = 1.0f / zoom;
     float windowH = 1.0f / zoom;
 
+	// Clear behind the map first: the image is drawn with the HUD's alpha, so
+	// a dark or sparse map would let the screen underneath show through
+	clear_draw ( button->x, button->y, button->width, button->height );
+
 	if (sdlTex) {
 		int tw = image->PixelWidth(), th = image->PixelHeight();
 		// scrollX/scrollY are in [0,1] texture-space with Y=0 at top (after flip)
@@ -553,7 +557,7 @@ void WorldMapInterface::DrawWorldMapLarge ( Button *button, bool highlighted, bo
     // Gimme a border
     //
 
-	Gfx2d_SetColor ( 81/255.0f, 138/255.0f, 215/255.0f );
+	SetThemeColour ( "WorldMapBorder", 81/255.0f, 138/255.0f, 215/255.0f );
 	border_draw ( button );
 
     //
@@ -601,7 +605,7 @@ void WorldMapInterface::DrawWorldMapLarge ( Button *button, bool highlighted, bo
     Connection *connection = game->GetWorld ()->GetPlayer ()->GetConnection ();
 
     Gfx2d_SetLineWidth ( 2.0 );
-    Gfx2d_SetColor ( 1.0f, 1.0f, 1.0f, 1.0f );
+    SetThemeColour ( "WorldMapRoute", 1.0f, 1.0f, 1.0f );
 
     Gfx2d_EnableLineStipple ( 2, stipplepattern );
 
@@ -621,7 +625,7 @@ void WorldMapInterface::DrawWorldMapLarge ( Button *button, bool highlighted, bo
             if ( connection->TraceInProgress () &&
                  connection->traceprogress == (connection->vlocations.Size () - i - 1) &&
                  game->GetWorld ()->GetPlayer ()->gateway.HasHUDUpgrade (HUDUPGRADE_MAPSHOWSTRACE) ) {
-                Gfx2d_SetColor ( 1.0f, 0.0f, 0.0f, 1.0f );
+                SetThemeColour ( "WorldMapTrace", 1.0f, 0.0f, 0.0f );
                 Gfx2d_PolyVertex ( xpos, ypos );
             }
 
@@ -683,7 +687,7 @@ void WorldMapInterface::DrawLocation ( Button *button, bool highlighted, bool cl
             h += 2;
         }
 
-        Gfx2d_SetColor ( 1.0f, 1.0f, 1.0f );
+        SetThemeColour ( "WorldMapAccount", 1.0f, 1.0f, 1.0f );
 
 		Gfx2d_DrawRect ( x, y, w, h );
 
@@ -729,13 +733,13 @@ void WorldMapInterface::DrawLocation ( Button *button, bool highlighted, bool cl
 
 		// Draw the box
 
-		Gfx2d_FillGradientRect ( x, y, w, h,
-		    /*tl=*/Gfx2dColor{8/255.0f, 20/255.0f, 124/255.0f, 1.0f},
-		    /*tr=*/Gfx2dColor{8/255.0f, 20/255.0f, 0/255.0f, 1.0f},
-		    /*br=*/Gfx2dColor{8/255.0f, 20/255.0f, 124/255.0f, 1.0f},
-		    /*bl=*/Gfx2dColor{8/255.0f, 20/255.0f, 0/255.0f, 1.0f} );
+		ColourOption *infoA = app->GetOptions ()->FindColour ( "WorldMapInfoA" );
+		ColourOption *infoB = app->GetOptions ()->FindColour ( "WorldMapInfoB" );
+		Gfx2dColor ca = infoA ? Gfx2dColor{infoA->r, infoA->g, infoA->b, 1.0f} : ThemeColour ( "PanelBackgroundB", 8/255.0f, 20/255.0f, 124/255.0f );
+		Gfx2dColor cb = infoB ? Gfx2dColor{infoB->r, infoB->g, infoB->b, 1.0f} : ThemeColour ( "PanelBackgroundA", 8/255.0f, 20/255.0f, 0.0f );
+		Gfx2d_FillGradientRect ( x, y, w, h, /*tl=*/ca, /*tr=*/cb, /*br=*/ca, /*bl=*/cb );
 
-		Gfx2d_SetColor ( 81/255.0f, 138/255.0f, 215/255.0f );
+		SetThemeColour ( "WorldMapBorder", 81/255.0f, 138/255.0f, 215/255.0f );
 
 		Gfx2d_DrawRect ( x, y, w, h );
 		
@@ -745,7 +749,7 @@ void WorldMapInterface::DrawLocation ( Button *button, bool highlighted, bool cl
         char line1 [64], line2 [128];
         UplinkSnprintf ( line1, sizeof ( line1 ), "IP: %s", ip );
         UplinkSnprintf ( line2, sizeof ( line2 ), "Owner: %s", comp->companyname );
-        Gfx2d_SetColor ( 1.0f, 1.0f, 1.0f );
+        SetThemeColour ( "WorldMapText", 1.0f, 1.0f, 1.0f );
 		GciDrawText ( x + 5, y + 10, line1 );
         GciDrawText ( x + 5, y + 20, line2 );
 
@@ -829,7 +833,7 @@ void WorldMapInterface::ZoomButtonDraw ( Button *button, bool highlighted, bool 
     // 
     // Zoom bar
 
-    Gfx2d_SetColor ( 81/255.0f, 138/255.0f, 215/255.0f );
+    SetThemeColour ( "WorldMapBorder", 81/255.0f, 138/255.0f, 215/255.0f );
 
     // Zoom ramp indicator (originally a triangle; approximated as a rect)
     Gfx2d_FillRect ( button->x, button->y + 5, button->width, 5 );
@@ -840,7 +844,7 @@ void WorldMapInterface::ZoomButtonDraw ( Button *button, bool highlighted, bool 
     //
     // Slider
     
-    Gfx2d_SetColor ( 0.0f, 0.0f, 0.7f );
+    SetThemeColour ( "WorldMapZoomSlider", 0.0f, 0.0f, 0.7f );
     float sliderX = 2 + (button->width-4) * (thisint->zoom - 1.0f) / (MAXZOOM - 1.0f);
     
     Gfx2d_FillRect ( (int)(button->x + sliderX - 1), button->y, 2, button->height );

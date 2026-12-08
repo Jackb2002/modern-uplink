@@ -158,6 +158,35 @@ void button_draw ( Button *button, bool highlighted, bool clicked )
  	Gfx2d_ClearClipRect ();
 }
 
+void SetThemeColour ( char *colourName, float r, float g, float b, float a )
+{
+
+    ColourOption *col = app->GetOptions ()->FindColour ( colourName );
+    if ( col ) Gfx2d_SetColor ( col->r, col->g, col->b, a );
+    else       Gfx2d_SetColor ( r, g, b, a );
+
+}
+
+Gfx2dColor ThemeColour ( char *colourName, float r, float g, float b, float a )
+{
+
+    ColourOption *col = app->GetOptions ()->FindColour ( colourName );
+    Gfx2dColor result = { r, g, b, a };
+    if ( col ) { result.r = col->r; result.g = col->g; result.b = col->b; }
+    return result;
+
+}
+
+bool ThemeColourLookup ( const char *colourName, float *r, float *g, float *b )
+{
+
+    ColourOption *col = app->GetOptions ()->FindColour ( (char *) colourName );
+    if ( !col ) return false;
+    *r = col->r; *g = col->g; *b = col->b;
+    return true;
+
+}
+
 void imagebutton_draw ( Button *button, bool highlighted, bool clicked )
 {
 
@@ -625,10 +654,10 @@ void buttonborder_draw ( Button *button, bool highlighted, bool clicked )
 {
 
 	Gfx2d_FillGradientRect ( button->x, button->y, button->width, button->height,
-	    /*tl=*/Gfx2dColor{0.2f, 0.2f, 0.4f, ALPHA},
-	    /*tr=*/Gfx2dColor{0.3f, 0.3f, 0.5f, ALPHA},
-	    /*br=*/Gfx2dColor{0.2f, 0.2f, 0.4f, ALPHA},
-	    /*bl=*/Gfx2dColor{0.3f, 0.3f, 0.5f, ALPHA} );
+	    /*tl=*/ThemeColour ( "ToolA", 0.2f, 0.2f, 0.4f, ALPHA ),
+	    /*tr=*/ThemeColour ( "ToolB", 0.3f, 0.3f, 0.5f, ALPHA ),
+	    /*br=*/ThemeColour ( "ToolA", 0.2f, 0.2f, 0.4f, ALPHA ),
+	    /*bl=*/ThemeColour ( "ToolB", 0.3f, 0.3f, 0.5f, ALPHA ) );
 
 }
 #if 0
